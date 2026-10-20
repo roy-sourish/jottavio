@@ -29,17 +29,30 @@ interface KirokuDB extends DBSchema {
  * Creates object stores on first run or version upgrades
  * @returns
  */
-async function getDB(): Promise<IDBPDatabase<KirokuDB>> {
-  return openDB<KirokuDB>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
-      if (!db.objectStoreNames.contains("pages")) {
-        db.createObjectStore("pages");
-      }
-      if (!db.objectStoreNames.contains("meta")) {
-        db.createObjectStore("meta");
-      }
-    },
-  });
+let dbPromise: Promise<IDBPDatabase<KirokuDB>> | null = null;
+
+function getDB(): Promise<IDBPDatabase<KirokuDB>> {
+  if (!dbPromise) {
+    dbPromise = openDB<KirokuDB>(DB_NAME, DB_VERSION, {
+      upgrade(db) {
+        if (!db.objectStoreNames.contains("pages")) {
+          db.createObjectStore("pages");
+        }
+        if (!db.objectStoreNames.contains("meta")) {
+          db.createObjectStore("meta");
+        }
+      },
+      terminated() {
+        // The browser killed the connection (e.g. the user cleared site data).
+        // Forget it so the next call reopens.
+        dbPromise = null;
+      },
+    }).catch((error: unknown) => {
+      dbPromise = null; // don't remember a failure
+      throw error;
+    });
+  }
+  return dbPromise;
 }
 
 /**
