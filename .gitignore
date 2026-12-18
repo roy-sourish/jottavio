@@ -23,8 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 
-# Claude Code
-.claude/
+# Claude Code: share .claude/rules/, keep personal settings and notes local
+.claude/settings.local.json
+CLAUDE.local.md
 
 .vercel
 .env*

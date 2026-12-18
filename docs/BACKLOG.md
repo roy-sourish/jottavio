@@ -1,0 +1,86 @@
+# Kiroku backlog
+
+Work in this order, one group per branch. Move finished items to **Done** with the commit or branch. IDs come from the Oct 2026 code audit; severity: 🔴 data loss / money, 🟠 visibly broken, 🟡 medium, ⚪ low.
+
+## 1. Persistence safety ✅ (branch `fix/persistence-safety`, not yet merged)
+
+See **Done** below.
+
+## 2. Editor correctness
+
+| ID | Sev | Problem | Where | Fix direction |
+|---|---|---|---|---|
+| H1 | 🟠 | AI blocks land on whichever page is active when the response arrives | `aiThunks.ts`, `insertAIBlocks` | Pass `pageId` through the thunk; target the page by id; drop the blocks with a toast if the page was deleted |
+| H3 | 🟠 | Dividers can't be deleted; Backspace after a divider focuses nothing | `Block.tsx`, `TextBlock` | Make dividers focusable/deletable, or have Backspace skip over them |
+| H2 | 🟠 | Pasting rich text shows HTML that isn't saved | `TextBlock` (no `onPaste`) | `preventDefault` + insert `text/plain` |
+| M5 | 🟡 | Enter during IME composition creates a block | `TextBlock` keydown | Ignore when `e.nativeEvent.isComposing` |
+| M6 | 🟡 | Placeholder may vanish after type-then-delete (`<br>` defeats `:empty`); verify in a browser | `index.css`, `handleInput` | Clear a leftover `<br>` when the content is empty |
+| L2 | ⚪ | Backspace on the first block loses focus | `TextBlock` | Focus the next block when there's no previous one |
+| — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
+
+## 3. AI pipeline hardening
+
+| ID | Sev | Problem | Fix direction |
+|---|---|---|---|
+| H4 | 🟠 | `gemini-2.5-flash` deprecated | Change `GEMINI_URL` to a current model; re-check output quality |
+| M1 | 🟡 | A failed request loses the user's prompt | Restore the text in the `catch` |
+| M2 | 🟡 | Non-JSON error bodies (HTML 404/504) give a cryptic toast | Check `content-type`; fall back to a generic message |
+| M3 | 🟡 | No timeouts | `AbortSignal.timeout` on both fetches; bound total time below the function limit |
+| M4 | 🟡 | Retries 400/401/403 and hammers 429 | Retry only network/5xx/parse/validation errors |
+| L3 | ⚪ | Validator: no 50-block cap, no content length cap, divider content not forced empty | Enforce in `validateBlocks` |
+| L4 | ⚪ | `intent.properties` dropped; `aiGenerated` never set | Pass properties through; mark AI blocks |
+
+## 4. UI fixes
+
+| ID | Sev | Problem |
+|---|---|---|
+| H5 | 🟠 | Layout breaks on mobile (`w-64` sidebar + `px-16`); collapsible sidebar (`sidebarCollapsed` already exists, unused) |
+| M7 | 🟡 | An empty page title gives an invisible sidebar row; fall back to "Untitled" |
+| L1 | ⚪ | Slash menu: stays open after a keyboard page switch; Enter on "No results" does nothing; no flip at the viewport bottom; detaches on scroll |
+
+## 5. Housekeeping
+
+| ID | Problem |
+|---|---|
+| L5 | 4 `react-hooks/exhaustive-deps` warnings (TextBlock ×2, useBlockFocus, useSlashConfirm): fix or deliberately suppress with a reason |
+| L6 | Accessibility: combobox without `aria-controls`/`aria-activedescendant`; no `aria-live` on the AI loader; `prefers-reduced-motion` ignored; title input unlabeled; emoji-only delete button |
+| L7 | Dead code: `axios` dependency, `setAILoading`, `setPageIcon` (no UI), unused CSS cat animations, stale tracked `tsconfig.server.tsbuildinfo` |
+| — | Consider `@typescript-eslint/no-floating-promises` (would have caught C4) |
+| — | `tsconfig.server.json` lacks `noUncheckedIndexedAccess`/`noUnused*`: align with the app config |
+
+## 6. Before deploying
+
+| ID | Sev | Item |
+|---|---|---|
+| C1 | 🔴 | Rate limit (per IP, needs shared storage such as Upstash/Vercel KV, since functions are stateless) + prompt length cap on `/api/generate` |
+| — | | `/favicon.svg` 404s (file deleted); title `kiroku`; no meta/Open Graph tags |
+| — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
+| — | | README: live link + demo GIF |
+
+## Phase 9: Polish (after the groups above)
+
+Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · virtualise the block list for 100+ blocks.
+
+## Phase 10: Tests, CI, deploy
+
+See `.claude/rules/testing.md`.
+
+## Later
+
+V2 Markdown import (design in `.claude/rules/markdown-export.md`) · streaming + cancellation · LLM eval harness · Next.js App Router + Vercel AI SDK · local RAG (Transformers.js + IndexedDB) · cloud sync (notes are tied to one browser today) · desktop app (Tauri) idea.
+
+## Known, accepted
+
+- Out-of-order save results can show a stale `save-failed` banner (self-heals on the next edit).
+- The caret is lost after a pointer drag.
+- A read-only (`other-tab`) tab needs a manual Reload after the writer closes.
+
+## Done
+
+| ID | What | Commit |
+|---|---|---|
+| C2 | Load failure no longer overwrites stored notes (fail safe) | `fix(storage): fail safe when IndexedDB load fails` |
+| C4 | Save failures surface in a banner and recover automatically | `fix(storage): surface save failures and recover automatically` |
+| M8 | One cached IndexedDB connection | `perf(storage): reuse one IndexedDB connection` |
+| C3 | Only one writer tab (Web Locks); other tabs read-only | `fix(storage): allow only one writer tab` |
+| — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
