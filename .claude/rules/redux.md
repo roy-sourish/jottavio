@@ -1,0 +1,35 @@
+---
+paths:
+  - "src/store/**"
+---
+
+# Redux store
+
+## Slices
+
+| Slice | Holds | Actions |
+|---|---|---|
+| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `moveBlock({activeId, overId})` `insertAIBlocks({blocks, afterId})` |
+| `editor` | `focusedBlockId` only | `setFocusedBlockId` `clearFocusedBlockId` |
+| `ui` | slash menu state, `aiLoading`, `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `setAILoading` `toggleSidebar` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected) |
+
+- **Selectors:** `selectActivePageBlocks`, `selectPageIds` (Sidebar uses `shallowEqual`), `selectCanEdit`.
+- **Thunk:** `generateAIBlocks({ prompt, provider, afterId })` in `aiThunks.ts`.
+- **Block operations act on the *active* page.** That causes defect H1 (AI blocks land on the wrong page after a page switch). The fix is to pass `pageId` through `generateAIBlocks` → `insertAIBlocks` and target the page by id.
+
+## Rules
+
+- Reducers are pure. Mint blocks (`nanoid`, `Date.now`) in thunks/factories and dispatch finished objects. `createPage` currently calls `createBlankPage()` inside the reducer. That's a known violation; fix it with a `prepare` callback.
+- **`moveBlock` = "take the target's slot".** Read the moving block *before* the first splice, remove it, then insert at `toIndex`, **not** `toIndex + 1` (that is `addBlock`'s "after" behaviour). Moving to the end hides the bug because `splice` clamps the index, so always test a move into the middle.
+- Ids, not indexes, in every action payload.
+
+## Circular-dependency traps (both already hit; don't reintroduce)
+
+1. **`RootState` derives from `rootReducer`**, not `typeof store.getState`. The middleware is typed `Middleware<unknown, RootState>`. Deriving from the store closes a type cycle and collapses `RootState` to `any`.
+2. **`createAppAsyncThunk` lives in `store/appThunk.ts`**, a leaf module that only `import type`s back. `index.ts → uiSlice → aiThunks → index.ts` was a runtime cycle (`Cannot access 'uiReducer' before initialization`).
+
+## Async thunk gotchas
+
+- `.unwrap()` without `await` catches nothing; the handler must be `async`.
+- Call `e.preventDefault()` before the first `await` in an event handler.
+- The thunk's `rejected` case only flips `aiLoading`. The **component** catches the error and toasts.

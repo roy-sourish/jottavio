@@ -1,0 +1,66 @@
+---
+paths:
+  - "api/**"
+  - "server/**"
+  - "shared/**"
+  - "src/services/AIClient.ts"
+  - "src/store/aiThunks.ts"
+  - "src/components/AILoadingIndicator.tsx"
+---
+
+# AI generation (`/ai <topic>` + Enter)
+
+## Request chain
+
+```
+TextBlock (Enter)              provider: "gemini"  ← the ONLY hardcoded provider choice
+  → generateAIBlocks (thunk)   aiLoading via pending / fulfilled / rejected
+    → AIClient.generateBlocks  browser: POST /api/generate { prompt, provider }
+      ═══════════ network ═══════════
+      → api/generate.ts        input guards → 400
+        → getProvider(name)    name → LLMProvider (throws if key missing)
+          → AIService.generateBlocks   3 attempts, linear backoff (attempt × 500 ms)
+            → GeminiProvider   raw fetch, JSON mode + responseSchema
+            → validateBlocks   unknown → BlockIntent[] or throw
+      ◄─── { blocks } | { error } (generic message only) ───
+  → createBlock() per intent → insertAIBlocks({ blocks, afterId })
+```
+
+There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browser, HTTP) and `server/AIService.ts` (server pipeline). They're on opposite sides of the network.
+
+**Contract:** request `{ prompt: string, provider: ProviderName }` → `{ blocks: BlockIntent[] }` or `{ error: string }`. Both ends change together.
+
+## Decisions
+
+- **Proxy, not a browser key.** Browser code ships to users and is readable; the key stays on the server.
+- **Provider-agnostic.** `LLMProvider` interface; `GeminiProvider` is the only implementation. Adding a provider touches the two `@NOTE` spots: `shared/providers.ts` and `server/llm/getProvider.ts`. `PROVIDER_NAMES` (`as const`) generates both the `ProviderName` type and the `isProviderName()` guard.
+- **Untrusted output.** `validateBlocks` narrows `unknown` field by field and **builds fresh objects** from verified fields. Reject-all: one bad block or an empty array fails the batch, and the retry loop rerolls.
+- **Schema does structure, prompt does judgment.** When output quality is off, tune `SYSTEM_PROMPT`, not the schema.
+- **Errors throw at every layer.** That's why one `catch` in the retry loop covers network, HTTP, parse and validation failures.
+- **Optimistic clear.** The `/ai …` text is cleared before awaiting, so the UI responds instantly.
+- **Server logs full errors; the client gets a generic message.**
+
+## Deferred on purpose
+
+- **Streaming.** It needs incremental JSON parsing plus SSE; a loading indicator covers perceived latency for now. Streaming is on the portfolio roadmap.
+- **Concurrent generations.** Gated on the global `aiLoading`.
+- **Provider picker UI.** Pointless with one provider.
+- **Zod.** Hand-rolled guards are ~6 lines; switch when the schema grows.
+- **Exponential backoff + jitter.** Also deferred.
+- **Vercel AI Gateway.** A `GatewayProvider` could slot in behind `LLMProvider`.
+
+## Open defects here (see docs/BACKLOG.md)
+
+| ID | Problem |
+|---|---|
+| C1 | No rate limit and no prompt-length cap on `/api/generate`: a public endpoint spending the key's quota. **Must fix before deploy.** |
+| H1 | Blocks land on the wrong page after a page switch (pass `pageId`). |
+| H4 | `gemini-2.5-flash` is deprecated. It's a one-constant change in `GEMINI_URL`; re-check output quality after switching. |
+| M1 | A failed request loses the user's prompt (the optimistic clear is never undone). |
+| M2 | `AIClient` calls `response.json()` on error bodies, so an HTML 404/504 gives a cryptic toast. |
+| M3 | No timeouts (`AbortSignal.timeout`) on either fetch. |
+| M4 | Retries 400/401/403 too; hammers 429. Retry only retryable errors. |
+| L3 | Validator doesn't enforce the 50-block cap or content length, and doesn't force divider content to be empty. |
+| L4 | `intent.properties` is dropped in the thunk; `aiGenerated` is never set. |
+
+Use `vercel dev` (:3000) for any work here.
