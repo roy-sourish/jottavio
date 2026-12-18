@@ -17,6 +17,7 @@ See **Done** below.
 | M6 | 🟡 | Placeholder may vanish after type-then-delete (`<br>` defeats `:empty`); verify in a browser | `index.css`, `handleInput` | Clear a leftover `<br>` when the content is empty |
 | L2 | ⚪ | Backspace on the first block loses focus | `TextBlock` | Focus the next block when there's no previous one |
 | — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
+| —  | ⚪  | Block reducers (`addBlock`, `updateBlock`, `deleteBlock`, `moveBlock`, `insertAIBlocks`) call `Date.now()`                                                                           | `pageSlice.ts`               | Stamp `now` in a `prepare` callback; the reducer copies `action.payload.now`                   |
 
 ## 3. AI pipeline hardening
 
