@@ -2,7 +2,22 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { SlashCommand } from "../services/SlashParser";
 import { generateAIBlocks } from "./aiThunks";
 
-export type StorageStatus = "ok" | "load-failed" | "save-failed";
+/**
+ * Health of local persistence for this tab.
+ * - ok          normal
+ * - load-failed couldn't read IndexedDB: disk contents unknown, so never write
+ * - save-failed last write failed: disk holds the previous snapshot, keep retrying
+ * - other-tab   another tab is the writer (see tabLock.ts): read-only, never write
+ */
+export type StorageStatus = "ok" | "load-failed" | "save-failed" | "other-tab";
+
+/** May this tab write to IndexedDB? */
+export const canPersist = (status: StorageStatus): boolean =>
+  status === "ok" || status === "save-failed";
+
+/** May the user edit in this tab? Load-failed still allows scratch editing. */
+export const canEdit = (status: StorageStatus): boolean =>
+  status !== "other-tab";
 
 interface UIState {
   slashMenuOpen: boolean;
@@ -112,3 +127,7 @@ export const {
 } = uiSlice.actions;
 
 export default uiSlice.reducer;
+
+type UIRootState = { ui: UIState };
+export const selectCanEdit = (state: UIRootState): boolean =>
+  canEdit(state.ui.storageStatus);

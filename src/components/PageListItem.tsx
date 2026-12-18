@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { deletePage, setActivePage } from "../store/pageSlice";
+import { selectCanEdit } from "../store/uiSlice";
 
 export default function PageListItem({ id }: { id: string }) {
   const dispatch = useAppDispatch();
@@ -9,6 +10,7 @@ export default function PageListItem({ id }: { id: string }) {
   );
 
   const active = useAppSelector((s) => s.pages.activePageId) === id;
+  const canEdit = useAppSelector(selectCanEdit);
 
   const [confirming, setConfirming] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -50,7 +52,8 @@ export default function PageListItem({ id }: { id: string }) {
       </button>
       <button
         type="button"
-        className="ml-1"
+        className="ml-1 disabled:cursor-not-allowed disabled:opacity-40"
+        disabled={!canEdit}
         onClick={handleDeleteClick}
         aria-label={confirming ? "Confirm delete page" : "Delete Page"}
       >

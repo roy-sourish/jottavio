@@ -15,6 +15,7 @@ import {
   clearSlashConfirmRequest,
   closeSlashMenu,
   openSlashMenu,
+  selectCanEdit,
   setSlashSelectedIndex,
 } from "../../store/uiSlice";
 
@@ -72,6 +73,7 @@ export default function TextBlock({
   const isMyMenu = slashMenuOpen && slashMenuBlockId === block.id;
 
   const aiLoading = useAppSelector((state) => state.ui.aiLoading);
+  const canEdit = useAppSelector(selectCanEdit);
 
   const dispatch = useAppDispatch();
   const divRef = useRef<HTMLDivElement>(null);
@@ -197,7 +199,7 @@ export default function TextBlock({
   return (
     <div
       ref={divRef}
-      contentEditable
+      contentEditable={canEdit}
       suppressContentEditableWarning
       role="combobox"
       aria-expanded={isMyMenu}

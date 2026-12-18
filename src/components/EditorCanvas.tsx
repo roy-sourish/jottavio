@@ -14,11 +14,12 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
 import SortableBlock from "./SortableBlock";
 import type { DragEndEvent } from "@dnd-kit/react";
-import { closeSlashMenu } from "../store/uiSlice";
+import { closeSlashMenu, selectCanEdit } from "../store/uiSlice";
 
 export default function EditorCanvas() {
   const dispatch = useAppDispatch();
   const aiLoading = useAppSelector((s) => s.ui.aiLoading);
+  const canEdit = useAppSelector(selectCanEdit);
   const blocks = useAppSelector(selectActivePageBlocks);
   const activePage = useAppSelector((state) =>
     state.pages.list.find((p) => p.id === state.pages.activePageId),
@@ -74,8 +75,9 @@ export default function EditorCanvas() {
         <p>No page open</p>
         <button
           type="button"
+          disabled={!canEdit}
           onClick={() => dispatch(createPage())}
-          className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm"
+          className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm disabled:cursor-not-allowed disabled:opacity-40"
         >
           Create a page
         </button>

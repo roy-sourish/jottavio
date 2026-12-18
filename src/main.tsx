@@ -9,12 +9,18 @@ import { createBlankPage } from "./services/PageEngine.ts";
 import type { Page } from "./types/index.ts";
 import { hydrate } from "./store/pageSlice.ts";
 import { setStorageStatus, type StorageStatus } from "./store/uiSlice.ts";
+import { acquireWriterLock } from "./services/tabLock.ts";
+
 interface BootstrapResult {
   list: Page[];
   activePageId: string | null;
   storageStatus: StorageStatus;
 }
+
 const bootstrap = (async (): Promise<BootstrapResult> => {
+  // Decide who may write BEFORE reading, so the writer tab loads the latest data.
+  const isWriter = await acquireWriterLock();
+
   try {
     const [list, savedId] = await Promise.all([
       loadAll(),
@@ -22,13 +28,21 @@ const bootstrap = (async (): Promise<BootstrapResult> => {
     ]);
     if (list.length === 0) {
       const seeded = createBlankPage();
-      return { list: [seeded], activePageId: seeded.id, storageStatus: "ok" };
+      return {
+        list: [seeded],
+        activePageId: seeded.id,
+        storageStatus: isWriter ? "ok" : "other-tab",
+      };
     }
 
     const savedPage = list.find((p) => p.id === savedId);
     const activePageId = savedPage?.id ?? list[0]?.id ?? null;
 
-    return { list, activePageId, storageStatus: "ok" };
+    return {
+      list,
+      activePageId,
+      storageStatus: isWriter ? "ok" : "other-tab",
+    };
   } catch {
     // Load failed. We don't know what's on disk. Give the user a working
     // scratch page, but flag it so the middleware never writes (fail safe).

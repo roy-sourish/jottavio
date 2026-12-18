@@ -1,8 +1,10 @@
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { renamePage } from "../store/pageSlice";
+import { selectCanEdit } from "../store/uiSlice";
 export default function PageTitle() {
   const dispatch = useAppDispatch();
   const activePageId = useAppSelector((s) => s.pages.activePageId);
+  const canEdit = useAppSelector(selectCanEdit);
 
   const title = useAppSelector(
     (s) => s.pages.list.find((p) => p.id === activePageId)?.title ?? "",
@@ -15,6 +17,7 @@ export default function PageTitle() {
       type="text"
       value={title}
       placeholder="Untitled"
+      readOnly={!canEdit}
       onChange={(e) =>
         dispatch(renamePage({ id: activePageId, title: e.target.value }))
       }

@@ -4,7 +4,7 @@ import { saveAll, setLastActivePageId } from "../services/StorageService";
 import type { RootState } from "./index";
 import type { Page } from "../types";
 import { hydrate } from "./pageSlice";
-import { setStorageStatus } from "./uiSlice";
+import { canPersist, setStorageStatus } from "./uiSlice";
 
 const DELAY = 500;
 
@@ -25,11 +25,12 @@ export const persistenceMiddleware: Middleware<unknown, RootState> =
 
     const afterState = store.getState();
 
-    // Guard 2: fail safe on LOAD failure only. If we don't know what's on disk,
-    // writing could overwrite real data. A SAVE failure is different: disk still
-    // holds the last good snapshot, so we keep trying, and the next successful
-    // save clears the warning.
-    if (afterState.ui.storageStatus === "load-failed") return result;
+    // Guard 2: only write when it's safe (see canPersist).
+    // - load-failed: we don't know what's on disk, writing could overwrite real data.
+    // - other-tab: another tab is the writer; writing here would clobber its work.
+    // - save-failed is NOT blocked: disk still holds the last good snapshot, so we
+    //   keep trying, and the next successful save clears the warning.
+    if (!canPersist(afterState.ui.storageStatus)) return result;
 
     if (prevState.pages.list !== afterState.pages.list) {
       debouncedSave(afterState.pages.list, store.dispatch);

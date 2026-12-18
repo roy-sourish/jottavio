@@ -2,6 +2,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import type { Block as BlockData } from "../types";
 import Block from "./Block";
 import { useAppSelector } from "../store/hooks";
+import { selectCanEdit } from "../store/uiSlice";
 
 interface SortableBlockProps {
   block: BlockData;
@@ -17,10 +18,13 @@ export default function SortableBlock({
   isOnlyBlock,
 }: SortableBlockProps) {
   const aiLoading = useAppSelector((s) => s.ui.aiLoading);
+  const canEdit = useAppSelector(selectCanEdit);
+  // Dragging reorders blocks, so it is blocked during AI generation and in a read-only tab.
+  const dragDisabled = aiLoading || !canEdit;
   const { ref, handleRef, isDragging } = useSortable({
     id: block.id,
     index,
-    disabled: aiLoading,
+    disabled: dragDisabled,
   });
 
   return (
@@ -32,9 +36,9 @@ export default function SortableBlock({
         ref={handleRef}
         type="button"
         aria-label="Drag to reorder block"
-        disabled={aiLoading}
+        disabled={dragDisabled}
         className={`absolute -left-8 top-1 px-1 text-gray-400 rounded ${
-          aiLoading
+          dragDisabled
             ? "cursor-not-allowed opacity-0 group-hover:opacity-30"
             : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-gray-100"
         }`}
