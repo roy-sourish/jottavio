@@ -1,21 +1,26 @@
 # Kiroku backlog
 
-Work in this order, one group per branch. Move finished items to **Done** with the commit or branch. IDs come from the Oct 2026 code audit; severity: 🔴 data loss / money, 🟠 visibly broken, 🟡 medium, ⚪ low.
+Work in this order, one group per branch. Move finished items to **Done** with the commit or branch. IDs come from the Oct 2026 code audit (H6, M9 and L8 were added in Dec 2026); severity: 🔴 data loss / money, 🟠 visibly broken, 🟡 medium, ⚪ low.
 
-## 1. Persistence safety ✅ (branch `fix/persistence-safety`, not yet merged)
+## 1. Persistence safety ✅ (merged to `main`)
 
 See **Done** below.
 
-## 2. Editor correctness
+## 2. Editor correctness (branch `fix/editor-correctness`)
+
+H6, M9 and L8 were found by reading the code: reproduce them in a browser before fixing.
 
 | ID | Sev | Problem | Where | Fix direction |
 |---|---|---|---|---|
 | H1 | 🟠 | AI blocks land on whichever page is active when the response arrives | `aiThunks.ts`, `insertAIBlocks` | Pass `pageId` through the thunk; target the page by id; drop the blocks with a toast if the page was deleted |
 | H3 | 🟠 | Dividers can't be deleted; Backspace after a divider focuses nothing | `Block.tsx`, `TextBlock` | Make dividers focusable/deletable, or have Backspace skip over them |
 | H2 | 🟠 | Pasting rich text shows HTML that isn't saved | `TextBlock` (no `onPaste`) | `preventDefault` + insert `text/plain` |
+| H6 | 🟠 | Slash menu can delete text: it assumes the caret is at the end of the block. Type `/h1` at the *start* of `hello ` and confirm → `/h1hel` | `TextBlock` keydown (`startIndex`), `useSlashConfirm` | Use the real caret offset for `startIndex` and the open check; on confirm, remove only the `/query` range |
 | M5 | 🟡 | Enter during IME composition creates a block | `TextBlock` keydown | Ignore when `e.nativeEvent.isComposing` |
 | M6 | 🟡 | Placeholder may vanish after type-then-delete (`<br>` defeats `:empty`); verify in a browser | `index.css`, `handleInput` | Clear a leftover `<br>` when the content is empty |
+| M9 | 🟡 | Enter does nothing in the slash menu when typing shrinks the list below the highlighted index (arrow down to the 6th item, then type `h1`) | `TextBlock` `handleInput`, `uiSlice` | Reset `slashSelectedIndex` to 0 when the query changes |
 | L2 | ⚪ | Backspace on the first block loses focus | `TextBlock` | Focus the next block when there's no previous one |
+| L8 | ⚪ | Enter mid-text adds an empty paragraph below instead of splitting the block | `TextBlock` keydown | Decide first: split at the caret (as Notion does), or keep and document it |
 | — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
 | —  | ⚪  | Block reducers (`addBlock`, `updateBlock`, `deleteBlock`, `moveBlock`, `insertAIBlocks`) call `Date.now()`                                                                           | `pageSlice.ts`               | Stamp `now` in a `prepare` callback; the reducer copies `action.payload.now`                   |
 

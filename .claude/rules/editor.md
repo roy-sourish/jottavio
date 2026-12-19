@@ -57,9 +57,12 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 | H2 | No paste handler: rich HTML is shown but not saved. |
 | H3 | Dividers can't be deleted; Backspace after one moves focus to nothing. |
 | H5 | Layout breaks on mobile (`w-64` sidebar, `px-16`). |
+| H6 | The slash menu assumes the caret is at the end of the block, so confirming a `/` typed earlier in the text can delete text. |
 | M5 | Enter during IME composition creates a block (check `isComposing`). |
 | M6 | The placeholder may vanish after type-then-delete (a leftover `<br>` defeats `:empty`). |
 | M7 | An empty title gives a blank sidebar row. |
+| M9 | `slashSelectedIndex` isn't reset as the query changes, so Enter can do nothing on a shortened list. |
 | L1 | Slash menu edge cases: stays open after a keyboard page switch; Enter on "No results"; no viewport flip. |
 | L2 | Backspace on the first block loses focus. |
+| L8 | Enter mid-text adds an empty paragraph below instead of splitting the block (undecided: bug or intended). |
 | L6 | Accessibility: no `aria-controls`/`aria-activedescendant` on the combobox; the AI loader has no `aria-live`; no reduced-motion handling; the title input has no label; the delete button is emoji-only. |

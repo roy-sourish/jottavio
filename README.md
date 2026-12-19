@@ -119,7 +119,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Todo and code blocks render as plain text for now.** There is no checkbox yet and code has no syntax highlighting; dedicated components are planned for Phase 9.
 - **Export is one-way for now.** Markdown import is planned for V2.
 - **Some formatting doesn't survive export:** empty blocks are skipped, and line breaks inside a heading become spaces (a Markdown heading is a single line).
-- **Switching pages while AI is generating** can put the generated blocks on the page you switched to. A fix is planned for Phase 9.
+- **Switching pages while AI is generating** can put the generated blocks on the page you switched to. A fix is planned in the current defect pass.
 - **Test coverage is partial.** Unit tests cover the Markdown export pipeline; Redux, the AI flow and end-to-end tests come in Phase 10.
 - **After a mouse drag, click the block to resume typing.** Text is preserved; the caret is not restored.
 - **Single-device only.** There is no sync, by design.
