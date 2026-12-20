@@ -9,13 +9,13 @@ paths:
 
 | Slice | Holds | Actions |
 |---|---|---|
-| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` (or `beforeId`) `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `mergeWithPrevious({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` |
+| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` (or `beforeId`) `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `mergeWithPrevious({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` `restorePrompt({pageId, blockId, block})` |
 | `editor` | `focusedBlockId`, `focusCaretOffset` (`null` = end) | `setFocusedBlockId` `focusBlockAt({id, caretOffset})` `clearFocusedBlockId` |
 | `ui` | slash menu state, `aiLoading`, `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashQuery` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `setAILoading` `toggleSidebar` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected) |
 
 - **Selectors:** `selectActivePageBlocks`, `selectPageIds` (Sidebar uses `shallowEqual`), `selectCanEdit`.
 - **Thunk:** `generateAIBlocks({ prompt, provider, afterId })` in `aiThunks.ts`.
-- **Block operations act on the *active* page, except `insertAIBlocks`,** which takes a `pageId`. It runs long after the user asked, when another page may be active (defect H1). Any future action dispatched after an `await` needs the same treatment.
+- **Block operations act on the *active* page, except `insertAIBlocks` and `restorePrompt`,** which take a `pageId`. They run long after the user asked, when another page may be active (defect H1). Any future action dispatched after an `await` needs the same treatment.
 
 ## Rules
 

@@ -6,21 +6,13 @@ Work in this order, one group per branch. Move finished items to **Done** with t
 
 See **Done** below.
 
-## 2. Editor correctness ✅ (branch `fix/editor-correctness`, not merged yet)
+## 2. Editor correctness ✅ (merged to `main`)
 
 See **Done** below. Lesson for the next groups: reproduce each defect in a browser before fixing it. Several behaved differently from their description.
 
-## 3. AI pipeline hardening
+## 3. AI pipeline hardening ✅ (branch `fix/ai-pipeline`, not merged yet)
 
-| ID | Sev | Problem | Fix direction |
-|---|---|---|---|
-| H4 | 🟠 | `gemini-2.5-flash` deprecated | Change `GEMINI_URL` to a current model; re-check output quality |
-| M1 | 🟡 | A failed request loses the user's prompt | Restore the text in the `catch` |
-| M10 | 🟡 | Typing `/ai topic ` in front of existing text sends that text to Gemini as part of the prompt, then clears the block. Found by reading `parseSlashInput`: reproduce first | Decide what counts as the prompt (e.g. text up to the caret) and keep the rest |
-| M3 | 🟡 | No timeouts | `AbortSignal.timeout` on both fetches; bound total time below the function limit |
-| M4 | 🟡 | Retries 400/401/403 and hammers 429 | Retry only network/5xx/parse/validation errors |
-| L3 | ⚪ | Validator: no 50-block cap, no content length cap, divider content not forced empty | Enforce in `validateBlocks` |
-| L4 | ⚪ | `intent.properties` dropped; `aiGenerated` never set | Pass properties through; mark AI blocks |
+See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is still required before deploying.
 
 ## 4. UI fixes
 
@@ -89,4 +81,11 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | L8 | Enter splits a block at the caret; Backspace at the start merges it with the one above. Before: Enter always added an empty block below, and that Backspace did nothing | `feat(editor): split a block at the caret on Enter`, `feat(editor): merge with the block above on Backspace` |
 | M5 | Keys pressed while composing text (Japanese, Chinese, Korean) are left to the input method. Before: the Enter that accepts a word split the block or ran a slash command. Tested with simulated events only, not a real IME | `fix(editor): ignore keys while text is being composed` |
 | — | Page and block reducers are pure: ids and timestamps are made in `prepare` callbacks | `refactor(store): make createPage a pure reducer`, `refactor(store): read the clock outside the block reducers` |
+| H4 | `/ai` names the model that answers it (`gemini-3.5-flash-lite`) and logs a warning if another one replies. Before: Google had retired `gemini-2.5-flash` and was silently rerouting our requests | `fix(ai): replace the retired Gemini model` |
+| M1 | A failed `/ai` request puts the prompt back, on the page that asked, without overwriting anything typed while waiting. Before: the prompt was gone, and Ctrl+Z couldn't bring it back | `fix(ai): restore the prompt when a request fails` |
+| M10 | Only the text before the caret is the `/ai` prompt; the rest stays in the block. Before: a note after the prompt was sent to Gemini too, and was lost when the request succeeded | `fix(ai): send only the text before the caret` |
+| M4 | Only failures a retry can fix are retried; usage limits and timeouts get their own message. Before: a bad key or a 429 was tried three times | `fix(ai): retry only errors a retry can fix` |
+| M3 | `/ai` gives up after 30 s (35 s if our server never answers) and puts the prompt back. Before: it could wait forever | `fix(ai): give up on slow requests` |
+| L3 | Replies over 50 blocks or 10,000 characters in a block are rejected and retried; text in a divider is dropped | `fix(ai): enforce limits on the model's reply` |
+| L4 | AI code blocks keep their language, so Markdown export names it; AI blocks are marked `aiGenerated` (not shown yet) | `feat(ai): keep code languages and mark AI blocks` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

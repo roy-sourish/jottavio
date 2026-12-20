@@ -20,7 +20,8 @@ export interface BlockProperties {
   // Todo blocks only
   checked?: boolean;
 
-  // AI-generated blocks (any type)
+  // AI-generated blocks (any type except divider, which has no properties).
+  // Set by the browser, never by the model. Not shown anywhere yet.
   aiGenerated?: boolean;
 }
 

@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. Detailed per-area notes live in `.c
 
 ## Project
 
-**Kiroku** (記録, "record") is a local-first, Notion-style block editor and Roy's portfolio project for an AI-frontend role. Notes live in IndexedDB and never leave the browser. The one exception is `/ai`: the prompt (only the prompt) goes through a Vercel serverless proxy to **Gemini 2.5 Flash**. The codebase does not use the Claude API.
+**Kiroku** (記録, "record") is a local-first, Notion-style block editor and Roy's portfolio project for an AI-frontend role. Notes live in IndexedDB and never leave the browser. The one exception is `/ai`: the prompt (only the prompt) goes through a Vercel serverless proxy to **Gemini 3.5 Flash-Lite**. The codebase does not use the Claude API.
 
 **Stack:** React 19 · TypeScript (strict) · Redux Toolkit · Tailwind 4 · Vite · `idb` · `nanoid` · `react-toastify` · `@dnd-kit/react` 0.5 · Vitest · Vercel
 
@@ -78,7 +78,7 @@ Three TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `ts
 | `src/services/BlockEngine.ts` · `PageEngine.ts` | the only block factory · the only blank-page factory |
 | `src/services/StorageService.ts` · `tabLock.ts` | IndexedDB · single-writer tab lock |
 | `src/components/blocks/TextBlock.tsx` | the one `contentEditable` block (all text types) |
-| `server/AIService.ts` · `server/llm/*` | retry loop + prompt · provider interface, Gemini, validator |
+| `server/AIService.ts` · `server/llm/*` | retry loop, time limits, prompt · provider interface, error kinds, Gemini, validator |
 
 ## Locked decisions
 
@@ -116,7 +116,7 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–8 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export.
-- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done on `fix/editor-correctness`, not merged yet. Group 3 (AI pipeline hardening) is next.
+- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done on `fix/ai-pipeline`, not merged yet. Group 4 (UI fixes) is next.
 - **Next:** remaining defect groups → Phase 9 (Polish) → Phase 10 (tests, CI, deploy) → V2 (Markdown import).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 

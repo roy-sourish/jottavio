@@ -34,7 +34,10 @@ export const generateAIBlocks = createAppAsyncThunk(
     // @NOTE: nanoid() and Date.now() are impure, so we prepare the full block
     //        here and dispatch.
     const blocks = intents.map((intent) =>
-      createBlock(intent.type, intent.content),
+      createBlock(intent.type, intent.content, {
+        ...intent.properties,
+        aiGenerated: true,
+      }),
     );
 
     // 3. dispatch the pure reducer with finished blocks

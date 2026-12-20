@@ -1,3 +1,4 @@
+import { LLMError, type LLMErrorKind } from "./LLMError";
 import type { GenerateOptions, LLMProvider } from "./LLMProvider";
 
 interface GeminiResponse {
@@ -6,9 +7,19 @@ interface GeminiResponse {
       parts?: { text?: string }[];
     };
   }[];
+  modelVersion?: string;
+  promptFeedback?: { blockReason?: string };
 }
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+const kindForStatus = (status: number): LLMErrorKind => {
+  if (status === 429) return "rate-limited";
+  if (status === 408 || status >= 500) return "temporary";
+  return "permanent";
+};
+
 export class GeminiProvider implements LLMProvider {
   private readonly apiKey: string;
 
@@ -30,29 +41,63 @@ export class GeminiProvider implements LLMProvider {
         responseSchema: options.jsonSchema,
       };
     }
-    const response = await fetch(GEMINI_URL, {
-      method: "POST",
-      headers: {
-        "x-goog-api-key": this.apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-    });
-    if (!response.ok) {
-      const errorBody = await response.text();
-      throw new Error(
-        `Gemini request failed (${response.status}): ${errorBody}`,
+    const data = await this.send(requestBody, options.signal);
+
+    // Google reroutes retired models to a replacement instead of failing.
+    // Compare exactly: "gemini-3.5-flash" is a prefix of "gemini-3.5-flash-lite".
+    if (data.modelVersion !== GEMINI_MODEL) {
+      console.warn(
+        `Gemini model mismatch: asked for ${GEMINI_MODEL}, got ${data.modelVersion}`,
       );
     }
-    const data = (await response.json()) as GeminiResponse;
+
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (text === undefined) {
-      throw new Error(
+      // A blocked prompt is blocked every time, so don't ask again
+      throw new LLMError(
+        data.promptFeedback?.blockReason ? "permanent" : "temporary",
         `Gemini returned no text. Raw response: ${JSON.stringify(data)}`,
       );
     }
 
     return text;
+  }
+
+  private async send(
+    requestBody: object,
+    signal?: AbortSignal,
+  ): Promise<GeminiResponse> {
+    try {
+      const response = await fetch(GEMINI_URL, {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": this.apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+        signal,
+      });
+      if (!response.ok) {
+        const errorBody = await response.text();
+        throw new LLMError(
+          kindForStatus(response.status),
+          `Gemini request failed (${response.status}): ${errorBody}`,
+        );
+      }
+      return (await response.json()) as GeminiResponse;
+    } catch (error) {
+      if (error instanceof LLMError) throw error;
+      // The signal also covers reading the body, which can stall halfway
+      if (signal?.aborted) {
+        throw new LLMError("timeout", "Gemini took too long to answer", {
+          cause: error,
+        });
+      }
+      // No response, or one that broke off partway
+      throw new LLMError("temporary", "Couldn't get a reply from Gemini", {
+        cause: error,
+      });
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { generateBlocks } from "../server/AIService";
+import { LLMError } from "../server/llm/LLMError";
 import { getProvider } from "../server/llm/getProvider";
 import { isProviderName } from "../shared/providers";
 
@@ -7,6 +8,26 @@ import { isProviderName } from "../shared/providers";
        can switch to Zod for runtime and compile time
        schema validation.
 -------------------------------------------------------*/
+
+// Fixed messages for the user. The real error can contain provider details, so
+// it only goes to the server log.
+function describeFailure(error: unknown): { status: number; message: string } {
+  const kind = error instanceof LLMError ? error.kind : null;
+  switch (kind) {
+    case "rate-limited":
+      return {
+        status: 429,
+        message: "The AI has reached its usage limit. Please try again later.",
+      };
+    case "timeout":
+      return {
+        status: 504,
+        message: "The AI took too long to answer. Please try again.",
+      };
+    default:
+      return { status: 502, message: "Failed to generate blocks" };
+  }
+}
 
 export async function POST(request: Request): Promise<Response> {
   let body: unknown;
@@ -39,9 +60,7 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ blocks });
   } catch (error) {
     console.error("generate failed:", error);
-    return Response.json(
-      { error: "Failed to generate blocks" },
-      { status: 502 },
-    );
+    const { status, message } = describeFailure(error);
+    return Response.json({ error: message }, { status });
   }
 }

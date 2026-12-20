@@ -1,6 +1,12 @@
 import type { ProviderName } from "../../shared/providers";
 import type { BlockIntent } from "../../shared/types";
 
+// Longer than the server's own limit (30 s in server/AIService.ts), so the server
+// normally answers first with the real reason. This only catches a server that
+// never answers.
+const TIMEOUT_MS = 35_000;
+const TIMEOUT_MESSAGE = "The AI took too long to answer. Please try again.";
+
 /**
  * Asks our own /api/generate route for blocks.
  *
@@ -12,15 +18,18 @@ export async function generateBlocks(
   prompt: string,
   provider: ProviderName,
 ): Promise<BlockIntent[]> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
   let response: Response;
   try {
     response = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt, provider }),
+      signal,
     });
   } catch (error) {
-    // fetch only rejects when no response arrived at all (offline, DNS, ...)
+    if (signal.aborted) throw new Error(TIMEOUT_MESSAGE, { cause: error });
+    // Otherwise no response arrived at all (offline, DNS, ...)
     throw new Error(
       "Couldn't reach the AI service. Check your connection and try again.",
       { cause: error },
@@ -28,6 +37,8 @@ export async function generateBlocks(
   }
 
   const data = await readJsonObject(response);
+  // The body can stall too, after the headers have arrived
+  if (signal.aborted && !("blocks" in data)) throw new Error(TIMEOUT_MESSAGE);
 
   if (!response.ok) {
     throw new Error(
