@@ -8,7 +8,12 @@ import { getLastActivePageId, loadAll } from "./services/StorageService.ts";
 import { createBlankPage } from "./services/PageEngine.ts";
 import type { Page } from "./types/index.ts";
 import { hydrate } from "./store/pageSlice.ts";
-import { setStorageStatus, type StorageStatus } from "./store/uiSlice.ts";
+import {
+  setSidebarCollapsed,
+  setStorageStatus,
+  type StorageStatus,
+} from "./store/uiSlice.ts";
+import { isWideScreen, onWideScreenChange } from "./utils/wideScreen.ts";
 import { acquireWriterLock } from "./services/tabLock.ts";
 
 interface BootstrapResult {
@@ -60,6 +65,12 @@ const bootstrap = (async (): Promise<BootstrapResult> => {
   const { list, activePageId, storageStatus } = await bootstrap;
   store.dispatch(setStorageStatus(storageStatus));
   store.dispatch(hydrate({ list, activePageId }));
+
+  // Before the first render, so the sidebar doesn't flash open on a phone
+  store.dispatch(setSidebarCollapsed(!isWideScreen()));
+  onWideScreenChange((isWide) =>
+    store.dispatch(setSidebarCollapsed(!isWide)),
+  );
 
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

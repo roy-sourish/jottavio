@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { deletePage, setActivePage } from "../store/pageSlice";
-import { selectCanEdit } from "../store/uiSlice";
+import { selectCanEdit, setSidebarCollapsed } from "../store/uiSlice";
 import { displayTitle } from "../utils/displayTitle";
+import { isWideScreen } from "../utils/wideScreen";
 
 export default function PageListItem({ id }: { id: string }) {
   const dispatch = useAppDispatch();
@@ -15,6 +16,12 @@ export default function PageListItem({ id }: { id: string }) {
 
   const [confirming, setConfirming] = useState(false);
   const timerRef = useRef<number | null>(null);
+
+  const handleOpen = () => {
+    dispatch(setActivePage(id));
+    // On a phone the sidebar covers the page that was just opened
+    if (!isWideScreen()) dispatch(setSidebarCollapsed(true));
+  };
 
   const handleDeleteClick = () => {
     if (confirming) {
@@ -50,7 +57,7 @@ export default function PageListItem({ id }: { id: string }) {
         className={`min-w-0 truncate ${active ? "bg-gray-200 font-medium" : ""}`}
         title={title}
         aria-current={active ? "page" : undefined}
-        onClick={() => dispatch(setActivePage(id))}
+        onClick={handleOpen}
       >
         {title}
       </button>

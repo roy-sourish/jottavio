@@ -21,7 +21,7 @@ export default function PageTitle() {
       onChange={(e) =>
         dispatch(renamePage({ id: activePageId, title: e.target.value }))
       }
-      className="text-4xl font-bold text-gray-900 outline-none w-full bg-transparent"
+      className="text-4xl font-bold text-gray-900 outline-none min-w-0 flex-1 bg-transparent"
     />
   );
 }

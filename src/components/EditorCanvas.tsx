@@ -89,9 +89,10 @@ export default function EditorCanvas() {
   return (
     <>
       <div className="flex-1 overflow-auto">
-        <div className="max-w-2xl mx-auto px-16 py-12">
-          {/* Page title */}
-          <div className="mb-8 flex items-center gap-2">
+        {/* pl-10 leaves room for the drag handle, which sits left of the text */}
+        <div className="max-w-2xl mx-auto py-6 pr-4 pl-10 md:px-16 md:py-12">
+          {/* Page title. The buttons wrap below it until there is room beside it */}
+          <div className="mb-8 flex flex-wrap items-center gap-2 lg:flex-nowrap">
             <span>{activePage.icon}</span>
             <PageTitle />
             <PageActions />

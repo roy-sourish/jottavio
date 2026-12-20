@@ -104,6 +104,10 @@ const uiSlice = createSlice({
       state.sidebarCollapsed = !state.sidebarCollapsed;
     },
 
+    setSidebarCollapsed(state, action: PayloadAction<boolean>) {
+      state.sidebarCollapsed = action.payload;
+    },
+
     setStorageStatus(state, action: PayloadAction<StorageStatus>) {
       state.storageStatus = action.payload;
     },
@@ -131,6 +135,7 @@ export const {
   clearSlashConfirmRequest,
   setAILoading,
   toggleSidebar,
+  setSidebarCollapsed,
   setStorageStatus,
 } = uiSlice.actions;
 
