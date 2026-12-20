@@ -9,7 +9,7 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 128 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage` and `aiThunks`.
+- Current suite: 138 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `aiThunks` and `AIClient` (with a stubbed `fetch`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 

@@ -29,7 +29,6 @@ H6, M9 and L8 were found by reading the code: reproduce them in a browser before
 |---|---|---|---|
 | H4 | 🟠 | `gemini-2.5-flash` deprecated | Change `GEMINI_URL` to a current model; re-check output quality |
 | M1 | 🟡 | A failed request loses the user's prompt | Restore the text in the `catch` |
-| M2 | 🟡 | Non-JSON error bodies (HTML 404/504) give a cryptic toast (now visible to users: the toast shows real error messages) | Check `content-type`; fall back to a generic message |
 | M3 | 🟡 | No timeouts | `AbortSignal.timeout` on both fetches; bound total time below the function limit |
 | M4 | 🟡 | Retries 400/401/403 and hammers 429 | Retry only network/5xx/parse/validation errors |
 | L3 | ⚪ | Validator: no 50-block cap, no content length cap, divider content not forced empty | Enforce in `validateBlocks` |
@@ -90,5 +89,6 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · streaming +
 | M8 | One cached IndexedDB connection | `perf(storage): reuse one IndexedDB connection` |
 | C3 | Only one writer tab (Web Locks); other tabs read-only | `fix(storage): allow only one writer tab` |
 | H1 | AI blocks land on the page that asked; if it was deleted, they're dropped with a toast | `fix(ai): insert blocks on the page that asked for them` |
-| — | AI error toasts show the real message (`.unwrap()` throws a plain object, so `instanceof Error` was always false) | `fix(ai): show the real error message in the toast` |
+| — | AI error toasts show the real message (`.unwrap()` throws a plain object, so `instanceof Error` was always false) | `fix(ai): show real error message in toast` |
+| M2 | Non-JSON replies, malformed replies and network failures give a readable toast | `fix(ai): give readable errors for unexpected responses` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

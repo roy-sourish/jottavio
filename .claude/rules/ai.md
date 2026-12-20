@@ -39,6 +39,7 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 - **Errors throw at every layer.** That's why one `catch` in the retry loop covers network, HTTP, parse and validation failures.
 - **The result goes to the page that asked.** The thunk reads `activePageId` *before* its first `await`, then checks the page still exists when the response arrives. If it was deleted, it throws and the component toasts.
 - **Optimistic clear.** The `/ai …` text is cleared before awaiting, so the UI responds instantly.
+- **Every `AIClient` error is written for the user,** because it ends up in a toast. The hosting platform can answer instead of our route (an HTML 404/504), so the body is parsed as `unknown` and each field is checked before use.
 - **Server logs full errors; the client gets a generic message.**
 
 ## Deferred on purpose
@@ -57,7 +58,6 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 | C1 | No rate limit and no prompt-length cap on `/api/generate`: a public endpoint spending the key's quota. **Must fix before deploy.** |
 | H4 | `gemini-2.5-flash` is deprecated. It's a one-constant change in `GEMINI_URL`; re-check output quality after switching. |
 | M1 | A failed request loses the user's prompt (the optimistic clear is never undone). |
-| M2 | `AIClient` calls `response.json()` on error bodies, so an HTML 404/504 gives a cryptic toast. |
 | M3 | No timeouts (`AbortSignal.timeout`) on either fetch. |
 | M4 | Retries 400/401/403 too; hammers 429. Retry only retryable errors. |
 | L3 | Validator doesn't enforce the 50-block cap or content length, and doesn't force divider content to be empty. |
