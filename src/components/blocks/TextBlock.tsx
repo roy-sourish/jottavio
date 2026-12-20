@@ -15,7 +15,7 @@ import { useBlockFocus } from "../../hooks/useBlockFocus";
 import { useSlashConfirm } from "../../hooks/useSlashConfirm";
 
 // --- Redux Slice -------------------------------------
-import { setFocusedBlockId } from "../../store/editorSlice";
+import { focusBlockAt, setFocusedBlockId } from "../../store/editorSlice";
 import { addBlock, deleteBlock, updateBlock } from "../../store/pageSlice";
 import {
   clearSlashConfirmRequest,
@@ -37,7 +37,8 @@ import {
 import { generateAIBlocks } from "../../store/aiThunks";
 import { toast } from "react-toastify";
 import { getErrorMessage } from "../../utils/errorMessage";
-import { getCaretOffset } from "../../utils/caret";
+import { splitText } from "../../utils/blockText";
+import { getCaretOffset, getSelectionOffsets } from "../../utils/caret";
 import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
@@ -103,14 +104,15 @@ export default function TextBlock({
   const divRef = useRef<HTMLDivElement>(null);
   const { handleConfirm } = useSlashConfirm(block, divRef);
 
-  useBlockFocus(block.id, divRef);
-
   // Init DOM text on mount (only once - never run again)
   useEffect(() => {
     if (divRef.current) {
       divRef.current.innerText = block.content;
     }
   }, []);
+
+  // After the effect above: the text must be there before the caret is placed
+  useBlockFocus(block.id, divRef);
 
   useEffect(() => {
     if (!slashConfirmRequest || !isMyMenu) return;
@@ -184,6 +186,40 @@ export default function TextBlock({
     document.execCommand("insertHTML", false, escapeHtml(text));
   };
 
+  // The DOM owns the text once mounted, so a change made by code (not typing)
+  // must be written to both. Otherwise the next keystroke saves the old text back.
+  const replaceText = (content: string) => {
+    if (divRef.current) divRef.current.innerText = content;
+    dispatch(updateBlock({ id: block.id, content }));
+  };
+
+  const splitAtCaret = () => {
+    const end = block.content.length;
+    const selection = (divRef.current &&
+      getSelectionOffsets(divRef.current)) ?? { start: end, end };
+    const { before, after } = splitText(
+      block.content,
+      selection.start,
+      selection.end,
+    );
+
+    // Nothing before the caret: add the empty paragraph above instead, so this
+    // block keeps its type along with its text.
+    if (before === "" && after !== "") {
+      dispatch(
+        addBlock({ beforeId: block.id, block: createBlock("paragraph") }),
+      );
+      if (after !== block.content) replaceText(after);
+      dispatch(focusBlockAt({ id: block.id, caretOffset: 0 }));
+      return;
+    }
+
+    if (before !== block.content) replaceText(before);
+    const newBlock = createBlock("paragraph", after);
+    dispatch(addBlock({ afterId: block.id, block: newBlock }));
+    dispatch(focusBlockAt({ id: newBlock.id, caretOffset: 0 }));
+  };
+
   const handleKeyDown = async (e: KeyboardEvent<HTMLDivElement>) => {
     // --- Slash Menu keyboard handling --------------------------------------
     if (isMyMenu) {
@@ -238,9 +274,7 @@ export default function TextBlock({
         return;
       }
 
-      const newParagraphBlock = createBlock("paragraph");
-      dispatch(addBlock({ afterId: block.id, block: newParagraphBlock }));
-      dispatch(setFocusedBlockId(newParagraphBlock.id));
+      splitAtCaret();
     }
 
     if (e.key === "Backspace" && block.content === "" && !isOnlyBlock) {

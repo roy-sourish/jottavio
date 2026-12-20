@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { clearFocusedBlockId } from "../store/editorSlice";
+import { setCaretOffset } from "../utils/caret";
 
 const moveCursorToEnd = (el: HTMLElement): void => {
   const range = document.createRange();
@@ -20,11 +21,18 @@ export const useBlockFocus = (
     (state) => state.editor.focusedBlockId === blockId,
   );
 
+  const caretOffset = useAppSelector((state) =>
+    state.editor.focusedBlockId === blockId
+      ? state.editor.focusCaretOffset
+      : null,
+  );
+
   useEffect(() => {
     if (isFocused && divRef.current) {
       divRef.current.focus();
-      moveCursorToEnd(divRef.current);
+      if (caretOffset === null) moveCursorToEnd(divRef.current);
+      else setCaretOffset(divRef.current, caretOffset);
       dispatch(clearFocusedBlockId());
     }
-  }, [isFocused, dispatch]);
+  }, [isFocused, caretOffset, dispatch]);
 };

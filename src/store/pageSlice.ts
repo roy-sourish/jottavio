@@ -88,25 +88,28 @@ const pageSlice = createSlice({
 
     addBlock(
       state,
-      action: PayloadAction<{ afterId: string | null; block: Block }>,
+      action: PayloadAction<
+        { block: Block } & ({ afterId: string | null } | { beforeId: string })
+      >,
     ) {
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
 
-      const { afterId, block } = action.payload;
+      const { block } = action.payload;
+      const insertBefore = "beforeId" in action.payload;
+      const targetId =
+        "beforeId" in action.payload
+          ? action.payload.beforeId
+          : action.payload.afterId;
 
-      if (afterId === null) {
+      const index = activePage.blocks.findIndex((b) => b.id === targetId);
+
+      if (index === -1) {
+        // afterId: null, or the target is gone: add at the end
         activePage.blocks.push(block);
       } else {
-        const index = activePage.blocks.findIndex((b) => b.id === afterId);
-
-        if (index === -1) {
-          activePage.blocks.push(block);
-        } else {
-          // splice(startIndex, deleteCount, ...itemsToInsert)
-          // at index + 1, delete nothing, insert our block
-          activePage.blocks.splice(index + 1, 0, block);
-        }
+        // splice(startIndex, deleteCount, ...itemsToInsert)
+        activePage.blocks.splice(insertBefore ? index : index + 1, 0, block);
       }
 
       activePage.updatedAt = Date.now();
