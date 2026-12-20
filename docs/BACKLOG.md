@@ -14,22 +14,17 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is still required before deploying.
 
-## 4. UI fixes
+## 4. UI fixes ✅ (branch `fix/ui`, not merged yet)
 
-| ID | Sev | Problem |
-|---|---|---|
-| H5 | 🟠 | Layout breaks on mobile (`w-64` sidebar + `px-16`); collapsible sidebar (`sidebarCollapsed` already exists, unused) |
-| M7 | 🟡 | An empty page title gives an invisible sidebar row; fall back to "Untitled" |
-| L9 | ⚪ | The AI loading cat shows on every page while generating, not just the page that asked |
-| L1 | ⚪ | Slash menu: stays open after a keyboard page switch; Enter on "No results" does nothing; no flip at the viewport bottom; detaches on scroll |
+See **Done** below.
 
 ## 5. Housekeeping
 
 | ID | Problem |
 |---|---|
 | L5 | 4 `react-hooks/exhaustive-deps` warnings (TextBlock ×2, useBlockFocus, useSlashConfirm): fix or deliberately suppress with a reason |
-| L6 | Accessibility: combobox without `aria-controls`/`aria-activedescendant`; no `aria-live` on the AI loader; `prefers-reduced-motion` ignored; title input unlabeled; emoji-only delete button |
-| L7 | Dead code: `axios` dependency, `setAILoading`, `setPageIcon` (no UI), unused CSS cat animations, stale tracked `tsconfig.server.tsbuildinfo` |
+| L6 | Accessibility: combobox without `aria-controls`/`aria-activedescendant`; no `aria-live` on the AI loader; `prefers-reduced-motion` ignored; title input unlabeled; emoji-only delete button; on phones, Tab can still reach the page behind the open sidebar |
+| L7 | Dead code: `axios` dependency, `setPageIcon` (no UI), unused CSS cat animations, stale tracked `tsconfig.server.tsbuildinfo` |
 | — | Consider `@typescript-eslint/no-floating-promises` (would have caught C4) |
 | — | `tsconfig.server.json` lacks `noUncheckedIndexedAccess`/`noUnused*`: align with the app config |
 
@@ -44,7 +39,7 @@ See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is s
 
 ## Phase 9: Polish (after the groups above)
 
-Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · virtualise the block list for 100+ blocks.
+Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · drag handles on touch screens (they only appear on hover) · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · virtualise the block list for 100+ blocks.
 
 ## Phase 10: Tests, CI, deploy
 
@@ -88,4 +83,8 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | M3 | `/ai` gives up after 30 s (35 s if our server never answers) and puts the prompt back. Before: it could wait forever | `fix(ai): give up on slow requests` |
 | L3 | Replies over 50 blocks or 10,000 characters in a block are rejected and retried; text in a divider is dropped | `fix(ai): enforce limits on the model's reply` |
 | L4 | AI code blocks keep their language, so Markdown export names it; AI blocks are marked `aiGenerated` (not shown yet) | `feat(ai): keep code languages and mark AI blocks` |
+| M7 | A page without a title shows as "Untitled" in the sidebar, and long titles are cut. Before: an empty title gave a row with no width that couldn't be clicked, and a long one ran over the editor | `fix(sidebar): show "Untitled" for pages without a title` |
+| H5 | The sidebar can be collapsed, slides over the editor below 768px, and scrolls. Before: a 375px screen left 0px for text, and with many pages "+ New Page" couldn't be reached | `fix(layout): make the sidebar collapsible and usable on phones` |
+| L9 | The loading cat and the drag lock apply only to the page that asked. A second `/ai` while one is running keeps its prompt and shows a toast | `fix(ai): show the loading cat only on the page that asked` |
+| L1 | Slash menu: closes on a page change or Tab, opens above the line near the bottom, scrolls with the text, and Enter on "No results" is a normal Enter. Before: a command clicked after a keyboard page switch ran later, on the old page | `fix(editor): keep the slash menu attached to its block` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

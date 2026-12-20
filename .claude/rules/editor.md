@@ -15,7 +15,7 @@ paths:
 ```
 App → Sidebar (PageListItem ×n) + EditorCanvas
 EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n → Block → TextBlock | DividerBlock
-             → AILoadingIndicator, SlashMenu (fixed-position, rendered once)
+             → AILoadingIndicator, SlashMenu (absolute, inside the scrolling column, rendered once)
 ```
 
 - `Block.tsx` is a type router with a `never` exhaustiveness check. `paragraph`, `heading_1-3`, `quote`, `todo` and `code` all render through **one `TextBlock`**. `divider` renders through `DividerBlock`. `todo` has no checkbox yet and `code` ignores `language` (planned for Phase 9: `TodoBlock`, `CodeBlock`).
@@ -52,13 +52,23 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - A typed `/` opens it at the start of a block or after whitespace (including a soft line break), never mid-word. What follows the caret doesn't matter.
 - The query is the text between the `/` and the caret. It's stored as `ui.slashMenuQuery` because Redux can't see the caret.
 - Opening, tracking and closing happen in `handleInput`, not `keydown`: keydown runs before the character is inserted.
-- Space closes it, text stays. Escape closes it, text stays. Backspace past `/` closes it. Click outside closes it, text stays.
+- Space closes it, text stays. Escape closes it, text stays. Backspace past `/` closes it. Click outside closes it, text stays. Tab closes it, text stays. Enter on "No results" closes it and then acts as a normal Enter.
+- **Opening, creating or deleting a page closes it,** in the `ui` slice, so no way of switching pages can forget it. This also drops a waiting `slashConfirmRequest`, which would otherwise run later on the old page (L1).
+- `placeMenu` (`utils/menuPlacement.ts`) picks the side when the menu opens: below if it all fits, otherwise the roomier side, with a scrolling list if neither fits. Its size constants must match the real menu (`w-72`, all commands), so update them when adding a command.
+- Its position is relative to `[data-editor-column]`, so it scrolls with the text. Don't make it `fixed` again.
 - **Only Confirm** (Enter/click) cleans up the content. It removes exactly `/query`, and nothing if that text isn't where expected. Then it **transforms** the block if it's empty, or keeps the text and **inserts** a block below. This is decided at confirm time, not stored.
 - A new query resets the highlight to the first item (in the `setSlashQuery` reducer).
 - Items highlight on `onMouseMove`, not `onMouseEnter`: browsers fire enter when the list moves under a resting mouse.
 - Typing a space closes the menu, which is why `/ai topic` reaches the plain Enter handler.
 - The rules live in `SlashParser.ts` as pure functions: `shouldOpenSlashMenu`, `readSlashQuery` (`null` = session over), `removeSlashCommand`, `filterCommands(query)` (matches labels and aliases), `parseSlashInput(content)` → `{query, isAIPrompt}`, and `splitAIPrompt(content, caret)` → `{command, query, rest}` for `/ai` (`null` = not an AI command).
 - The menu's click-outside listener uses `mousedown`. dnd-kit's `preventDefault` on `pointerdown` suppresses it, so drags close the menu via `onDragStart` instead.
+
+## Layout
+
+- `sidebarCollapsed` is the only sidebar state. From `md` (768px) the sidebar sits beside the editor; below it, it slides over the editor and closes on picking a page, tapping outside or Escape.
+- `main.tsx` sets it before the first render and again whenever the window crosses the breakpoint. `utils/wideScreen.ts` must match Tailwind's `md:`.
+- The column's left padding must keep room for the drag handle, which sits 32px left of the text.
+- Show page titles with `displayTitle()`. A blank title is valid data: never save the "Untitled" fallback over it.
 
 ## Styling gotchas
 
@@ -70,7 +80,4 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 | ID | Problem |
 |---|---|
-| H5 | Layout breaks on mobile (`w-64` sidebar, `px-16`). |
-| M7 | An empty title gives a blank sidebar row. |
-| L1 | Slash menu edge cases: stays open after a keyboard page switch; Enter on "No results"; no viewport flip. |
 | L6 | Accessibility: no `aria-controls`/`aria-activedescendant` on the combobox; the AI loader has no `aria-live`; no reduced-motion handling; the title input has no label; the delete button is emoji-only. |

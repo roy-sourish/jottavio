@@ -79,3 +79,31 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** The schema never asked for a language, the validator didn't read one, and the thunk dropped all properties.
 - **Choice:** An optional `language`, checked against a strict pattern because export writes it into the code fence, where a line break would break the file. The browser sets `aiGenerated`, because the model shouldn't decide that. Cost: the mark isn't used yet.
 - **Rejected:** Rejecting the batch for a bad language, because the code itself is still good. Guessing the language from the code, because that needs a library and can be wrong.
+
+## M7: Show "Untitled", but don't save it
+
+- **Problem:** Clearing a page's title left a sidebar row with no width, so the page couldn't be clicked.
+- **Cause:** The row showed the stored title as it was, and an empty string takes up no space.
+- **Choice:** `displayTitle()` swaps a blank title for "Untitled" only on screen. Cost: every new place that shows a title has to remember to call it.
+- **Rejected:** Saving "Untitled" when the title is empty, because it would put the word back each time someone cleared the title to type a new one.
+
+## H5: A sidebar that slides over the editor on phones
+
+- **Problem:** On a 375px screen there was no width left for text. On any screen, a long page list pushed "+ New Page" out of reach.
+- **Cause:** The sidebar and the page padding had fixed widths, and the sidebar couldn't scroll.
+- **Choice:** One flag, `sidebarCollapsed`. Below 768px the sidebar starts closed and slides over the editor; above that it sits beside it. The flag is reset when the window crosses that width, so a resize never leaves the page covered. Cost: the choice is forgotten on reload, and the breakpoint is written in both Tailwind and JS.
+- **Rejected:** CSS alone, because it can't close the sidebar when a page is picked. Separate flags for phone and desktop, because only one applies at a time.
+
+## L9: Store which page is loading, not just that something is
+
+- **Problem:** The loading cat showed on every page during an `/ai` request, and dragging was blocked everywhere.
+- **Cause:** `aiLoading` was a boolean, so it couldn't say which page it was about.
+- **Choice:** `aiPageId` holds the id of the page that asked, or `null`. "Is anything loading?" comes from the same field. Still one request at a time, so a second `/ai` keeps its prompt and shows a toast. Cost: that user has to press Enter again later.
+- **Rejected:** Adding a page id beside the boolean, because the two could disagree. Allowing several requests at once, because it needs a list of requests and costs more quota.
+
+## L1: The slash menu belongs to its block
+
+- **Problem:** The menu ran off the bottom of the window, stayed in place while the text scrolled, and stayed open after a keyboard page switch. A command clicked on the new page then changed a block on the old one later.
+- **Cause:** It was placed once in screen coordinates, and only a click outside closed it. The clicked command waited in Redux for a block that was no longer on screen.
+- **Choice:** The `ui` slice closes the menu on every page change. The menu sits inside the scrolling column, so the browser moves it with the text, and a pure function picks above or below when it opens. Cost: the menu's size is written as a constant, which must change when commands are added.
+- **Rejected:** Closing the menu on scroll, because typing `/` near the bottom can itself scroll the page. Floating UI, because it adds a dependency for one menu. Closing it in each component that switches pages, because a new one could forget.
