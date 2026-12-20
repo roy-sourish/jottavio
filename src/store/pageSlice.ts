@@ -157,6 +157,34 @@ const pageSlice = createSlice({
       activePage.updatedAt = Date.now();
     },
 
+    /**
+     * Join a block with the one above. The block itself survives, taking over
+     * the upper block's text and type, because it's the one holding the caret:
+     * its component can then update its own DOM text. An empty block above is
+     * just removed, so this block keeps its type.
+     */
+    mergeWithPrevious(state, action: PayloadAction<{ id: string }>) {
+      const activePage = state.list.find((p) => p.id === state.activePageId);
+      if (!activePage) return;
+
+      const index = activePage.blocks.findIndex(
+        (b) => b.id === action.payload.id,
+      );
+      const block = activePage.blocks[index];
+      const previous = activePage.blocks[index - 1];
+      // A divider has no text to join
+      if (!block || !previous || previous.type === "divider") return;
+
+      if (previous.content !== "") {
+        block.content = previous.content + block.content;
+        block.type = previous.type;
+        block.properties = previous.properties;
+      }
+
+      activePage.blocks.splice(index - 1, 1);
+      activePage.updatedAt = Date.now();
+    },
+
     moveBlock(
       state,
       action: PayloadAction<{ activeId: string; overId: string }>,
@@ -252,6 +280,7 @@ export const {
   addBlock,
   updateBlock,
   deleteBlock,
+  mergeWithPrevious,
   moveBlock,
   insertAIBlocks,
 } = pageSlice.actions;

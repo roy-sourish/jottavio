@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBlock } from "../services/BlockEngine";
 import { createBlankPage } from "../services/PageEngine";
 import type { Block } from "../types";
-import reducer, { addBlock } from "./pageSlice";
+import reducer, { addBlock, mergeWithPrevious } from "./pageSlice";
 
 const stateWith = (blocks: Block[]) => {
   const page = { ...createBlankPage(), blocks };
@@ -28,5 +28,45 @@ describe("addBlock", () => {
       addBlock({ ...position, block: added }),
     );
     expect(contents(next)).toEqual(expected);
+  });
+});
+
+describe("mergeWithPrevious", () => {
+  const heading = createBlock("heading_1", "Title ");
+  const todo = createBlock("todo", "task");
+  const empty = createBlock("paragraph");
+  const divider = createBlock("divider");
+
+  it.each([
+    ["joins the text, keeping the upper type", [heading, b], b, "Title b", "heading_1"],
+    ["keeps this type when the block above is empty", [empty, heading], heading, "Title ", "heading_1"],
+  ] as const)("must change: %s", (_name, blocks, target, content, type) => {
+    const next = reducer(
+      stateWith([...blocks]),
+      mergeWithPrevious({ id: target.id }),
+    );
+    expect(next.list[0]?.blocks).toHaveLength(1);
+    expect(next.list[0]?.blocks[0]).toMatchObject({
+      id: target.id,
+      content,
+      type,
+    });
+  });
+
+  it("takes the upper block's properties, so none are left from the old type", () => {
+    const next = reducer(
+      stateWith([heading, todo]),
+      mergeWithPrevious({ id: todo.id }),
+    );
+    expect(next.list[0]?.blocks[0]?.properties).toBeUndefined();
+  });
+
+  it.each([
+    ["the first block", [a, b], a.id],
+    ["a block below a divider", [divider, b], b.id],
+    ["an unknown id", [a, b], "gone"],
+  ])("must NOT change: %s", (_name, blocks, id) => {
+    const before = stateWith(blocks);
+    expect(reducer(before, mergeWithPrevious({ id }))).toEqual(before);
   });
 });

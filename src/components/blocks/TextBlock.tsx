@@ -10,13 +10,23 @@ import {
 import type { Block, BlockType } from "../../types";
 
 // --- Hooks -------------------------------------------
-import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import {
+  useAppDispatch,
+  useAppSelector,
+  useAppStore,
+} from "../../store/hooks";
 import { useBlockFocus } from "../../hooks/useBlockFocus";
 import { useSlashConfirm } from "../../hooks/useSlashConfirm";
 
 // --- Redux Slice -------------------------------------
 import { focusBlockAt, setFocusedBlockId } from "../../store/editorSlice";
-import { addBlock, deleteBlock, updateBlock } from "../../store/pageSlice";
+import {
+  addBlock,
+  deleteBlock,
+  mergeWithPrevious,
+  selectActivePageBlocks,
+  updateBlock,
+} from "../../store/pageSlice";
 import {
   clearSlashConfirmRequest,
   closeSlashMenu,
@@ -101,6 +111,7 @@ export default function TextBlock({
   const canEdit = useAppSelector(selectCanEdit);
 
   const dispatch = useAppDispatch();
+  const store = useAppStore();
   const divRef = useRef<HTMLDivElement>(null);
   const { handleConfirm } = useSlashConfirm(block, divRef);
 
@@ -220,6 +231,29 @@ export default function TextBlock({
     dispatch(focusBlockAt({ id: newBlock.id, caretOffset: 0 }));
   };
 
+  // Backspace with the caret at the very start of the text
+  const mergeUp = () => {
+    const blocks = selectActivePageBlocks(store.getState());
+    const previous = blocks[blocks.findIndex((b) => b.id === block.id) - 1];
+    if (!previous) return;
+
+    // The text is about to move, so the menu's "/" position would be wrong
+    if (isMyMenu) dispatch(closeSlashMenu());
+
+    if (previous.type === "divider") {
+      dispatch(setFocusedBlockId(previous.id));
+      return;
+    }
+
+    if (previous.content !== "" && divRef.current) {
+      divRef.current.innerText = previous.content + block.content;
+    }
+    dispatch(mergeWithPrevious({ id: block.id }));
+    dispatch(
+      focusBlockAt({ id: block.id, caretOffset: previous.content.length }),
+    );
+  };
+
   const handleKeyDown = async (e: KeyboardEvent<HTMLDivElement>) => {
     // --- Slash Menu keyboard handling --------------------------------------
     if (isMyMenu) {
@@ -281,6 +315,15 @@ export default function TextBlock({
       e.preventDefault();
       dispatch(deleteBlock({ id: block.id }));
       dispatch(setFocusedBlockId(focusAfterDeleteId));
+      return;
+    }
+
+    if (e.key === "Backspace" && block.content !== "" && divRef.current) {
+      const selection = getSelectionOffsets(divRef.current);
+      if (selection?.start === 0 && selection.end === 0) {
+        e.preventDefault();
+        mergeUp();
+      }
     }
   };
 
