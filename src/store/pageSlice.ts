@@ -186,30 +186,36 @@ const pageSlice = createSlice({
 
     insertAIBlocks(
       state,
-      action: PayloadAction<{ blocks: Block[]; afterId: string | null }>,
+      action: PayloadAction<{
+        pageId: string;
+        blocks: Block[];
+        afterId: string | null;
+      }>,
     ) {
-      const activePage = state.list.find((p) => p.id === state.activePageId);
-      if (!activePage) return;
+      const { pageId, afterId, blocks } = action.payload;
 
-      const { afterId, blocks } = action.payload;
+      // Unlike the other block actions, this one runs long after the user asked
+      // for it, so it targets a page by id, not whichever page is active now.
+      const page = state.list.find((p) => p.id === pageId);
+      if (!page) return;
 
       if (blocks.length === 0) return;
 
       if (afterId === null) {
-        activePage.blocks.push(...blocks);
+        page.blocks.push(...blocks);
       } else {
-        const index = activePage.blocks.findIndex((b) => b.id === afterId);
+        const index = page.blocks.findIndex((b) => b.id === afterId);
 
         if (index === -1) {
-          activePage.blocks.push(...blocks);
+          page.blocks.push(...blocks);
         } else {
           // splice(startIndex, deleteCount, ...itemsToInsert)
           // at index + 1, delete nothing, insert our block
-          activePage.blocks.splice(index + 1, 0, ...blocks);
+          page.blocks.splice(index + 1, 0, ...blocks);
         }
       }
 
-      activePage.updatedAt = Date.now();
+      page.updatedAt = Date.now();
     },
   },
 });
