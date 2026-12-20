@@ -42,6 +42,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - **Backspace** on an empty block (unless it's the only block): delete it, then focus the block above, or the one below if there's none (`getFocusAfterDelete` in `utils/blockFocus.ts`).
 - **Backspace at the start of a block with text:** join it with the block above (`mergeWithPrevious`). The *lower* block survives and takes the upper one's text, type and properties, because its component can then update its own DOM. An empty block above is just removed; a divider above is selected.
 - Ctrl+Z doesn't reverse a split or merge: the browser's undo only covers edits inside one block.
+- **Arrow keys** don't move between blocks yet: the caret stops at the block's edge (planned for V2, see the backlog).
 - **On a selected divider:** Backspace/Delete removes it, Enter adds a paragraph below. If it's the only block it becomes an empty paragraph, so a page always has somewhere to type. A held key (`e.repeat`) doesn't delete it, so clearing text by holding Backspace stops there.
 - **Every block type must be able to take focus** (call `useBlockFocus`). Focus handed to a block that can't is lost.
 
