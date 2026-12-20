@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { deletePage, setActivePage } from "../store/pageSlice";
 import { selectCanEdit } from "../store/uiSlice";
+import { displayTitle } from "../utils/displayTitle";
 
 export default function PageListItem({ id }: { id: string }) {
   const dispatch = useAppDispatch();
-  const title = useAppSelector(
-    (s) => s.pages.list.find((p) => p.id === id)?.title ?? "",
+  const title = useAppSelector((s) =>
+    displayTitle(s.pages.list.find((p) => p.id === id)?.title ?? ""),
   );
 
   const active = useAppSelector((s) => s.pages.activePageId) === id;
@@ -44,7 +45,10 @@ export default function PageListItem({ id }: { id: string }) {
     <li className="flex flex-row gap-1.5">
       <button
         type="button"
-        className={active ? "bg-gray-200 font-medium" : ""}
+        // min-w-0: a flex item won't shrink below its text otherwise, so a long
+        // title would push the delete button out of the sidebar
+        className={`min-w-0 truncate ${active ? "bg-gray-200 font-medium" : ""}`}
+        title={title}
         aria-current={active ? "page" : undefined}
         onClick={() => dispatch(setActivePage(id))}
       >
@@ -52,7 +56,7 @@ export default function PageListItem({ id }: { id: string }) {
       </button>
       <button
         type="button"
-        className="ml-1 disabled:cursor-not-allowed disabled:opacity-40"
+        className="ml-1 shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
         disabled={!canEdit}
         onClick={handleDeleteClick}
         aria-label={confirming ? "Confirm delete page" : "Delete Page"}
