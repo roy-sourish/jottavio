@@ -49,7 +49,13 @@ export default function SlashMenu() {
           {commands.map((command, index) => (
             <li
               key={command.id}
-              onMouseEnter={() => dispatch(setSlashSelectedIndex(index))}
+              // Not onMouseEnter: it also fires when the list moves under a resting
+              // mouse, which would steal the highlight while the user is typing.
+              onMouseMove={() => {
+                if (index !== selectedIndex) {
+                  dispatch(setSlashSelectedIndex(index));
+                }
+              }}
               onClick={() => dispatch(requestSlashConfirm(command))}
               className={`flex flex-col px-3 py-2 cursor-pointer ${
                 index === selectedIndex ? "bg-blue-50" : "hover:bg-gray-50"

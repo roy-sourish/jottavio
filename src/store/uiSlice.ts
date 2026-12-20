@@ -67,7 +67,11 @@ const uiSlice = createSlice({
     },
 
     setSlashQuery(state, action: PayloadAction<string>) {
+      if (action.payload === state.slashMenuQuery) return;
       state.slashMenuQuery = action.payload;
+      // A new query means a new list, so the old index may point at another item
+      // or past the end.
+      state.slashSelectedIndex = 0;
     },
 
     closeSlashMenu(state) {
