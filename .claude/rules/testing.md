@@ -9,7 +9,8 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 115 tests in `escape`, `ExportService`, `frontMatter`, `filename` and `storageStatus`.
+- Current suite: 128 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage` and `aiThunks`.
+- To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
 ## Still to write (Phase 10 plan)
@@ -35,10 +36,9 @@ paths:
   - same id → no-op
   - unknown id → no-op
   - `updatedAt` bumped
-- `insertAIBlocks`: after `afterId`; appends when `afterId` is null or unknown.
+- `insertAIBlocks`: appends when `afterId` is null or unknown.
 - `AIService.generateBlocks` with a fake `LLMProvider`: retries, then rethrows.
 - `api/generate`: 400 on a bad body, 502 on provider failure.
-- `generateAIBlocks`: `aiLoading` true → false on success and on failure.
 
 **E2E (Playwright)**
 1. Type → reload → content persists.

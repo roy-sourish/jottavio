@@ -12,7 +12,6 @@ H6, M9 and L8 were found by reading the code: reproduce them in a browser before
 
 | ID | Sev | Problem | Where | Fix direction |
 |---|---|---|---|---|
-| H1 | 🟠 | AI blocks land on whichever page is active when the response arrives | `aiThunks.ts`, `insertAIBlocks` | Pass `pageId` through the thunk; target the page by id; drop the blocks with a toast if the page was deleted |
 | H3 | 🟠 | Dividers can't be deleted; Backspace after a divider focuses nothing | `Block.tsx`, `TextBlock` | Make dividers focusable/deletable, or have Backspace skip over them |
 | H2 | 🟠 | Pasting rich text shows HTML that isn't saved | `TextBlock` (no `onPaste`) | `preventDefault` + insert `text/plain` |
 | H6 | 🟠 | Slash menu can delete text: it assumes the caret is at the end of the block. Type `/h1` at the *start* of `hello ` and confirm → `/h1hel` | `TextBlock` keydown (`startIndex`), `useSlashConfirm` | Use the real caret offset for `startIndex` and the open check; on confirm, remove only the `/query` range |
@@ -30,7 +29,7 @@ H6, M9 and L8 were found by reading the code: reproduce them in a browser before
 |---|---|---|---|
 | H4 | 🟠 | `gemini-2.5-flash` deprecated | Change `GEMINI_URL` to a current model; re-check output quality |
 | M1 | 🟡 | A failed request loses the user's prompt | Restore the text in the `catch` |
-| M2 | 🟡 | Non-JSON error bodies (HTML 404/504) give a cryptic toast | Check `content-type`; fall back to a generic message |
+| M2 | 🟡 | Non-JSON error bodies (HTML 404/504) give a cryptic toast (now visible to users: the toast shows real error messages) | Check `content-type`; fall back to a generic message |
 | M3 | 🟡 | No timeouts | `AbortSignal.timeout` on both fetches; bound total time below the function limit |
 | M4 | 🟡 | Retries 400/401/403 and hammers 429 | Retry only network/5xx/parse/validation errors |
 | L3 | ⚪ | Validator: no 50-block cap, no content length cap, divider content not forced empty | Enforce in `validateBlocks` |
@@ -42,6 +41,7 @@ H6, M9 and L8 were found by reading the code: reproduce them in a browser before
 |---|---|---|
 | H5 | 🟠 | Layout breaks on mobile (`w-64` sidebar + `px-16`); collapsible sidebar (`sidebarCollapsed` already exists, unused) |
 | M7 | 🟡 | An empty page title gives an invisible sidebar row; fall back to "Untitled" |
+| L9 | ⚪ | The AI loading cat shows on every page while generating, not just the page that asked |
 | L1 | ⚪ | Slash menu: stays open after a keyboard page switch; Enter on "No results" does nothing; no flip at the viewport bottom; detaches on scroll |
 
 ## 5. Housekeeping
@@ -89,4 +89,6 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · streaming +
 | C4 | Save failures surface in a banner and recover automatically | `fix(storage): surface save failures and recover automatically` |
 | M8 | One cached IndexedDB connection | `perf(storage): reuse one IndexedDB connection` |
 | C3 | Only one writer tab (Web Locks); other tabs read-only | `fix(storage): allow only one writer tab` |
+| H1 | AI blocks land on the page that asked; if it was deleted, they're dropped with a toast | `fix(ai): insert blocks on the page that asked for them` |
+| — | AI error toasts show the real message (`.unwrap()` throws a plain object, so `instanceof Error` was always false) | `fix(ai): show the real error message in the toast` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

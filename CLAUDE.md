@@ -70,7 +70,7 @@ Three TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `ts
 Each one has a reason; see the matching rule file for detail.
 
 - **One source of truth.** Persistent data lives only in the `pages` slice; `editor` and `ui` hold transient state.
-- **Ids over positions.** Block operations take ids (`addBlock({afterId})`, `moveBlock({activeId, overId})`, `insertAIBlocks({afterId})`), never array indexes.
+- **Ids over positions.** Block operations take ids (`addBlock({afterId})`, `moveBlock({activeId, overId})`, `insertAIBlocks({pageId, afterId})`), never array indexes.
 - **One factory each.** Blocks are created only by `createBlock()`, blank pages only by `createBlankPage()`.
 - **The server describes, the browser mints.** The server returns `BlockIntent` (`{type, content}`, no id/timestamps); only the browser turns intents into `Block`s.
 - **Reducers stay pure.** `nanoid()`/`Date.now()` run in thunks or factories, not reducers. (`createPage` still violates this: see backlog.)

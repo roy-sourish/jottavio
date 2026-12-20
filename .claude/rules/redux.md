@@ -9,13 +9,13 @@ paths:
 
 | Slice | Holds | Actions |
 |---|---|---|
-| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `moveBlock({activeId, overId})` `insertAIBlocks({blocks, afterId})` |
+| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` |
 | `editor` | `focusedBlockId` only | `setFocusedBlockId` `clearFocusedBlockId` |
 | `ui` | slash menu state, `aiLoading`, `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `setAILoading` `toggleSidebar` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected) |
 
 - **Selectors:** `selectActivePageBlocks`, `selectPageIds` (Sidebar uses `shallowEqual`), `selectCanEdit`.
 - **Thunk:** `generateAIBlocks({ prompt, provider, afterId })` in `aiThunks.ts`.
-- **Block operations act on the *active* page.** That causes defect H1 (AI blocks land on the wrong page after a page switch). The fix is to pass `pageId` through `generateAIBlocks` → `insertAIBlocks` and target the page by id.
+- **Block operations act on the *active* page, except `insertAIBlocks`,** which takes a `pageId`. It runs long after the user asked, when another page may be active (defect H1). Any future action dispatched after an `await` needs the same treatment.
 
 ## Rules
 
@@ -30,6 +30,8 @@ paths:
 
 ## Async thunk gotchas
 
+- `getState()` after an `await` returns the *new* state. Read anything that describes the original request before the first `await`.
+- `.unwrap()` throws a **plain object**, not an `Error`, so `instanceof Error` is false. Use `getErrorMessage(error, fallback)` from `utils/errorMessage.ts`.
 - `.unwrap()` without `await` catches nothing; the handler must be `async`.
 - Call `e.preventDefault()` before the first `await` in an event handler.
 - The thunk's `rejected` case only flips `aiLoading`. The **component** catches the error and toasts.
