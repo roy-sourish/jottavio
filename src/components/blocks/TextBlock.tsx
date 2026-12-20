@@ -120,6 +120,13 @@ export default function TextBlock({
     const normalized = raw === "\n" ? "" : raw.replace(/\u00a0/g, " ");
     dispatch(updateBlock({ id: block.id, content: normalized }));
 
+    // Chrome leaves a <br> behind when the last character is deleted, which stops
+    // :empty from matching and hides the placeholder. Skip it mid-composition:
+    // changing the DOM then could interrupt IME input.
+    if (raw === "\n" && !e.nativeEvent.isComposing) {
+      divRef.current?.replaceChildren();
+    }
+
     // --- Slash menu: open, track or close it from where the caret really is ---
     // Done here, not in keydown: keydown runs before the character is inserted,
     // so it would have to guess the resulting text and caret.
