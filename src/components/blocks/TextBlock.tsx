@@ -1,4 +1,10 @@
-import { useEffect, useRef, type InputEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  type ClipboardEvent,
+  type InputEvent,
+  type KeyboardEvent,
+} from "react";
 
 // --- Types -------------------------------------------
 import type { Block, BlockType } from "../../types";
@@ -32,6 +38,7 @@ import { generateAIBlocks } from "../../store/aiThunks";
 import { toast } from "react-toastify";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { getCaretOffset } from "../../utils/caret";
+import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   paragraph: "text-base text-gray-900",
@@ -161,6 +168,22 @@ export default function TextBlock({
     }
   };
 
+  // plaintext-only already drops formatting, so the browser handles most pastes.
+  // Only text ending in a newline needs help: see normalizePastedText.
+  const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    const pasted = e.clipboardData.getData("text/plain");
+    if (!/[\r\n]$/.test(pasted)) return;
+
+    e.preventDefault();
+    const text = normalizePastedText(pasted);
+    if (text === "") return;
+
+    // Deprecated, but the only insert that keeps the browser's undo history.
+    // Not "insertText": it splits lines into <div>s, which breaks caret offsets.
+    // It fires onInput, so handleInput saves the result as usual.
+    document.execCommand("insertHTML", false, escapeHtml(text));
+  };
+
   const handleKeyDown = async (e: KeyboardEvent<HTMLDivElement>) => {
     // --- Slash Menu keyboard handling --------------------------------------
     if (isMyMenu) {
@@ -243,6 +266,7 @@ export default function TextBlock({
       aria-haspopup="listbox"
       aria-autocomplete="list"
       onInput={handleInput}
+      onPaste={handlePaste}
       onKeyDown={handleKeyDown}
       className={`outline-none w-full min-h-6 py-1 whitespace-pre-wrap ${TYPE_CLASSNAMES[block.type] ?? "text-base text-gray-900"}`}
       data-block-id={block.id}
