@@ -101,3 +101,49 @@ export function filterCommands(query: string): SlashCommand[] {
 
   return matchingCommands;
 }
+
+// --- Slash session rules -----------------------------------------------------
+// All positions are indexes into block.content. `caret` is the number of
+// characters before the caret; `startIndex` is where the "/" sits.
+
+/** Was a "/" just typed at the start of the text, or after whitespace? */
+export function shouldOpenSlashMenu(content: string, caret: number): boolean {
+  if (content[caret - 1] !== "/") return false;
+
+  const beforeSlash = content[caret - 2];
+  return beforeSlash === undefined || /\s/.test(beforeSlash);
+}
+
+/**
+ * The text between the "/" and the caret.
+ * null means the session is over: the "/" is gone, the caret is not after it,
+ * or whitespace was typed.
+ */
+export function readSlashQuery(
+  content: string,
+  startIndex: number,
+  caret: number,
+): string | null {
+  if (content[startIndex] !== "/" || caret <= startIndex) return null;
+
+  const query = content.slice(startIndex + 1, caret);
+  return /\s/.test(query) ? null : query;
+}
+
+/**
+ * Cut "/query" out of the content and keep everything around it.
+ * If that exact text isn't at startIndex, nothing is removed: a leftover
+ * command is a nuisance, deleted notes are not recoverable.
+ */
+export function removeSlashCommand(
+  content: string,
+  startIndex: number,
+  query: string,
+): string {
+  const command = `/${query}`;
+  if (!content.startsWith(command, startIndex)) return content;
+
+  return (
+    content.slice(0, startIndex) + content.slice(startIndex + command.length)
+  );
+}

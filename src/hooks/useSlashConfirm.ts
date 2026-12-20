@@ -2,7 +2,7 @@ import type React from "react";
 import type { Block } from "../types";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useCallback } from "react";
-import type { SlashCommand } from "../services/SlashParser";
+import { removeSlashCommand, type SlashCommand } from "../services/SlashParser";
 import { closeSlashMenu } from "../store/uiSlice";
 import { addBlock, updateBlock } from "../store/pageSlice";
 import { createBlock, defaultPropertiesFor } from "../services/BlockEngine";
@@ -13,14 +13,22 @@ export function useSlashConfirm(
   divRef: React.RefObject<HTMLDivElement | null>,
 ) {
   const dispatch = useAppDispatch();
-  const slashMenuMode = useAppSelector((s) => s.ui.slashMenuMode);
   const slashMenuStartIndex = useAppSelector((s) => s.ui.slashMenuStartIndex);
+  const slashMenuQuery = useAppSelector((s) => s.ui.slashMenuQuery);
 
   const handleConfirm = useCallback(
     (command: SlashCommand) => {
       let focusTargetId: string;
 
-      if (slashMenuMode === "transform") {
+      const remaining = removeSlashCommand(
+        block.content,
+        slashMenuStartIndex,
+        slashMenuQuery,
+      );
+
+      // Decided now, not when the menu opened: a block that still has text is
+      // never converted, so its text can't end up hidden inside a divider.
+      if (remaining === "") {
         // --- transform path ----------------------------
         dispatch(
           updateBlock({
@@ -35,9 +43,8 @@ export function useSlashConfirm(
         focusTargetId = block.id;
       } else {
         // --- insert path --------------------------------
-        const anchorContent = block.content.slice(0, slashMenuStartIndex);
-        dispatch(updateBlock({ id: block.id, content: anchorContent }));
-        if (divRef.current) divRef.current.innerText = anchorContent;
+        dispatch(updateBlock({ id: block.id, content: remaining }));
+        if (divRef.current) divRef.current.innerText = remaining;
         const newBlock = createBlock(command.blockType);
         dispatch(addBlock({ afterId: block.id, block: newBlock }));
         focusTargetId = newBlock.id;
@@ -53,7 +60,7 @@ export function useSlashConfirm(
       dispatch(setFocusedBlockId(focusTargetId));
       dispatch(closeSlashMenu());
     },
-    [block, divRef, slashMenuMode, slashMenuStartIndex],
+    [block, divRef, slashMenuStartIndex, slashMenuQuery],
   );
 
   return { handleConfirm };

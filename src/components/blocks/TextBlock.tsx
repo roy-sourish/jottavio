@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type InputEvent, type KeyboardEvent } from "react";
 
 // --- Types -------------------------------------------
 import type { Block, BlockType } from "../../types";
@@ -16,15 +16,22 @@ import {
   closeSlashMenu,
   openSlashMenu,
   selectCanEdit,
+  setSlashQuery,
   setSlashSelectedIndex,
 } from "../../store/uiSlice";
 
 // --- Services -----------------------------------------
 import { createBlock } from "../../services/BlockEngine";
-import { filterCommands, parseSlashInput } from "../../services/SlashParser";
+import {
+  filterCommands,
+  parseSlashInput,
+  readSlashQuery,
+  shouldOpenSlashMenu,
+} from "../../services/SlashParser";
 import { generateAIBlocks } from "../../store/aiThunks";
 import { toast } from "react-toastify";
 import { getErrorMessage } from "../../utils/errorMessage";
+import { getCaretOffset } from "../../utils/caret";
 
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   paragraph: "text-base text-gray-900",
@@ -40,12 +47,20 @@ interface TextBlockProps {
   isOnlyBlock: boolean;
 }
 
-const measureCursorPosition = (
+// Where to anchor the menu. Called right after "/" is typed, so step back one
+// character to line the menu up with the "/" itself.
+const measureSlashPosition = (
   ref: React.RefObject<HTMLDivElement | null>,
 ): { top: number; left: number } => {
   const selection = window.getSelection();
   if (selection?.rangeCount) {
-    const range = selection.getRangeAt(0);
+    const range = selection.getRangeAt(0).cloneRange();
+    if (
+      range.startContainer.nodeType === Node.TEXT_NODE &&
+      range.startOffset > 0
+    ) {
+      range.setStart(range.startContainer, range.startOffset - 1);
+    }
     const rect = range.getBoundingClientRect();
     // rect is non-zero — cursor has real geometry
     if (rect.top !== 0 || rect.left !== 0) {
@@ -53,7 +68,7 @@ const measureCursorPosition = (
     }
   }
   // Fallback: use the block element's own position
-  // Happens when block is empty (no text nodes to measure)
+  // Happens when the selection has no geometry to measure
   if (ref.current) {
     const rect = ref.current.getBoundingClientRect();
     return { top: rect.bottom, left: rect.left };
@@ -69,6 +84,7 @@ export default function TextBlock({
   const slashMenuOpen = useAppSelector((s) => s.ui.slashMenuOpen);
   const slashMenuBlockId = useAppSelector((s) => s.ui.slashMenuBlockId);
   const slashMenuStartIndex = useAppSelector((s) => s.ui.slashMenuStartIndex);
+  const slashMenuQuery = useAppSelector((s) => s.ui.slashMenuQuery);
   const slashSelectedIndex = useAppSelector((s) => s.ui.slashSelectedIndex);
   const slashConfirmRequest = useAppSelector((s) => s.ui.slashConfirmRequest);
   const isMyMenu = slashMenuOpen && slashMenuBlockId === block.id;
@@ -95,7 +111,7 @@ export default function TextBlock({
     dispatch(clearSlashConfirmRequest());
   }, [slashConfirmRequest, isMyMenu]);
 
-  const handleInput = () => {
+  const handleInput = (e: InputEvent<HTMLDivElement>) => {
     const raw = divRef.current?.innerText ?? "";
     // contenteditable inserts a trainling \n when empty - normalize to ""
     // contentEditable elements in browser silently converts trailing regualar
@@ -104,9 +120,37 @@ export default function TextBlock({
     const normalized = raw === "\n" ? "" : raw.replace(/\u00a0/g, " ");
     dispatch(updateBlock({ id: block.id, content: normalized }));
 
-    // If the / has been deleted, close the menu
-    if (isMyMenu && normalized.length <= slashMenuStartIndex) {
+    // --- Slash menu: open, track or close it from where the caret really is ---
+    // Done here, not in keydown: keydown runs before the character is inserted,
+    // so it would have to guess the resulting text and caret.
+    const caret = divRef.current ? getCaretOffset(divRef.current) : null;
+
+    if (isMyMenu) {
+      const query =
+        caret === null
+          ? null
+          : readSlashQuery(normalized, slashMenuStartIndex, caret);
+
+      if (query !== null) {
+        dispatch(setSlashQuery(query));
+        return;
+      }
       dispatch(closeSlashMenu());
+    }
+
+    // Only a typed "/" opens it, so it stays closed after Escape
+    if (
+      e.nativeEvent.data === "/" &&
+      caret !== null &&
+      shouldOpenSlashMenu(normalized, caret)
+    ) {
+      dispatch(
+        openSlashMenu({
+          blockId: block.id,
+          position: measureSlashPosition(divRef),
+          startIndex: caret - 1,
+        }),
+      );
     }
   };
 
@@ -115,8 +159,7 @@ export default function TextBlock({
     if (isMyMenu) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        const query = block.content.slice(slashMenuStartIndex + 1);
-        const commands = filterCommands(query);
+        const commands = filterCommands(slashMenuQuery);
         if (commands.length === 0) return;
         const delta = e.key === "ArrowDown" ? 1 : -1;
         const activeSlashindex =
@@ -127,8 +170,7 @@ export default function TextBlock({
 
       if (e.key === "Enter") {
         e.preventDefault();
-        const query = block.content.slice(slashMenuStartIndex + 1);
-        const commands = filterCommands(query);
+        const commands = filterCommands(slashMenuQuery);
         const selected = commands[slashSelectedIndex];
         if (selected) handleConfirm(selected);
         return;
@@ -138,26 +180,9 @@ export default function TextBlock({
         dispatch(closeSlashMenu());
         return;
       }
-
-      if (e.key === " ") {
-        dispatch(closeSlashMenu());
-      }
     }
 
     // ---- Normal block handling ------------------------------------------------
-    if (e.key === "/") {
-      const shouldOpen = block.content === "" || block.content.endsWith(" ");
-
-      if (shouldOpen) {
-        const mode = block.content === "" ? "transform" : "insert";
-        const startIndex = block.content.length;
-        const position = measureCursorPosition(divRef);
-        dispatch(
-          openSlashMenu({ blockId: block.id, position, mode, startIndex }),
-        );
-      }
-    }
-
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
 
