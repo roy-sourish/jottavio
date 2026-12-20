@@ -18,5 +18,10 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // An error, not a warning: a missing dependency is either fixed or
+      // suppressed with a reason, so a new one can't hide among old warnings.
+      'react-hooks/exhaustive-deps': 'error',
+    },
   },
 ])

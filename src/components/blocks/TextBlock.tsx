@@ -142,6 +142,9 @@ export default function TextBlock({
     if (divRef.current) {
       divRef.current.innerText = block.content;
     }
+    // block.content is left out on purpose: the DOM owns the text once mounted.
+    // Rewriting it on every keystroke would move the caret to the start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // After the effect above: the text must be there before the caret is placed
@@ -151,7 +154,7 @@ export default function TextBlock({
     if (!slashConfirmRequest || !isMyMenu) return;
     handleConfirm(slashConfirmRequest);
     dispatch(clearSlashConfirmRequest());
-  }, [slashConfirmRequest, isMyMenu]);
+  }, [slashConfirmRequest, isMyMenu, handleConfirm, dispatch]);
 
   const handleInput = (e: InputEvent<HTMLDivElement>) => {
     const raw = divRef.current?.innerText ?? "";

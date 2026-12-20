@@ -60,7 +60,7 @@ export function useSlashConfirm(
       dispatch(setFocusedBlockId(focusTargetId));
       dispatch(closeSlashMenu());
     },
-    [block, divRef, slashMenuStartIndex, slashMenuQuery],
+    [block, divRef, slashMenuStartIndex, slashMenuQuery, dispatch],
   );
 
   return { handleConfirm };
