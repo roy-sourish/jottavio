@@ -69,6 +69,11 @@
 .cat-party {
   animation: catParty 4s ease-in-out infinite;
 }
+@media (prefers-reduced-motion: reduce) {
+  .cat-party {
+    animation: none;
+  }
+}
 
 /* Tier 99 - "The Boring Cat" */
 @keyframes float {

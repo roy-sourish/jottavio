@@ -15,6 +15,7 @@ export default function PageTitle() {
   return (
     <input
       type="text"
+      aria-label="Page title"
       value={title}
       placeholder="Untitled"
       readOnly={!canEdit}

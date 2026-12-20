@@ -66,7 +66,7 @@ export default function PageListItem({ id }: { id: string }) {
         className="ml-1 shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
         disabled={!canEdit}
         onClick={handleDeleteClick}
-        aria-label={confirming ? "Confirm delete page" : "Delete Page"}
+        aria-label={`${confirming ? "Confirm delete page" : "Delete page"}: ${title}`}
       >
         {confirming ? "Confirm" : "🗑️"}
       </button>

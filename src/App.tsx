@@ -9,6 +9,7 @@ import {
   type StorageStatus,
 } from "./store/uiSlice";
 import { isWideScreen } from "./utils/wideScreen";
+import { useWideScreen } from "./hooks/useWideScreen";
 
 interface BannerContent {
   message: string;
@@ -62,6 +63,10 @@ export default function App() {
   const dispatch = useAppDispatch();
   const storageStatus = useAppSelector((s) => s.ui.storageStatus);
   const sidebarCollapsed = useAppSelector((s) => s.ui.sidebarCollapsed);
+  // Subscribed, not read once: widening the window with the sidebar open doesn't
+  // change sidebarCollapsed, so nothing else would re-render and clear `inert`.
+  const isWide = useWideScreen();
+  const sidebarCoversEditor = !sidebarCollapsed && !isWide;
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Escape closes the sidebar only while it covers the editor (small screens)
@@ -118,7 +123,11 @@ export default function App() {
             </div>
           </aside>
 
-          <main className="flex-1 overflow-hidden flex">
+          {/* inert: Tab must not reach the editor while the sidebar hides it */}
+          <main
+            inert={sidebarCoversEditor}
+            className="flex-1 overflow-hidden flex"
+          >
             <EditorCanvas />
           </main>
         </div>
