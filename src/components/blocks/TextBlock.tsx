@@ -195,6 +195,9 @@ export default function TextBlock({
     }
   };
 
+  // whitespace-pre-wrap: by default the browser collapses runs of spaces and
+  // trailing spaces, so innerText can be shorter than the saved content. Keeping
+  // them 1:1 stops spaces being lost and lets caret offsets index into content.
   return (
     <div
       ref={divRef}
@@ -206,7 +209,7 @@ export default function TextBlock({
       aria-autocomplete="list"
       onInput={handleInput}
       onKeyDown={handleKeyDown}
-      className={`outline-none w-full min-h-6 py-1 ${TYPE_CLASSNAMES[block.type] ?? "text-base text-gray-900"}`}
+      className={`outline-none w-full min-h-6 py-1 whitespace-pre-wrap ${TYPE_CLASSNAMES[block.type] ?? "text-base text-gray-900"}`}
       data-block-id={block.id}
       data-placeholder="Type something, or press '/' for commands..."
     />
