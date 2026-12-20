@@ -6,9 +6,12 @@ interface GeminiResponse {
       parts?: { text?: string }[];
     };
   }[];
+  modelVersion?: string;
 }
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
 export class GeminiProvider implements LLMProvider {
   private readonly apiKey: string;
 
@@ -45,6 +48,15 @@ export class GeminiProvider implements LLMProvider {
       );
     }
     const data = (await response.json()) as GeminiResponse;
+
+    // Google reroutes retired models to a replacement instead of failing.
+    // Compare exactly: "gemini-3.5-flash" is a prefix of "gemini-3.5-flash-lite".
+    if (data.modelVersion !== GEMINI_MODEL) {
+      console.warn(
+        `Gemini model mismatch: asked for ${GEMINI_MODEL}, got ${data.modelVersion}`,
+      );
+    }
+
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (text === undefined) {
