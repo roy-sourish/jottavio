@@ -1,4 +1,5 @@
 import type { BlockType } from "../types";
+import { splitText } from "../utils/blockText";
 
 export interface SlashCommand {
   id: string;
@@ -83,6 +84,27 @@ export function parseSlashInput(
 
   // Case 3: everything else - strip the leading / and return the query
   return { query: content.slice(1), isAIPrompt: false };
+}
+
+/**
+ * Read an /ai command when Enter is pressed at `caret`, or null if there isn't
+ * one. Only the text before the caret is the prompt: anything after it may be
+ * the user's own note, so it's returned as `rest` and must never be sent.
+ */
+export function splitAIPrompt(
+  content: string,
+  caret: number,
+): { command: string; query: string; rest: string } | null {
+  const { before, after } = splitText(content, caret, caret);
+  const parsed = parseSlashInput(before);
+  if (!parsed?.isAIPrompt || parsed.query.trim() === "") return null;
+
+  return {
+    command: before,
+    query: parsed.query,
+    // Drop the one space or line break that separated it from the prompt
+    rest: after.replace(/^[ \n]/, ""),
+  };
 }
 
 // Given a query string return matching commands

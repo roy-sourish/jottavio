@@ -41,9 +41,9 @@ import {
 import { createBlock } from "../../services/BlockEngine";
 import {
   filterCommands,
-  parseSlashInput,
   readSlashQuery,
   shouldOpenSlashMenu,
+  splitAIPrompt,
 } from "../../services/SlashParser";
 import { generateAIBlocks } from "../../store/aiThunks";
 import { toast } from "react-toastify";
@@ -293,32 +293,40 @@ export default function TextBlock({
       e.preventDefault();
 
       // AI Trigger ----------------
-      const parsed = parseSlashInput(block.content);
-      if (parsed?.isAIPrompt && parsed.query.trim() !== "" && !aiLoading) {
-        const prompt = block.content;
+      // The end of the selection, so select-all + Enter runs the whole prompt
+      const caret =
+        (divRef.current && getSelectionOffsets(divRef.current)?.end) ??
+        block.content.length;
+      const ai = splitAIPrompt(block.content, caret);
+      if (ai && !aiLoading) {
         const pageId = store.getState().pages.activePageId;
-        replaceText("");
+        replaceText(ai.rest);
+        if (ai.rest !== "") {
+          dispatch(focusBlockAt({ id: block.id, caretOffset: 0 }));
+        }
 
         try {
           // TODO: from user settings when a 2nd provider + picker exist
           await dispatch(
             generateAIBlocks({
-              prompt: parsed.query,
+              prompt: ai.query,
               provider: "gemini",
               afterId: block.id,
             }),
           ).unwrap();
         } catch (error) {
           if (pageId !== null) {
-            // Read before restoring: that replaces this block. Null or not
-            // focused means the user has moved on, so leave the caret alone.
+            // Read before restoring: that can replace this block. If the block,
+            // its text or the caret changed, the user has moved on, so leave the
+            // caret alone.
             const el = divRef.current;
             const stillHere =
               el !== null &&
               document.activeElement === el &&
-              el.innerText === "";
+              el.innerText === ai.rest &&
+              getCaretOffset(el) === 0;
 
-            const restored = createBlock("paragraph", prompt);
+            const restored = createBlock("paragraph", ai.command);
             dispatch(
               restorePrompt({ pageId, blockId: block.id, block: restored }),
             );

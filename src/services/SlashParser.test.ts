@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  parseSlashInput,
   readSlashQuery,
   removeSlashCommand,
   shouldOpenSlashMenu,
+  splitAIPrompt,
 } from "./SlashParser";
 
 // "|" marks the caret, so each row reads like the editor looks.
@@ -90,4 +92,39 @@ describe("removeSlashCommand", () => {
   ])("changes nothing on a %s", (_why, content, startIndex, query) => {
     expect(removeSlashCommand(content, startIndex, query)).toBe(content);
   });
+});
+
+describe("parseSlashInput", () => {
+  it.each([
+    ["/ai cats", { query: "cats", isAIPrompt: true }],
+    ["/ai ", { query: "", isAIPrompt: true }],
+    ["/ai", { query: "ai", isAIPrompt: false }],
+    ["/aircraft", { query: "aircraft", isAIPrompt: false }],
+    ["/h1", { query: "h1", isAIPrompt: false }],
+    ["notes /ai cats", null],
+    ["", null],
+  ])("%j", (content, expected) => {
+    expect(parseSlashInput(content)).toEqual(expected);
+  });
+});
+
+// M10: the whole block used to be sent, then cleared, even the user's own note
+describe("splitAIPrompt", () => {
+  it.each([
+    ["/ai cats|", "/ai cats", "cats", ""],
+    ["/ai cats |my note", "/ai cats ", "cats ", "my note"],
+    ["/ai cats| my note", "/ai cats", "cats", "my note"],
+    ["/ai cats|\nmy note", "/ai cats", "cats", "my note"],
+    ["/ai cats\nand dogs|", "/ai cats\nand dogs", "cats\nand dogs", ""],
+    ["/ai cats|   indented", "/ai cats", "cats", "  indented"],
+  ])("%j → prompt is the text before the caret", (marked, command, query, rest) => {
+    expect(splitAIPrompt(...at(marked))).toEqual({ command, query, rest });
+  });
+
+  it.each(["|/ai cats", "/ai |my note", "/ai|  cats", "/h1 cats|", "notes /ai cats|"])(
+    "%j → not an AI command",
+    (marked) => {
+      expect(splitAIPrompt(...at(marked))).toBeNull();
+    },
+  );
 });
