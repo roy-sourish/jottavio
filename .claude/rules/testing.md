@@ -9,7 +9,9 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 269 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session and `/ai` prompt rules), `GeminiProvider` (model check), `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Current suite: 334 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session and `/ai` prompt rules), `GeminiProvider` (model check, error kinds), `AIService` (retries, time limits, with a fake provider), `blockValidator`, the `/api/generate` route, `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Route tests live in `server/` (`generateRoute.test.ts`), not `api/`: every file in `api/` becomes a public URL.
+- Fake timers don't control `AbortSignal.timeout`: pass tiny real limits instead (see `AIService.test.ts`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
@@ -18,13 +20,6 @@ paths:
 **Unit**
 - `BlockEngine` (every type, `defaultPropertiesFor`)
 - `SlashParser`: `filterCommands` (the rest is done)
-- `validateBlocks`:
-  - not an array
-  - null items
-  - bad `type`
-  - non-string `content`
-  - empty array
-  - extra fields stripped
 - `debounce` (trailing fire, `flush`, `cancel`)
 - `isProviderName`
 
@@ -37,8 +32,6 @@ paths:
   - unknown id → no-op
   - `updatedAt` bumped
 - `insertAIBlocks`: appends when `afterId` is null or unknown.
-- `AIService.generateBlocks` with a fake `LLMProvider`: retries, then rethrows.
-- `api/generate`: 400 on a bad body, 502 on provider failure.
 
 **E2E (Playwright)**
 1. Type → reload → content persists.

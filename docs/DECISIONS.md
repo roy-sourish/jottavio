@@ -51,3 +51,31 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** Once a block started with `/ai `, all of its text counted as the prompt, and then the whole block was cleared. The code never looked at the caret.
 - **Choice:** The prompt ends at the caret, as it already does for the slash menu. The rest stays in the block, and the reply goes below it. Cost: pressing Enter in the middle of a prompt sends only the first part. The text alone can't tell that apart from a note, so we send less: a short prompt can be retried, but a sent note can't be taken back.
 - **Rejected:** Remembering where the old text began, because that position must be tracked through every edit and is lost on reload. Running `/ai` only with the caret at the end, because Enter would split the block instead of running the command.
+
+## M4: Retry only what a retry can fix
+
+- **Problem:** Every failure was tried three times, including a bad API key and "too many requests".
+- **Cause:** One `catch` treated all errors the same, because they were plain `Error`s with the status code buried in the text.
+- **Choice:** The provider labels each error with a kind (`temporary`, `timeout`, `rate-limited`, `permanent`), and the loop retries only the first two. Only the provider knows what its status codes mean, so a second provider won't need changes to the loop. Cost: a 429 fails straight away, even if it would have cleared in a few seconds.
+- **Rejected:** Checking status codes in the loop, because that ties it to Gemini. Retrying 429 with growing waits, as Google suggests, because a usage limit usually needs longer than our 30 seconds, and the user gets the prompt back to retry.
+
+## M3: Every request has a time limit
+
+- **Problem:** If Gemini never answered, the loading cat ran forever.
+- **Cause:** `fetch` has no time limit that we control unless we give it one, and neither request did.
+- **Choice:** 20 s per attempt, 30 s in total, 35 s in the browser, 40 s for the Vercel function. Each is longer than the one inside it, so the innermost fires first and gives the clearest error. Cost: a reply that needs more than 20 s is thrown away, though normal ones took 2–9 s.
+- **Rejected:** A limit only in the browser, because the server would keep working, and paying, after the user gave up. A limit only per attempt, because three slow attempts would add up to a minute.
+
+## L3: Limit what the model can send back
+
+- **Problem:** The prompt asked for at most 50 blocks, but nothing checked, and one block could be any length.
+- **Cause:** We treated an instruction to the model as if it were a guarantee.
+- **Choice:** The schema asks for at most 50, and the validator rejects more than 50 blocks or 10,000 characters in a block, so the retry loop asks again. Cost: an oversized reply is paid for and thrown away.
+- **Rejected:** Keeping the first 50, because the notes would stop halfway without the user knowing. Rejecting a divider that has text, because dropping the text loses nothing.
+
+## L4: Keep the code language, and mark AI blocks
+
+- **Problem:** Code from `/ai` exported to Markdown without its language, and nothing recorded which blocks the AI wrote.
+- **Cause:** The schema never asked for a language, the validator didn't read one, and the thunk dropped all properties.
+- **Choice:** An optional `language`, checked against a strict pattern because export writes it into the code fence, where a line break would break the file. The browser sets `aiGenerated`, because the model shouldn't decide that. Cost: the mark isn't used yet.
+- **Rejected:** Rejecting the batch for a bad language, because the code itself is still good. Guessing the language from the code, because that needs a library and can be wrong.
