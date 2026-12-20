@@ -14,7 +14,7 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is still required before deploying.
 
-## 4. UI fixes ✅ (branch `fix/ui`, not merged yet)
+## 4. UI fixes ✅ (merged to `main`)
 
 See **Done** below.
 
