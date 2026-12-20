@@ -30,3 +30,10 @@ Why each fix was made the way it was. About four lines per entry.
 ## Pure reducers: make ids and timestamps before the reducer runs
 
 - `createPage` generated ids and six block reducers read the clock, so replaying the same action gave a different result. Those values are now made in `prepare` callbacks and travel in the action. Passing them in from each component was rejected, because every caller would have to remember to.
+
+## H4: Name the AI model exactly, and check which one answered
+
+- **Problem:** `/ai` was answered by a model we never chose or tested. Nobody noticed, because the replies were still valid.
+- **Cause:** Google retired `gemini-2.5-flash` on 1 Dec 2026. Instead of returning an error, it sends requests for the old name to `gemini-3.5-flash-lite`. The reply says which model answered, but we ignored that field.
+- **Choice:** Ask for `gemini-3.5-flash-lite` by name, and log a warning if another model replies. It took 2–4 s in a small test, and without streaming the user waits for the whole reply. Cost: slightly less detailed notes, and someone has to read the logs to see the warning.
+- **Rejected:** `gemini-3.6-flash` and `gemini-3.8-flash`, because they took 8 s or more and often timed out. The `gemini-flash-latest` alias, because Google can change the model behind it, which is the same silent swap. Failing the request on a mismatch, because the reply is still validated and usable.
