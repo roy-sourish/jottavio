@@ -61,7 +61,9 @@ const bootstrap = (async (): Promise<BootstrapResult> => {
   }
 })();
 
-(async () => {
+// void: bootstrap already turns a failed load into a status. Anything else that
+// throws here is a bug, and the browser still logs it.
+void (async () => {
   const { list, activePageId, storageStatus } = await bootstrap;
   store.dispatch(setStorageStatus(storageStatus));
   store.dispatch(hydrate({ list, activePageId }));

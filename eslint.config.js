@@ -17,11 +17,20 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+      // no-floating-promises needs types: only the type checker knows whether a
+      // call returns a promise.
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     rules: {
       // An error, not a warning: a missing dependency is either fixed or
       // suppressed with a reason, so a new one can't hide among old warnings.
       'react-hooks/exhaustive-deps': 'error',
+      // A promise nobody awaits or catches fails silently, as saveAll() once did
+      // (C4). `void` marks the ones that are safe to ignore.
+      '@typescript-eslint/no-floating-promises': 'error',
     },
   },
 ])

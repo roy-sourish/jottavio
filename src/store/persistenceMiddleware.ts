@@ -41,7 +41,8 @@ export const persistenceMiddleware: Middleware<unknown, RootState> =
       prevState.pages.activePageId !== nextActivePageId &&
       nextActivePageId !== null
     ) {
-      setLastActivePageId(nextActivePageId);
+      // void: it catches its own errors, and losing this is harmless
+      void setLastActivePageId(nextActivePageId);
     }
 
     return result;
