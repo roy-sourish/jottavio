@@ -26,6 +26,8 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 - **The DOM owns the text while typing; Redux is a shadow copy** via `onInput`. Set `innerText` once on mount and never re-render text into the DOM (that moves the caret).
 - Normalise in `handleInput`: an empty block reads `"\n"`, so map it to `""`; browsers turn trailing spaces into `\u00a0`, so map those to `" "`.
+- **Blocks render with `whitespace-pre-wrap`. Don't remove it.** Without it the browser collapses double and trailing spaces, `innerText` gets shorter than the saved content, and the next edit saves the loss.
+- `getCaretOffset(el)` (`utils/caret.ts`) gives the caret as an index into `block.content`. It relies on `pre-wrap`, and counts `<br>` as one character (`Range.toString()` skips it).
 - `getBoundingClientRect()` on an empty selection returns zeros. Fall back to the element's rect (slash-menu positioning).
 - Focus handoff goes through `editor.focusedBlockId` + `useBlockFocus` (focus, caret to end, clear).
 - `contentEditable={canEdit}`: a read-only tab (`other-tab`) renders blocks non-editable.
@@ -37,11 +39,15 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 ## Slash menu contract (locked)
 
-- `/` opens it on an empty block (**transform** mode) or after a space (**insert** mode).
+- A typed `/` opens it at the start of a block or after whitespace (including a soft line break), never mid-word. What follows the caret doesn't matter.
+- The query is the text between the `/` and the caret. It's stored as `ui.slashMenuQuery` because Redux can't see the caret.
+- Opening, tracking and closing happen in `handleInput`, not `keydown`: keydown runs before the character is inserted.
 - Space closes it, text stays. Escape closes it, text stays. Backspace past `/` closes it. Click outside closes it, text stays.
-- **Only Confirm** (Enter/click) cleans up the content and transforms or inserts.
+- **Only Confirm** (Enter/click) cleans up the content. It removes exactly `/query`, and nothing if that text isn't where expected. Then it **transforms** the block if it's empty, or keeps the text and **inserts** a block below. This is decided at confirm time, not stored.
+- A new query resets the highlight to the first item (in the `setSlashQuery` reducer).
+- Items highlight on `onMouseMove`, not `onMouseEnter`: browsers fire enter when the list moves under a resting mouse.
 - Typing a space closes the menu, which is why `/ai topic` reaches the plain Enter handler.
-- Parsing lives in `SlashParser.ts`: `parseSlashInput(content)` → `{query, isAIPrompt}`; `filterCommands(query)` matches labels and aliases.
+- The rules live in `SlashParser.ts` as pure functions: `shouldOpenSlashMenu`, `readSlashQuery` (`null` = session over), `removeSlashCommand`, `filterCommands(query)` (matches labels and aliases), and `parseSlashInput(content)` → `{query, isAIPrompt}` for `/ai`.
 - The menu's click-outside listener uses `mousedown`. dnd-kit's `preventDefault` on `pointerdown` suppresses it, so drags close the menu via `onDragStart` instead.
 
 ## Styling gotchas
@@ -57,11 +63,9 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 | H2 | No paste handler: rich HTML is shown but not saved. |
 | H3 | Dividers can't be deleted; Backspace after one moves focus to nothing. |
 | H5 | Layout breaks on mobile (`w-64` sidebar, `px-16`). |
-| H6 | The slash menu assumes the caret is at the end of the block, so confirming a `/` typed earlier in the text can delete text. |
 | M5 | Enter during IME composition creates a block (check `isComposing`). |
-| M6 | The placeholder may vanish after type-then-delete (a leftover `<br>` defeats `:empty`). |
+| M6 | The placeholder vanishes after type-then-delete (a leftover `<br>` defeats `:empty`). |
 | M7 | An empty title gives a blank sidebar row. |
-| M9 | `slashSelectedIndex` isn't reset as the query changes, so Enter can do nothing on a shortened list. |
 | L1 | Slash menu edge cases: stays open after a keyboard page switch; Enter on "No results"; no viewport flip. |
 | L2 | Backspace on the first block loses focus. |
 | L8 | Enter mid-text adds an empty paragraph below instead of splitting the block (undecided: bug or intended). |

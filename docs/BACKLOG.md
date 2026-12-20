@@ -8,16 +8,14 @@ See **Done** below.
 
 ## 2. Editor correctness (branch `fix/editor-correctness`)
 
-H6, M9 and L8 were found by reading the code: reproduce them in a browser before fixing.
+L8 was found by reading the code: reproduce it in a browser before fixing. (H6 turned out to behave differently from its description, so this step is worth it.)
 
 | ID | Sev | Problem | Where | Fix direction |
 |---|---|---|---|---|
 | H3 | 🟠 | Dividers can't be deleted; Backspace after a divider focuses nothing | `Block.tsx`, `TextBlock` | Make dividers focusable/deletable, or have Backspace skip over them |
 | H2 | 🟠 | Pasting rich text shows HTML that isn't saved | `TextBlock` (no `onPaste`) | `preventDefault` + insert `text/plain` |
-| H6 | 🟠 | Slash menu can delete text: it assumes the caret is at the end of the block. Type `/h1` at the *start* of `hello ` and confirm → `/h1hel` | `TextBlock` keydown (`startIndex`), `useSlashConfirm` | Use the real caret offset for `startIndex` and the open check; on confirm, remove only the `/query` range |
 | M5 | 🟡 | Enter during IME composition creates a block | `TextBlock` keydown | Ignore when `e.nativeEvent.isComposing` |
-| M6 | 🟡 | Placeholder may vanish after type-then-delete (`<br>` defeats `:empty`); verify in a browser | `index.css`, `handleInput` | Clear a leftover `<br>` when the content is empty |
-| M9 | 🟡 | Enter does nothing in the slash menu when typing shrinks the list below the highlighted index (arrow down to the 6th item, then type `h1`) | `TextBlock` `handleInput`, `uiSlice` | Reset `slashSelectedIndex` to 0 when the query changes |
+| M6 | 🟡 | Placeholder vanishes after type-then-delete: Chrome leaves a `<br>`, which defeats `:empty` (confirmed Dec 2026) | `index.css`, `handleInput` | Clear a leftover `<br>` when the content is empty |
 | L2 | ⚪ | Backspace on the first block loses focus | `TextBlock` | Focus the next block when there's no previous one |
 | L8 | ⚪ | Enter mid-text adds an empty paragraph below instead of splitting the block | `TextBlock` keydown | Decide first: split at the caret (as Notion does), or keep and document it |
 | — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
@@ -29,6 +27,7 @@ H6, M9 and L8 were found by reading the code: reproduce them in a browser before
 |---|---|---|---|
 | H4 | 🟠 | `gemini-2.5-flash` deprecated | Change `GEMINI_URL` to a current model; re-check output quality |
 | M1 | 🟡 | A failed request loses the user's prompt | Restore the text in the `catch` |
+| M10 | 🟡 | Typing `/ai topic ` in front of existing text sends that text to Gemini as part of the prompt, then clears the block. Found by reading `parseSlashInput`: reproduce first | Decide what counts as the prompt (e.g. text up to the caret) and keep the rest |
 | M3 | 🟡 | No timeouts | `AbortSignal.timeout` on both fetches; bound total time below the function limit |
 | M4 | 🟡 | Retries 400/401/403 and hammers 429 | Retry only network/5xx/parse/validation errors |
 | L3 | ⚪ | Validator: no 50-block cap, no content length cap, divider content not forced empty | Enforce in `validateBlocks` |
@@ -91,4 +90,7 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · streaming +
 | H1 | AI blocks land on the page that asked; if it was deleted, they're dropped with a toast | `fix(ai): insert blocks on the page that asked for them` |
 | — | AI error toasts show the real message (`.unwrap()` throws a plain object, so `instanceof Error` was always false) | `fix(ai): show real error message in toast` |
 | M2 | Non-JSON replies, malformed replies and network failures give a readable toast | `fix(ai): give readable errors for unexpected responses` |
+| — | Double and trailing spaces survive a reload (`white-space: pre-wrap`) | `fix(editor): preserve whitespace in blocks` |
+| H6 | Slash menu follows the caret. Before: without a trailing space in the block, it only opened at the end; with one, it opened anywhere and Enter could cut text (`/h1` before `good morning␣` → `/h1good morni`) | `fix(editor): track the slash command by caret position` |
+| M9 | Highlight resets when the query changes; a resting mouse no longer steals it | `fix(editor): reset slash selection when the query changes` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

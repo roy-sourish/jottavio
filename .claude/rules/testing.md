@@ -9,7 +9,7 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 138 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Current suite: 188 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `SlashParser` (slash session rules), `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
@@ -17,7 +17,7 @@ paths:
 
 **Unit**
 - `BlockEngine` (every type, `defaultPropertiesFor`)
-- `SlashParser` (`/`, `/ai `, mid-word non-trigger; `filterCommands`)
+- `SlashParser`: `parseSlashInput` (`/`, `/ai `) and `filterCommands` (the session rules are done)
 - `validateBlocks`:
   - not an array
   - null items
@@ -53,6 +53,10 @@ paths:
    - a load failure never overwrites stored notes.
 
    This scenario was verified by hand-run Playwright in Dec 2026. Port it into the suite.
+8. **Slash menu and whitespace** (checked by hand in Dec 2026; these need a real browser):
+   - `/h1` + Enter before, inside and after text, with and without a trailing space → the text is intact;
+   - a mouse resting over the menu doesn't change the highlight while typing;
+   - double and trailing spaces survive reload → edit → reload.
 
 **CI:** a GitHub Action running lint, `test:run` and `build` on every push.
 

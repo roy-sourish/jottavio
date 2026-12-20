@@ -11,7 +11,7 @@ paths:
 |---|---|---|
 | `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` |
 | `editor` | `focusedBlockId` only | `setFocusedBlockId` `clearFocusedBlockId` |
-| `ui` | slash menu state, `aiLoading`, `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `setAILoading` `toggleSidebar` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected) |
+| `ui` | slash menu state, `aiLoading`, `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashQuery` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `setAILoading` `toggleSidebar` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected) |
 
 - **Selectors:** `selectActivePageBlocks`, `selectPageIds` (Sidebar uses `shallowEqual`), `selectCanEdit`.
 - **Thunk:** `generateAIBlocks({ prompt, provider, afterId })` in `aiThunks.ts`.
