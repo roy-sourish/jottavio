@@ -6,14 +6,9 @@ Work in this order, one group per branch. Move finished items to **Done** with t
 
 See **Done** below.
 
-## 2. Editor correctness (branch `fix/editor-correctness`)
+## 2. Editor correctness ✅ (branch `fix/editor-correctness`, not merged yet)
 
-Reproduce each one in a browser before fixing. (H6 turned out to behave differently from its description, so this step is worth it.)
-
-| ID | Sev | Problem | Where | Fix direction |
-|---|---|---|---|---|
-| — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
-| —  | ⚪  | Block reducers (`addBlock`, `updateBlock`, `deleteBlock`, `mergeWithPrevious`, `moveBlock`, `insertAIBlocks`) call `Date.now()`                                                                           | `pageSlice.ts`               | Stamp `now` in a `prepare` callback; the reducer copies `action.payload.now`                   |
+See **Done** below. Lesson for the next groups: reproduce each defect in a browser before fixing it. Several behaved differently from their description.
 
 ## 3. AI pipeline hardening
 
@@ -93,4 +88,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | H3, L2 | Dividers can be selected and deleted, and deleting a block always leaves focus somewhere. Before: the caret vanished after Backspace below a divider or in the first block, and a page with only a divider couldn't be typed in | `fix(editor): make dividers selectable and keep focus after a delete` |
 | L8 | Enter splits a block at the caret; Backspace at the start merges it with the one above. Before: Enter always added an empty block below, and that Backspace did nothing | `feat(editor): split a block at the caret on Enter`, `feat(editor): merge with the block above on Backspace` |
 | M5 | Keys pressed while composing text (Japanese, Chinese, Korean) are left to the input method. Before: the Enter that accepts a word split the block or ran a slash command. Tested with simulated events only, not a real IME | `fix(editor): ignore keys while text is being composed` |
+| — | Page and block reducers are pure: ids and timestamps are made in `prepare` callbacks | `refactor(store): make createPage a pure reducer`, `refactor(store): read the clock outside the block reducers` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

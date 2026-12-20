@@ -19,7 +19,8 @@ paths:
 
 ## Rules
 
-- Reducers are pure. Mint blocks (`nanoid`, `Date.now`) in thunks/factories and dispatch finished objects. `createPage` currently calls `createBlankPage()` inside the reducer. That's a known violation; fix it with a `prepare` callback.
+- Reducers are pure. Mint blocks (`nanoid`, `Date.now`) in thunks/factories and dispatch finished objects. `createPage` builds its page in a `prepare` callback, which runs before the reducer.
+- **Wrap any new block reducer in `timestamped<Payload>(...)`** and set `updatedAt = action.payload.now`. Callers don't pass `now`; the helper adds it.
 - **`moveBlock` = "take the target's slot".** Read the moving block *before* the first splice, remove it, then insert at `toIndex`, **not** `toIndex + 1` (that is `addBlock`'s "after" behaviour). Moving to the end hides the bug because `splice` clamps the index, so always test a move into the middle.
 - Ids, not indexes, in every action payload.
 

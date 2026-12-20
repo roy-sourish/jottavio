@@ -26,3 +26,7 @@ Why each fix was made the way it was. About four lines per entry.
 ## M5: Leave keys alone while text is being composed
 
 - In Japanese, Chinese or Korean input, Enter accepts a word, but we treated it as "split the block". We now ignore every key during composition. Checking only `isComposing` was rejected, because Safari sends that Enter after composition has ended, marked only by `keyCode` 229. Tested with simulated events, not a real input method.
+
+## Pure reducers: make ids and timestamps before the reducer runs
+
+- `createPage` generated ids and six block reducers read the clock, so replaying the same action gave a different result. Those values are now made in `prepare` callbacks and travel in the action. Passing them in from each component was rejected, because every caller would have to remember to.
