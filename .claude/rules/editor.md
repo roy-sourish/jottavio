@@ -31,7 +31,9 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - `getCaretOffset(el)` (`utils/caret.ts`) gives the caret as an index into `block.content`. It relies on `pre-wrap`, and counts `<br>` as one character (`Range.toString()` skips it).
 - `getBoundingClientRect()` on an empty selection returns zeros. Fall back to the element's rect (slash-menu positioning).
 - Focus handoff goes through `editor.focusedBlockId` + `useBlockFocus` (focus, caret to end, clear).
-- `contentEditable={canEdit}`: a read-only tab (`other-tab`) renders blocks non-editable.
+- **Blocks are `plaintext-only`. Don't change it to `true`.** `content` is a plain string, so formatting from a paste, a drop or Ctrl+B would be shown but never saved. Its elements also make `innerText` add newlines that `getCaretOffset` can't see, which breaks the slash menu. Needs Firefox 136+. A read-only tab (`other-tab`) gets `false`.
+- **Paste:** the browser handles it, and a multi-line paste stays in **one block** (splitting into blocks waits for the V2 Markdown import). `handlePaste` steps in only when the text ends in a newline, which Chrome would turn into an extra `<div>`. It uses `normalizePastedText` + `escapeHtml` (`utils/pasteText.ts`).
+- To insert text from code, use `execCommand("insertHTML")` with **escaped** text: it keeps undo working. `insertText` splits lines into `<div>`s, even in `plaintext-only`.
 
 ## Keyboard
 
@@ -61,7 +63,6 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 | ID | Problem |
 |---|---|
-| H2 | No paste handler: rich HTML is shown but not saved. |
 | H3 | Dividers can't be deleted; Backspace after one moves focus to nothing. |
 | H5 | Layout breaks on mobile (`w-64` sidebar, `px-16`). |
 | M5 | Enter during IME composition creates a block (check `isComposing`). |

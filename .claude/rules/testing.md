@@ -9,7 +9,7 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 188 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `SlashParser` (slash session rules), `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Current suite: 208 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `SlashParser` (slash session rules), `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
@@ -58,6 +58,11 @@ paths:
    - a mouse resting over the menu doesn't change the highlight while typing;
    - double and trailing spaces survive reload → edit → reload;
    - clearing a block brings the placeholder back, and undo/redo still work.
+9. **Paste** (checked by hand in Dec 2026; needs a real browser and clipboard):
+   - rich HTML pasted or dropped → only text, and the block's `innerText` equals the saved content;
+   - `/h1` opens the menu after a rich multi-line paste;
+   - text ending in a newline → no extra blank lines; pasted `<b>x</b>` shows literally;
+   - paste over a selection, undo, redo, reload.
 
 **CI:** a GitHub Action running lint, `test:run` and `build` on every push.
 
