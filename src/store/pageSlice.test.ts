@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBlock } from "../services/BlockEngine";
 import { createBlankPage } from "../services/PageEngine";
 import type { Block } from "../types";
-import reducer, { addBlock, mergeWithPrevious } from "./pageSlice";
+import reducer, { addBlock, createPage, mergeWithPrevious } from "./pageSlice";
 
 const stateWith = (blocks: Block[]) => {
   const page = { ...createBlankPage(), blocks };
@@ -68,5 +68,20 @@ describe("mergeWithPrevious", () => {
   ])("must NOT change: %s", (_name, blocks, id) => {
     const before = stateWith(blocks);
     expect(reducer(before, mergeWithPrevious({ id }))).toEqual(before);
+  });
+});
+
+describe("createPage", () => {
+  it("adds the page carried by the action and opens it", () => {
+    const action = createPage();
+    const next = reducer(stateWith([a]), action);
+    expect(next.list.at(-1)).toEqual(action.payload);
+    expect(next.activePageId).toBe(action.payload.id);
+  });
+
+  it("is pure: the same action gives the same result twice", () => {
+    const before = stateWith([a]);
+    const action = createPage();
+    expect(reducer(before, action)).toEqual(reducer(before, action));
   });
 });

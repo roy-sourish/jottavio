@@ -26,13 +26,14 @@ const pageSlice = createSlice({
       state.activePageId = activePageId;
     },
 
-    createPage(state) {
-      const newPage = createBlankPage();
-
-      const activePageId = newPage.id;
-
-      state.activePageId = activePageId;
-      state.list.push(newPage);
+    createPage: {
+      reducer(state, action: PayloadAction<Page>) {
+        state.activePageId = action.payload.id;
+        state.list.push(action.payload);
+      },
+      // Runs before the reducer: ids and timestamps are random input, so they
+      // travel in the action and the reducer stays pure.
+      prepare: () => ({ payload: createBlankPage() }),
     },
 
     deletePage(state, action: PayloadAction<string>) {
