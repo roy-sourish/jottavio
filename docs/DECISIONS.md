@@ -37,3 +37,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** Google retired `gemini-2.5-flash` on 1 Dec 2026. Instead of returning an error, it sends requests for the old name to `gemini-3.5-flash-lite`. The reply says which model answered, but we ignored that field.
 - **Choice:** Ask for `gemini-3.5-flash-lite` by name, and log a warning if another model replies. It took 2–4 s in a small test, and without streaming the user waits for the whole reply. Cost: slightly less detailed notes, and someone has to read the logs to see the warning.
 - **Rejected:** `gemini-3.6-flash` and `gemini-3.8-flash`, because they took 8 s or more and often timed out. The `gemini-flash-latest` alias, because Google can change the model behind it, which is the same silent swap. Failing the request on a mismatch, because the reply is still validated and usable.
+
+## M1: Put the prompt back when an `/ai` request fails
+
+- **Problem:** When an `/ai` request failed, the toast said "Please try again", but the prompt was gone. Ctrl+Z couldn't bring it back.
+- **Cause:** We clear the prompt as soon as Enter is pressed so the app feels quick (an optimistic update), but never undid that on failure. The browser's undo only covers typing, not text our code removes.
+- **Choice:** A `restorePrompt` action that takes the page's id. If the block is still empty, it's swapped for a new one holding the prompt, because a block only reads its text from Redux when it first appears. If the user typed there, the prompt goes below; if they deleted the block, it goes at the end of the page. Cost: closing the tab mid-request still loses the prompt.
+- **Rejected:** Restoring the text in the component's `catch`, because it would overwrite anything typed while waiting and do nothing if another page was open. Keeping the prompt until the request succeeds, because it gives up the instant response and needs new rules for Enter and edits during the wait.

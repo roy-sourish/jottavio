@@ -14,7 +14,6 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 | ID | Sev | Problem | Fix direction |
 |---|---|---|---|
-| M1 | 🟡 | A failed request loses the user's prompt | Restore the text in the `catch` |
 | M10 | 🟡 | Typing `/ai topic ` in front of existing text sends that text to Gemini as part of the prompt, then clears the block. Found by reading `parseSlashInput`: reproduce first | Decide what counts as the prompt (e.g. text up to the caret) and keep the rest |
 | M3 | 🟡 | No timeouts | `AbortSignal.timeout` on both fetches; bound total time below the function limit |
 | M4 | 🟡 | Retries 400/401/403 and hammers 429 | Retry only network/5xx/parse/validation errors |
@@ -89,4 +88,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | M5 | Keys pressed while composing text (Japanese, Chinese, Korean) are left to the input method. Before: the Enter that accepts a word split the block or ran a slash command. Tested with simulated events only, not a real IME | `fix(editor): ignore keys while text is being composed` |
 | — | Page and block reducers are pure: ids and timestamps are made in `prepare` callbacks | `refactor(store): make createPage a pure reducer`, `refactor(store): read the clock outside the block reducers` |
 | H4 | `/ai` names the model that answers it (`gemini-3.5-flash-lite`) and logs a warning if another one replies. Before: Google had retired `gemini-2.5-flash` and was silently rerouting our requests | `fix(ai): replace the retired Gemini model` |
+| M1 | A failed `/ai` request puts the prompt back, on the page that asked, without overwriting anything typed while waiting. Before: the prompt was gone, and Ctrl+Z couldn't bring it back | `fix(ai): restore the prompt when a request fails` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

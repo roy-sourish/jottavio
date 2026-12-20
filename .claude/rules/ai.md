@@ -39,7 +39,7 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 - **Schema does structure, prompt does judgment.** When output quality is off, tune `SYSTEM_PROMPT`, not the schema.
 - **Errors throw at every layer.** That's why one `catch` in the retry loop covers network, HTTP, parse and validation failures.
 - **The result goes to the page that asked.** The thunk reads `activePageId` *before* its first `await`, then checks the page still exists when the response arrives. If it was deleted, it throws and the component toasts.
-- **Optimistic clear.** The `/ai …` text is cleared before awaiting, so the UI responds instantly.
+- **Optimistic clear.** The `/ai …` text is cleared before awaiting, so the UI responds instantly. If the request fails, `TextBlock` dispatches `restorePrompt({ pageId, blockId, block })`. The page and block may have changed by then, so the reducer swaps in a new block only if the old one is still empty; otherwise the prompt goes below it, or at the end of the page if it was deleted. The component dispatches it, not the thunk, because it must read focus before the swap. Closing the tab mid-request still loses the prompt.
 - **Every `AIClient` error is written for the user,** because it ends up in a toast. The hosting platform can answer instead of our route (an HTML 404/504), so the body is parsed as `unknown` and each field is checked before use.
 - **Server logs full errors; the client gets a generic message.**
 
@@ -57,7 +57,6 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 | ID | Problem |
 |---|---|
 | C1 | No rate limit and no prompt-length cap on `/api/generate`: a public endpoint spending the key's quota. **Must fix before deploy.** |
-| M1 | A failed request loses the user's prompt (the optimistic clear is never undone). |
 | M3 | No timeouts (`AbortSignal.timeout`) on either fetch. |
 | M4 | Retries 400/401/403 too; hammers 429. Retry only retryable errors. |
 | L3 | Validator doesn't enforce the 50-block cap or content length, and doesn't force divider content to be empty. |
