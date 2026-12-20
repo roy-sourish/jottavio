@@ -71,4 +71,16 @@ describe("GeminiProvider error kinds", () => {
     fetchMock.mockImplementation(respond);
     await expect(generate()).rejects.toMatchObject({ name: "LLMError", kind });
   });
+
+  it.each<[string, () => Promise<Response>]>([
+    ["no answer", () => Promise.reject(new DOMException("", "TimeoutError"))],
+    ["a body that stalls", async () => new Response(new ReadableStream({ start: (c) => c.error(new DOMException("", "TimeoutError")) }))],
+  ])("%s when time is up → timeout, not a network failure", async (_name, respond) => {
+    fetchMock.mockImplementation(respond);
+    const signal = AbortSignal.abort();
+    await expect(
+      new GeminiProvider("test-key").generate("cats", { signal }),
+    ).rejects.toMatchObject({ kind: "timeout" });
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(signal);
+  });
 });

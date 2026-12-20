@@ -45,6 +45,20 @@ describe("generateBlocks (browser client)", () => {
     await expect(call()).rejects.toThrow(message);
   });
 
+  it.each<[string, () => Promise<Response>]>([
+    ["no answer", () => Promise.reject(new DOMException("", "TimeoutError"))],
+    ["a body that stalls", async () => new Response(new ReadableStream({ start: (c) => c.error(new DOMException("", "TimeoutError")) }))],
+  ])("%s when time is up → says it was slow, not offline", async (_name, respond) => {
+    const timeout = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(AbortSignal.abort());
+    fetchMock.mockImplementation(respond);
+    await expect(call()).rejects.toThrow(
+      "The AI took too long to answer. Please try again.",
+    );
+    timeout.mockRestore();
+  });
+
   it("explains a network failure", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(call()).rejects.toThrow(

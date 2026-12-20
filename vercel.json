@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/generate.ts": {
+      "maxDuration": 40
+    }
+  },
   "git": {
     "deploymentEnabled": false
   }

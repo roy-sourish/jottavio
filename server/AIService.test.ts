@@ -8,6 +8,50 @@ const GOOD = '[{"type":"paragraph","content":"hi"}]';
 const generate = vi.fn<LLMProvider["generate"]>();
 const provider: LLMProvider = { generate };
 
+// Never answers, but obeys the signal like a real provider must
+const hang: LLMProvider["generate"] = (_prompt, { signal }) =>
+  new Promise((_resolve, reject) => {
+    signal?.addEventListener("abort", () =>
+      reject(new LLMError("timeout", "too slow")),
+    );
+  });
+
+// Real but tiny limits: fake timers don't control AbortSignal.timeout
+describe("generateBlocks time limits", () => {
+  // Braces matter: Vitest would call a returned mock as cleanup
+  beforeEach(() => {
+    generate.mockReset();
+  });
+
+  it("gives up on an attempt that never ends, and tries again", async () => {
+    generate.mockImplementationOnce(hang).mockResolvedValueOnce(GOOD);
+    const limits = { attemptMs: 20, totalMs: 5000 };
+    await expect(generateBlocks("cats", provider, limits)).resolves.toHaveLength(1);
+    expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops at the total limit, even in the middle of an attempt", async () => {
+    generate.mockImplementation(hang);
+    const start = Date.now();
+    await expect(
+      generateBlocks("cats", provider, { attemptMs: 5000, totalMs: 50 }),
+    ).rejects.toMatchObject({ kind: "timeout" });
+    expect(Date.now() - start).toBeLessThan(1000);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't wait for a retry that has no time left", async () => {
+    generate.mockRejectedValue(new LLMError("temporary", "nope"));
+    const start = Date.now();
+    // The first wait is 500 ms, more than the 100 ms allowed in total
+    await expect(
+      generateBlocks("cats", provider, { attemptMs: 100, totalMs: 100 }),
+    ).rejects.toMatchObject({ kind: "temporary" });
+    expect(Date.now() - start).toBeLessThan(400);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("generateBlocks retries", () => {
   // Fake timers skip the waits between attempts
   beforeEach(() => {

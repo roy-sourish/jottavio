@@ -47,6 +47,11 @@ export const SYSTEM_PROMPT = `You are a content generator for Kiroku, a block-ba
 
 const MAX_ATTEMPTS = 3;
 
+// Each limit must be shorter than the one around it, so the innermost fires
+// first and gives the clearest error: attempt < total < browser (AIClient.ts)
+// < Vercel function (vercel.json).
+const DEFAULT_LIMITS = { attemptMs: 20_000, totalMs: 30_000 };
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Anything that isn't an LLMError is probably our own bug: retrying won't help
@@ -68,7 +73,10 @@ function parseBlocks(result: string): BlockIntent[] {
 export async function generateBlocks(
   prompt: string,
   provider: LLMProvider,
+  limits = DEFAULT_LIMITS,
 ): Promise<BlockIntent[]> {
+  const deadline = Date.now() + limits.totalMs;
+  const totalSignal = AbortSignal.timeout(limits.totalMs);
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -76,15 +84,20 @@ export async function generateBlocks(
       const result = await provider.generate(prompt, {
         system: SYSTEM_PROMPT,
         jsonSchema: BLOCK_ARRAY_SCHEMA,
+        signal: AbortSignal.any([
+          totalSignal,
+          AbortSignal.timeout(limits.attemptMs),
+        ]),
       });
 
       return parseBlocks(result);
     } catch (error) {
       if (!canRetry(error)) throw error;
       lastError = error;
-      if (attempt < MAX_ATTEMPTS) {
-        await sleep(attempt * 500);
-      }
+      const wait = attempt * 500;
+      // Don't make the user wait for a retry that has no time left to run
+      if (attempt === MAX_ATTEMPTS || Date.now() + wait >= deadline) break;
+      await sleep(wait);
     }
   }
 

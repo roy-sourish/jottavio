@@ -41,7 +41,7 @@ export class GeminiProvider implements LLMProvider {
         responseSchema: options.jsonSchema,
       };
     }
-    const data = await this.send(requestBody);
+    const data = await this.send(requestBody, options.signal);
 
     // Google reroutes retired models to a replacement instead of failing.
     // Compare exactly: "gemini-3.5-flash" is a prefix of "gemini-3.5-flash-lite".
@@ -64,7 +64,10 @@ export class GeminiProvider implements LLMProvider {
     return text;
   }
 
-  private async send(requestBody: object): Promise<GeminiResponse> {
+  private async send(
+    requestBody: object,
+    signal?: AbortSignal,
+  ): Promise<GeminiResponse> {
     try {
       const response = await fetch(GEMINI_URL, {
         method: "POST",
@@ -73,6 +76,7 @@ export class GeminiProvider implements LLMProvider {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(requestBody),
+        signal,
       });
       if (!response.ok) {
         const errorBody = await response.text();
@@ -84,6 +88,12 @@ export class GeminiProvider implements LLMProvider {
       return (await response.json()) as GeminiResponse;
     } catch (error) {
       if (error instanceof LLMError) throw error;
+      // The signal also covers reading the body, which can stall halfway
+      if (signal?.aborted) {
+        throw new LLMError("timeout", "Gemini took too long to answer", {
+          cause: error,
+        });
+      }
       // No response, or one that broke off partway
       throw new LLMError("temporary", "Couldn't get a reply from Gemini", {
         cause: error,
