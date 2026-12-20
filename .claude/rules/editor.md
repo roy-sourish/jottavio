@@ -76,8 +76,9 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - Tailwind's `disabled:` variant needs the real HTML `disabled` attribute.
 - Assets in `public/` are served from the root path (`/orange-cat.png`).
 
-## Open defects here (see docs/BACKLOG.md)
+## Accessibility
 
-| ID | Problem |
-|---|---|
-| L6 | Accessibility: no `aria-controls`/`aria-activedescendant` on the combobox; the AI loader has no `aria-live`; no reduced-motion handling; the title input has no label; the delete button is emoji-only. |
+- Focus stays in the block while the slash menu is open. The block points at the menu with `aria-controls` and at the highlighted item with `aria-activedescendant`; both sides build the ids from `utils/slashMenuIds.ts`.
+- The AI loading state is announced by a `role="status"` line in `EditorCanvas` that is **always rendered**: a status region that appears with its text already in it is often not read out. The cat itself is `aria-hidden`, because its phrase changes every 2 seconds.
+- `<main>` is `inert` while the sidebar covers it (small screens). That uses `useWideScreen()`, not `isWideScreen()`: widening the window with the sidebar open doesn't change `sidebarCollapsed`, so without a subscription the editor would stay frozen.
+- New animations need a `prefers-reduced-motion` rule in `index.css`.

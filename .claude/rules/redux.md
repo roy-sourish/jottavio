@@ -9,7 +9,7 @@ paths:
 
 | Slice | Holds | Actions |
 |---|---|---|
-| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` (or `beforeId`) `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `mergeWithPrevious({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` `restorePrompt({pageId, blockId, block})` |
+| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `addBlock({afterId, block})` (or `beforeId`) `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `mergeWithPrevious({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` `restorePrompt({pageId, blockId, block})` |
 | `editor` | `focusedBlockId`, `focusCaretOffset` (`null` = end) | `setFocusedBlockId` `focusBlockAt({id, caretOffset})` `clearFocusedBlockId` |
 | `ui` | slash menu state, `aiPageId` (the page waiting for `/ai`, `null` = none), `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashQuery` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `toggleSidebar` `setSidebarCollapsed` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected; `setActivePage`/`createPage`/`deletePage` close the slash menu) |
 
