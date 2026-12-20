@@ -10,7 +10,7 @@ See **Done** below.
 
 See **Done** below. Lesson for the next groups: reproduce each defect in a browser before fixing it. Several behaved differently from their description.
 
-## 3. AI pipeline hardening ✅ (branch `fix/ai-pipeline`, not merged yet)
+## 3. AI pipeline hardening ✅ (merged to `main`)
 
 See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is still required before deploying.
 

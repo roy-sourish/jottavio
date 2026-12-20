@@ -116,7 +116,7 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–8 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export.
-- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done on `fix/ai-pipeline`, not merged yet. Group 4 (UI fixes) is next.
+- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is in progress on `fix/ui`.
 - **Next:** remaining defect groups → Phase 9 (Polish) → Phase 10 (tests, CI, deploy) → V2 (Markdown import).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
