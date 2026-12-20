@@ -50,7 +50,7 @@ const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
 
 interface TextBlockProps {
   block: Block;
-  previousBlockId: string | null;
+  focusAfterDeleteId: string | null;
   isOnlyBlock: boolean;
 }
 
@@ -85,7 +85,7 @@ const measureSlashPosition = (
 
 export default function TextBlock({
   block,
-  previousBlockId,
+  focusAfterDeleteId,
   isOnlyBlock,
 }: TextBlockProps) {
   const slashMenuOpen = useAppSelector((s) => s.ui.slashMenuOpen);
@@ -246,7 +246,7 @@ export default function TextBlock({
     if (e.key === "Backspace" && block.content === "" && !isOnlyBlock) {
       e.preventDefault();
       dispatch(deleteBlock({ id: block.id }));
-      dispatch(setFocusedBlockId(previousBlockId));
+      dispatch(setFocusedBlockId(focusAfterDeleteId));
     }
   };
 

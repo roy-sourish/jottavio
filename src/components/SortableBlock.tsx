@@ -7,14 +7,14 @@ import { selectCanEdit } from "../store/uiSlice";
 interface SortableBlockProps {
   block: BlockData;
   index: number;
-  previousBlockId: string | null;
+  focusAfterDeleteId: string | null;
   isOnlyBlock: boolean;
 }
 
 export default function SortableBlock({
   block,
   index,
-  previousBlockId,
+  focusAfterDeleteId,
   isOnlyBlock,
 }: SortableBlockProps) {
   const aiLoading = useAppSelector((s) => s.ui.aiLoading);
@@ -47,7 +47,7 @@ export default function SortableBlock({
       </button>
       <Block
         block={block}
-        previousBlockId={previousBlockId}
+        focusAfterDeleteId={focusAfterDeleteId}
         isOnlyBlock={isOnlyBlock}
       />
     </div>
