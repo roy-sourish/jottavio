@@ -230,10 +230,13 @@ export default function TextBlock({
   // whitespace-pre-wrap: by default the browser collapses runs of spaces and
   // trailing spaces, so innerText can be shorter than the saved content. Keeping
   // them 1:1 stops spaces being lost and lets caret offsets index into content.
+  //
+  // plaintext-only: content is a plain string, so formatting from a paste or
+  // Ctrl+B would be shown but never saved, and its elements would break the 1:1.
   return (
     <div
       ref={divRef}
-      contentEditable={canEdit}
+      contentEditable={canEdit ? "plaintext-only" : false}
       suppressContentEditableWarning
       role="combobox"
       aria-expanded={isMyMenu}
