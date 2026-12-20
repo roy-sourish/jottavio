@@ -15,3 +15,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** The code assumed there is always a block above and that it can take focus. The first block has none above, and a divider was a plain `<hr>` that couldn't hold focus or receive keys.
 - **Choice:** Dividers hold focus and handle their own keys. Deleting a block focuses the one above, or the one below. The only divider on a page becomes a paragraph. Cost: removing a divider from the block below takes two presses.
 - **Rejected:** Skipping over dividers, because they still couldn't be deleted. Having Backspace delete the divider above, because one at the end of a page has no block below it.
+
+## L8: Enter splits a block, Backspace merges it back
+
+- **Problem:** Enter in the middle of text added an empty block below and left the text whole. Backspace at the start of a block did nothing.
+- **Cause:** Neither key looked at the caret. Enter always meant "add below", and Backspace only acted on empty blocks.
+- **Choice:** Split at the caret, and merge on Backspace. The DOM owns the text while typing, so each change is written to both the DOM and Redux. In a merge the lower block survives, so it only updates its own DOM text. Cost: Ctrl+Z can't reverse a split or merge, because the browser's undo only covers edits inside one block.
+- **Rejected:** Updating only Redux, because the screen would keep the old text and the next keystroke would save it back. Keeping the upper block in a merge, because one component would have to change another's text.

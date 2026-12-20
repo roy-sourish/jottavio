@@ -9,8 +9,8 @@ paths:
 
 | Slice | Holds | Actions |
 |---|---|---|
-| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` |
-| `editor` | `focusedBlockId` only | `setFocusedBlockId` `clearFocusedBlockId` |
+| `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` (or `beforeId`) `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `mergeWithPrevious({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` |
+| `editor` | `focusedBlockId`, `focusCaretOffset` (`null` = end) | `setFocusedBlockId` `focusBlockAt({id, caretOffset})` `clearFocusedBlockId` |
 | `ui` | slash menu state, `aiLoading`, `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashQuery` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `setAILoading` `toggleSidebar` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected) |
 
 - **Selectors:** `selectActivePageBlocks`, `selectPageIds` (Sidebar uses `shallowEqual`), `selectCanEdit`.

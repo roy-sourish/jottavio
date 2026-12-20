@@ -8,14 +8,13 @@ See **Done** below.
 
 ## 2. Editor correctness (branch `fix/editor-correctness`)
 
-L8 was found by reading the code: reproduce it in a browser before fixing. (H6 turned out to behave differently from its description, so this step is worth it.)
+Reproduce each one in a browser before fixing. (H6 turned out to behave differently from its description, so this step is worth it.)
 
 | ID | Sev | Problem | Where | Fix direction |
 |---|---|---|---|---|
-| M5 | 🟡 | Enter during IME composition creates a block | `TextBlock` keydown | Ignore when `e.nativeEvent.isComposing` |
-| L8 | ⚪ | Enter mid-text adds an empty paragraph below instead of splitting the block | `TextBlock` keydown | Decide first: split at the caret (as Notion does), or keep and document it |
+| M5 | 🟡 | Enter during IME composition creates a block, and since L8 can split the text mid-word (from reading the code; needs a real IME to confirm) | `TextBlock` keydown | Ignore when `e.nativeEvent.isComposing` |
 | — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
-| —  | ⚪  | Block reducers (`addBlock`, `updateBlock`, `deleteBlock`, `moveBlock`, `insertAIBlocks`) call `Date.now()`                                                                           | `pageSlice.ts`               | Stamp `now` in a `prepare` callback; the reducer copies `action.payload.now`                   |
+| —  | ⚪  | Block reducers (`addBlock`, `updateBlock`, `deleteBlock`, `mergeWithPrevious`, `moveBlock`, `insertAIBlocks`) call `Date.now()`                                                                           | `pageSlice.ts`               | Stamp `now` in a `prepare` callback; the reducer copies `action.payload.now`                   |
 
 ## 3. AI pipeline hardening
 
@@ -59,7 +58,7 @@ L8 was found by reading the code: reproduce it in a browser before fixing. (H6 t
 
 ## Phase 9: Polish (after the groups above)
 
-Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · virtualise the block list for 100+ blocks.
+Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · virtualise the block list for 100+ blocks.
 
 ## Phase 10: Tests, CI, deploy
 
@@ -93,4 +92,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · streaming +
 | H2 | Blocks hold plain text only (`contentEditable="plaintext-only"`). Before: formatting from a paste, a drop or Ctrl+B was shown but lost on reload, and `/` stopped working after a rich paste | `fix(editor): keep blocks plain text` |
 | — | Pasting text that ends in a newline no longer adds blank lines | `fix(editor): drop trailing newlines when pasting` |
 | H3, L2 | Dividers can be selected and deleted, and deleting a block always leaves focus somewhere. Before: the caret vanished after Backspace below a divider or in the first block, and a page with only a divider couldn't be typed in | `fix(editor): make dividers selectable and keep focus after a delete` |
+| L8 | Enter splits a block at the caret; Backspace at the start merges it with the one above. Before: Enter always added an empty block below, and that Backspace did nothing | `feat(editor): split a block at the caret on Enter`, `feat(editor): merge with the block above on Backspace` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
