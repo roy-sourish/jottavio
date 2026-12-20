@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { filterCommands } from "../services/SlashParser";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { selectActivePageBlocks } from "../store/pageSlice";
 import {
   closeSlashMenu,
   requestSlashConfirm,
@@ -14,14 +13,7 @@ export default function SlashMenu() {
   const isOpen = useAppSelector((state) => state.ui.slashMenuOpen);
   const position = useAppSelector((state) => state.ui.slashMenuPosition);
   const selectedIndex = useAppSelector((state) => state.ui.slashSelectedIndex);
-  const blockId = useAppSelector((state) => state.ui.slashMenuBlockId);
-  const startIndex = useAppSelector((state) => state.ui.slashMenuStartIndex);
-
-  const block = useAppSelector((state) => {
-    const activePageBlocks = selectActivePageBlocks(state);
-    return activePageBlocks.find((b) => b.id === blockId);
-  });
-  const query = block ? block.content.slice(startIndex + 1) : "";
+  const query = useAppSelector((state) => state.ui.slashMenuQuery);
   const commands = filterCommands(query);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -57,7 +49,13 @@ export default function SlashMenu() {
           {commands.map((command, index) => (
             <li
               key={command.id}
-              onMouseEnter={() => dispatch(setSlashSelectedIndex(index))}
+              // Not onMouseEnter: it also fires when the list moves under a resting
+              // mouse, which would steal the highlight while the user is typing.
+              onMouseMove={() => {
+                if (index !== selectedIndex) {
+                  dispatch(setSlashSelectedIndex(index));
+                }
+              }}
               onClick={() => dispatch(requestSlashConfirm(command))}
               className={`flex flex-col px-3 py-2 cursor-pointer ${
                 index === selectedIndex ? "bg-blue-50" : "hover:bg-gray-50"

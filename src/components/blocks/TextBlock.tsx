@@ -1,29 +1,55 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  type ClipboardEvent,
+  type InputEvent,
+  type KeyboardEvent,
+} from "react";
 
 // --- Types -------------------------------------------
 import type { Block, BlockType } from "../../types";
 
 // --- Hooks -------------------------------------------
-import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import {
+  useAppDispatch,
+  useAppSelector,
+  useAppStore,
+} from "../../store/hooks";
 import { useBlockFocus } from "../../hooks/useBlockFocus";
 import { useSlashConfirm } from "../../hooks/useSlashConfirm";
 
 // --- Redux Slice -------------------------------------
-import { setFocusedBlockId } from "../../store/editorSlice";
-import { addBlock, deleteBlock, updateBlock } from "../../store/pageSlice";
+import { focusBlockAt, setFocusedBlockId } from "../../store/editorSlice";
+import {
+  addBlock,
+  deleteBlock,
+  mergeWithPrevious,
+  selectActivePageBlocks,
+  updateBlock,
+} from "../../store/pageSlice";
 import {
   clearSlashConfirmRequest,
   closeSlashMenu,
   openSlashMenu,
   selectCanEdit,
+  setSlashQuery,
   setSlashSelectedIndex,
 } from "../../store/uiSlice";
 
 // --- Services -----------------------------------------
 import { createBlock } from "../../services/BlockEngine";
-import { filterCommands, parseSlashInput } from "../../services/SlashParser";
+import {
+  filterCommands,
+  parseSlashInput,
+  readSlashQuery,
+  shouldOpenSlashMenu,
+} from "../../services/SlashParser";
 import { generateAIBlocks } from "../../store/aiThunks";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../utils/errorMessage";
+import { splitText } from "../../utils/blockText";
+import { getCaretOffset, getSelectionOffsets } from "../../utils/caret";
+import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   paragraph: "text-base text-gray-900",
@@ -35,16 +61,24 @@ const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
 
 interface TextBlockProps {
   block: Block;
-  previousBlockId: string | null;
+  focusAfterDeleteId: string | null;
   isOnlyBlock: boolean;
 }
 
-const measureCursorPosition = (
+// Where to anchor the menu. Called right after "/" is typed, so step back one
+// character to line the menu up with the "/" itself.
+const measureSlashPosition = (
   ref: React.RefObject<HTMLDivElement | null>,
 ): { top: number; left: number } => {
   const selection = window.getSelection();
   if (selection?.rangeCount) {
-    const range = selection.getRangeAt(0);
+    const range = selection.getRangeAt(0).cloneRange();
+    if (
+      range.startContainer.nodeType === Node.TEXT_NODE &&
+      range.startOffset > 0
+    ) {
+      range.setStart(range.startContainer, range.startOffset - 1);
+    }
     const rect = range.getBoundingClientRect();
     // rect is non-zero — cursor has real geometry
     if (rect.top !== 0 || rect.left !== 0) {
@@ -52,7 +86,7 @@ const measureCursorPosition = (
     }
   }
   // Fallback: use the block element's own position
-  // Happens when block is empty (no text nodes to measure)
+  // Happens when the selection has no geometry to measure
   if (ref.current) {
     const rect = ref.current.getBoundingClientRect();
     return { top: rect.bottom, left: rect.left };
@@ -62,12 +96,13 @@ const measureCursorPosition = (
 
 export default function TextBlock({
   block,
-  previousBlockId,
+  focusAfterDeleteId,
   isOnlyBlock,
 }: TextBlockProps) {
   const slashMenuOpen = useAppSelector((s) => s.ui.slashMenuOpen);
   const slashMenuBlockId = useAppSelector((s) => s.ui.slashMenuBlockId);
   const slashMenuStartIndex = useAppSelector((s) => s.ui.slashMenuStartIndex);
+  const slashMenuQuery = useAppSelector((s) => s.ui.slashMenuQuery);
   const slashSelectedIndex = useAppSelector((s) => s.ui.slashSelectedIndex);
   const slashConfirmRequest = useAppSelector((s) => s.ui.slashConfirmRequest);
   const isMyMenu = slashMenuOpen && slashMenuBlockId === block.id;
@@ -76,10 +111,9 @@ export default function TextBlock({
   const canEdit = useAppSelector(selectCanEdit);
 
   const dispatch = useAppDispatch();
+  const store = useAppStore();
   const divRef = useRef<HTMLDivElement>(null);
   const { handleConfirm } = useSlashConfirm(block, divRef);
-
-  useBlockFocus(block.id, divRef);
 
   // Init DOM text on mount (only once - never run again)
   useEffect(() => {
@@ -88,13 +122,16 @@ export default function TextBlock({
     }
   }, []);
 
+  // After the effect above: the text must be there before the caret is placed
+  useBlockFocus(block.id, divRef);
+
   useEffect(() => {
     if (!slashConfirmRequest || !isMyMenu) return;
     handleConfirm(slashConfirmRequest);
     dispatch(clearSlashConfirmRequest());
   }, [slashConfirmRequest, isMyMenu]);
 
-  const handleInput = () => {
+  const handleInput = (e: InputEvent<HTMLDivElement>) => {
     const raw = divRef.current?.innerText ?? "";
     // contenteditable inserts a trainling \n when empty - normalize to ""
     // contentEditable elements in browser silently converts trailing regualar
@@ -103,19 +140,131 @@ export default function TextBlock({
     const normalized = raw === "\n" ? "" : raw.replace(/\u00a0/g, " ");
     dispatch(updateBlock({ id: block.id, content: normalized }));
 
-    // If the / has been deleted, close the menu
-    if (isMyMenu && normalized.length <= slashMenuStartIndex) {
+    // Chrome leaves a <br> behind when the last character is deleted, which stops
+    // :empty from matching and hides the placeholder. Skip it mid-composition:
+    // changing the DOM then could interrupt IME input.
+    if (raw === "\n" && !e.nativeEvent.isComposing) {
+      divRef.current?.replaceChildren();
+    }
+
+    // --- Slash menu: open, track or close it from where the caret really is ---
+    // Done here, not in keydown: keydown runs before the character is inserted,
+    // so it would have to guess the resulting text and caret.
+    const caret = divRef.current ? getCaretOffset(divRef.current) : null;
+
+    if (isMyMenu) {
+      const query =
+        caret === null
+          ? null
+          : readSlashQuery(normalized, slashMenuStartIndex, caret);
+
+      if (query !== null) {
+        dispatch(setSlashQuery(query));
+        return;
+      }
       dispatch(closeSlashMenu());
+    }
+
+    // Only a typed "/" opens it, so it stays closed after Escape
+    if (
+      e.nativeEvent.data === "/" &&
+      caret !== null &&
+      shouldOpenSlashMenu(normalized, caret)
+    ) {
+      dispatch(
+        openSlashMenu({
+          blockId: block.id,
+          position: measureSlashPosition(divRef),
+          startIndex: caret - 1,
+        }),
+      );
     }
   };
 
+  // plaintext-only already drops formatting, so the browser handles most pastes.
+  // Only text ending in a newline needs help: see normalizePastedText.
+  const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    const pasted = e.clipboardData.getData("text/plain");
+    if (!/[\r\n]$/.test(pasted)) return;
+
+    e.preventDefault();
+    const text = normalizePastedText(pasted);
+    if (text === "") return;
+
+    // Deprecated, but the only insert that keeps the browser's undo history.
+    // Not "insertText": it splits lines into <div>s, which breaks caret offsets.
+    // It fires onInput, so handleInput saves the result as usual.
+    document.execCommand("insertHTML", false, escapeHtml(text));
+  };
+
+  // The DOM owns the text once mounted, so a change made by code (not typing)
+  // must be written to both. Otherwise the next keystroke saves the old text back.
+  const replaceText = (content: string) => {
+    if (divRef.current) divRef.current.innerText = content;
+    dispatch(updateBlock({ id: block.id, content }));
+  };
+
+  const splitAtCaret = () => {
+    const end = block.content.length;
+    const selection = (divRef.current &&
+      getSelectionOffsets(divRef.current)) ?? { start: end, end };
+    const { before, after } = splitText(
+      block.content,
+      selection.start,
+      selection.end,
+    );
+
+    // Nothing before the caret: add the empty paragraph above instead, so this
+    // block keeps its type along with its text.
+    if (before === "" && after !== "") {
+      dispatch(
+        addBlock({ beforeId: block.id, block: createBlock("paragraph") }),
+      );
+      if (after !== block.content) replaceText(after);
+      dispatch(focusBlockAt({ id: block.id, caretOffset: 0 }));
+      return;
+    }
+
+    if (before !== block.content) replaceText(before);
+    const newBlock = createBlock("paragraph", after);
+    dispatch(addBlock({ afterId: block.id, block: newBlock }));
+    dispatch(focusBlockAt({ id: newBlock.id, caretOffset: 0 }));
+  };
+
+  // Backspace with the caret at the very start of the text
+  const mergeUp = () => {
+    const blocks = selectActivePageBlocks(store.getState());
+    const previous = blocks[blocks.findIndex((b) => b.id === block.id) - 1];
+    if (!previous) return;
+
+    // The text is about to move, so the menu's "/" position would be wrong
+    if (isMyMenu) dispatch(closeSlashMenu());
+
+    if (previous.type === "divider") {
+      dispatch(setFocusedBlockId(previous.id));
+      return;
+    }
+
+    if (previous.content !== "" && divRef.current) {
+      divRef.current.innerText = previous.content + block.content;
+    }
+    dispatch(mergeWithPrevious({ id: block.id }));
+    dispatch(
+      focusBlockAt({ id: block.id, caretOffset: previous.content.length }),
+    );
+  };
+
   const handleKeyDown = async (e: KeyboardEvent<HTMLDivElement>) => {
+    // While text is being composed (Japanese, Chinese, Korean...), keys belong to
+    // the input method: Enter accepts a word, arrows pick a suggestion. Safari
+    // sends that Enter after composition ends, marked only by keyCode 229.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+
     // --- Slash Menu keyboard handling --------------------------------------
     if (isMyMenu) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        const query = block.content.slice(slashMenuStartIndex + 1);
-        const commands = filterCommands(query);
+        const commands = filterCommands(slashMenuQuery);
         if (commands.length === 0) return;
         const delta = e.key === "ArrowDown" ? 1 : -1;
         const activeSlashindex =
@@ -126,8 +275,7 @@ export default function TextBlock({
 
       if (e.key === "Enter") {
         e.preventDefault();
-        const query = block.content.slice(slashMenuStartIndex + 1);
-        const commands = filterCommands(query);
+        const commands = filterCommands(slashMenuQuery);
         const selected = commands[slashSelectedIndex];
         if (selected) handleConfirm(selected);
         return;
@@ -137,26 +285,9 @@ export default function TextBlock({
         dispatch(closeSlashMenu());
         return;
       }
-
-      if (e.key === " ") {
-        dispatch(closeSlashMenu());
-      }
     }
 
     // ---- Normal block handling ------------------------------------------------
-    if (e.key === "/") {
-      const shouldOpen = block.content === "" || block.content.endsWith(" ");
-
-      if (shouldOpen) {
-        const mode = block.content === "" ? "transform" : "insert";
-        const startIndex = block.content.length;
-        const position = measureCursorPosition(divRef);
-        dispatch(
-          openSlashMenu({ blockId: block.id, position, mode, startIndex }),
-        );
-      }
-    }
-
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
 
@@ -176,38 +307,50 @@ export default function TextBlock({
             }),
           ).unwrap();
         } catch (error) {
-          toast.error(
-            error instanceof Error ? error.message : "Failed to generate block",
-          );
+          toast.error(getErrorMessage(error, "Failed to generate blocks"));
         }
 
         return;
       }
 
-      const newParagraphBlock = createBlock("paragraph");
-      dispatch(addBlock({ afterId: block.id, block: newParagraphBlock }));
-      dispatch(setFocusedBlockId(newParagraphBlock.id));
+      splitAtCaret();
     }
 
     if (e.key === "Backspace" && block.content === "" && !isOnlyBlock) {
       e.preventDefault();
       dispatch(deleteBlock({ id: block.id }));
-      dispatch(setFocusedBlockId(previousBlockId));
+      dispatch(setFocusedBlockId(focusAfterDeleteId));
+      return;
+    }
+
+    if (e.key === "Backspace" && block.content !== "" && divRef.current) {
+      const selection = getSelectionOffsets(divRef.current);
+      if (selection?.start === 0 && selection.end === 0) {
+        e.preventDefault();
+        mergeUp();
+      }
     }
   };
 
+  // whitespace-pre-wrap: by default the browser collapses runs of spaces and
+  // trailing spaces, so innerText can be shorter than the saved content. Keeping
+  // them 1:1 stops spaces being lost and lets caret offsets index into content.
+  //
+  // plaintext-only: content is a plain string, so formatting from a paste or
+  // Ctrl+B would be shown but never saved, and its elements would break the 1:1.
   return (
     <div
       ref={divRef}
-      contentEditable={canEdit}
+      contentEditable={canEdit ? "plaintext-only" : false}
       suppressContentEditableWarning
       role="combobox"
       aria-expanded={isMyMenu}
       aria-haspopup="listbox"
       aria-autocomplete="list"
       onInput={handleInput}
+      onPaste={handlePaste}
       onKeyDown={handleKeyDown}
-      className={`outline-none w-full min-h-6 py-1 ${TYPE_CLASSNAMES[block.type] ?? "text-base text-gray-900"}`}
+      className={`outline-none w-full min-h-6 py-1 whitespace-pre-wrap ${TYPE_CLASSNAMES[block.type] ?? "text-base text-gray-900"}`}
       data-block-id={block.id}
       data-placeholder="Type something, or press '/' for commands..."
     />

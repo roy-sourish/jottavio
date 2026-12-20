@@ -23,8 +23,8 @@ interface UIState {
   slashMenuOpen: boolean;
   slashMenuPosition: { top: number; left: number } | null;
   slashMenuBlockId: string | null; // which block owns the session
-  slashMenuMode: "transform" | "insert";
   slashMenuStartIndex: number; // where the / sits in the block.content
+  slashMenuQuery: string; // text between the / and the caret. Stored because Redux can't see the caret
   slashSelectedIndex: number; // which item is highlited
   slashConfirmRequest: SlashCommand | null;
   aiLoading: boolean;
@@ -36,8 +36,8 @@ const initialState: UIState = {
   slashMenuOpen: false,
   slashMenuPosition: null,
   slashMenuBlockId: null,
-  slashMenuMode: "insert",
   slashMenuStartIndex: 0,
+  slashMenuQuery: "",
   slashSelectedIndex: 0,
   slashConfirmRequest: null,
   aiLoading: false,
@@ -54,16 +54,23 @@ const uiSlice = createSlice({
       action: PayloadAction<{
         blockId: string;
         position: { top: number; left: number };
-        mode: "transform" | "insert";
         startIndex: number;
       }>,
     ) {
-      const { blockId, position, mode, startIndex } = action.payload;
+      const { blockId, position, startIndex } = action.payload;
       state.slashMenuOpen = true;
       state.slashMenuPosition = position;
       state.slashMenuBlockId = blockId;
-      state.slashMenuMode = mode;
       state.slashMenuStartIndex = startIndex;
+      state.slashMenuQuery = "";
+      state.slashSelectedIndex = 0;
+    },
+
+    setSlashQuery(state, action: PayloadAction<string>) {
+      if (action.payload === state.slashMenuQuery) return;
+      state.slashMenuQuery = action.payload;
+      // A new query means a new list, so the old index may point at another item
+      // or past the end.
       state.slashSelectedIndex = 0;
     },
 
@@ -71,8 +78,8 @@ const uiSlice = createSlice({
       state.slashMenuOpen = initialState.slashMenuOpen;
       state.slashMenuPosition = initialState.slashMenuPosition;
       state.slashMenuBlockId = initialState.slashMenuBlockId;
-      state.slashMenuMode = initialState.slashMenuMode;
       state.slashMenuStartIndex = initialState.slashMenuStartIndex;
+      state.slashMenuQuery = initialState.slashMenuQuery;
       state.slashSelectedIndex = initialState.slashSelectedIndex;
       state.slashConfirmRequest = initialState.slashConfirmRequest;
     },
@@ -118,6 +125,7 @@ const uiSlice = createSlice({
 export const {
   openSlashMenu,
   closeSlashMenu,
+  setSlashQuery,
   setSlashSelectedIndex,
   requestSlashConfirm,
   clearSlashConfirmRequest,

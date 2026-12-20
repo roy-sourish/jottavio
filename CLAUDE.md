@@ -20,6 +20,21 @@ Roy is building this to learn production engineering and to be able to defend ev
 - Call out the interview angle of a decision when there is one ("an interviewer may ask…").
 - Never weaken a locked decision (below) silently. If one needs to change, say so and explain.
 
+### Routine for every fix
+
+Roy must be able to defend each fix, so understanding comes before the commit. Don't skip steps unless Roy says so ("skip the quiz").
+
+1. **Reproduce** the bug in Chrome, on an isolated port (`npm run dev -- --port 5174 --strictPort`) so Roy's notes on :5173 aren't touched.
+2. **Explain** what's broken and why in plain language, without code.
+3. **Plan:** options plus a recommendation. Wait for Roy's approval.
+4. **Code** the fix. For important ones, offer Roy the key lines to write, then review them.
+5. **Teach back:** Roy says in their own words what broke, why, and why this fix. Correct any gaps.
+6. **Quiz:** one interviewer-style question.
+7. **Record:** Roy writes about four lines in `docs/DECISIONS.md` (problem, cause, choice, rejected option; create the file on first use). Correct them, don't write them for Roy.
+8. **Commit.**
+
+Small fixes: skip the quiz and keep the record to one line.
+
 ## Commands
 
 ```bash
@@ -70,10 +85,10 @@ Three TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `ts
 Each one has a reason; see the matching rule file for detail.
 
 - **One source of truth.** Persistent data lives only in the `pages` slice; `editor` and `ui` hold transient state.
-- **Ids over positions.** Block operations take ids (`addBlock({afterId})`, `moveBlock({activeId, overId})`, `insertAIBlocks({afterId})`), never array indexes.
+- **Ids over positions.** Block operations take ids (`addBlock({afterId})`, `moveBlock({activeId, overId})`, `insertAIBlocks({pageId, afterId})`), never array indexes.
 - **One factory each.** Blocks are created only by `createBlock()`, blank pages only by `createBlankPage()`.
 - **The server describes, the browser mints.** The server returns `BlockIntent` (`{type, content}`, no id/timestamps); only the browser turns intents into `Block`s.
-- **Reducers stay pure.** `nanoid()`/`Date.now()` run in thunks or factories, not reducers. (`createPage` still violates this: see backlog.)
+- **Reducers stay pure.** `nanoid()`/`Date.now()` run in thunks, factories or `prepare` callbacks, not reducers.
 - **Throw, don't return `null`/`[]`** on failure. "Failed" and "empty" must stay distinguishable (this caused defect C2).
 - **`unknown` at every trust boundary** (model output, request bodies, caught errors). No `any`.
 - **Toasts and banners are a view concern.** Redux holds state; components decide how to show it. Redux never imports Toastify.
@@ -101,7 +116,7 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–8 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export.
-- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done on `fix/persistence-safety`, which is not yet merged to `main`.
+- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done on `fix/editor-correctness`, not merged yet. Group 3 (AI pipeline hardening) is next.
 - **Next:** remaining defect groups → Phase 9 (Polish) → Phase 10 (tests, CI, deploy) → V2 (Markdown import).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 

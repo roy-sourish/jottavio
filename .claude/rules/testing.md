@@ -9,14 +9,15 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 115 tests in `escape`, `ExportService`, `frontMatter`, `filename` and `storageStatus`.
+- Current suite: 239 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `createPage`, timestamps), `SlashParser` (slash session rules), `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
 ## Still to write (Phase 10 plan)
 
 **Unit**
 - `BlockEngine` (every type, `defaultPropertiesFor`)
-- `SlashParser` (`/`, `/ai `, mid-word non-trigger; `filterCommands`)
+- `SlashParser`: `parseSlashInput` (`/`, `/ai `) and `filterCommands` (the session rules are done)
 - `validateBlocks`:
   - not an array
   - null items
@@ -35,10 +36,9 @@ paths:
   - same id → no-op
   - unknown id → no-op
   - `updatedAt` bumped
-- `insertAIBlocks`: after `afterId`; appends when `afterId` is null or unknown.
+- `insertAIBlocks`: appends when `afterId` is null or unknown.
 - `AIService.generateBlocks` with a fake `LLMProvider`: retries, then rethrows.
 - `api/generate`: 400 on a bad body, 502 on provider failure.
-- `generateAIBlocks`: `aiLoading` true → false on success and on failure.
 
 **E2E (Playwright)**
 1. Type → reload → content persists.
@@ -53,6 +53,16 @@ paths:
    - a load failure never overwrites stored notes.
 
    This scenario was verified by hand-run Playwright in Dec 2026. Port it into the suite.
+8. **Slash menu and whitespace** (checked by hand in Dec 2026; these need a real browser):
+   - `/h1` + Enter before, inside and after text, with and without a trailing space → the text is intact;
+   - a mouse resting over the menu doesn't change the highlight while typing;
+   - double and trailing spaces survive reload → edit → reload;
+   - clearing a block brings the placeholder back, and undo/redo still work.
+9. **Paste** (checked by hand in Dec 2026; needs a real browser and clipboard):
+   - rich HTML pasted or dropped → only text, and the block's `innerText` equals the saved content;
+   - `/h1` opens the menu after a rich multi-line paste;
+   - text ending in a newline → no extra blank lines; pasted `<b>x</b>` shows literally;
+   - paste over a selection, undo, redo, reload.
 
 **CI:** a GitHub Action running lint, `test:run` and `build` on every push.
 

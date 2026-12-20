@@ -8,10 +8,32 @@ interface PageState {
   activePageId: string | null; // Currently selected page
 }
 
+type AddBlockPayload = { block: Block } & (
+  | { afterId: string | null }
+  | { beforeId: string }
+);
+
+type MoveBlockPayload = { activeId: string; overId: string };
+
 const initialState: PageState = {
   list: [],
   activePageId: null,
 };
+
+/**
+ * A reducer whose action also carries the time it was dispatched. Reading the
+ * clock inside the reducer would make it impure: replaying the same action
+ * would give a different result.
+ */
+const timestamped = <T extends object>(
+  reducer: (
+    state: PageState,
+    action: PayloadAction<T & { now: number }>,
+  ) => void,
+) => ({
+  reducer,
+  prepare: (payload: T) => ({ payload: { ...payload, now: Date.now() } }),
+});
 
 const pageSlice = createSlice({
   name: "pages",
@@ -26,13 +48,14 @@ const pageSlice = createSlice({
       state.activePageId = activePageId;
     },
 
-    createPage(state) {
-      const newPage = createBlankPage();
-
-      const activePageId = newPage.id;
-
-      state.activePageId = activePageId;
-      state.list.push(newPage);
+    createPage: {
+      reducer(state, action: PayloadAction<Page>) {
+        state.activePageId = action.payload.id;
+        state.list.push(action.payload);
+      },
+      // Runs before the reducer: ids and timestamps are random input, so they
+      // travel in the action and the reducer stays pure.
+      prepare: () => ({ payload: createBlankPage() }),
     },
 
     deletePage(state, action: PayloadAction<string>) {
@@ -86,41 +109,36 @@ const pageSlice = createSlice({
     /* Block Operations                               */
     /* ---------------------------------------------- */
 
-    addBlock(
-      state,
-      action: PayloadAction<{ afterId: string | null; block: Block }>,
-    ) {
+    addBlock: timestamped<AddBlockPayload>((state, action) => {
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
 
-      const { afterId, block } = action.payload;
+      const { block } = action.payload;
+      const insertBefore = "beforeId" in action.payload;
+      const targetId =
+        "beforeId" in action.payload
+          ? action.payload.beforeId
+          : action.payload.afterId;
 
-      if (afterId === null) {
+      const index = activePage.blocks.findIndex((b) => b.id === targetId);
+
+      if (index === -1) {
+        // afterId: null, or the target is gone: add at the end
         activePage.blocks.push(block);
       } else {
-        const index = activePage.blocks.findIndex((b) => b.id === afterId);
-
-        if (index === -1) {
-          activePage.blocks.push(block);
-        } else {
-          // splice(startIndex, deleteCount, ...itemsToInsert)
-          // at index + 1, delete nothing, insert our block
-          activePage.blocks.splice(index + 1, 0, block);
-        }
+        // splice(startIndex, deleteCount, ...itemsToInsert)
+        activePage.blocks.splice(insertBefore ? index : index + 1, 0, block);
       }
 
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    updateBlock(
-      state,
-      action: PayloadAction<{
-        id: string;
-        content?: string;
-        type?: BlockType;
-        properties?: BlockProperties;
-      }>,
-    ) {
+    updateBlock: timestamped<{
+      id: string;
+      content?: string;
+      type?: BlockType;
+      properties?: BlockProperties;
+    }>((state, action) => {
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
 
@@ -138,10 +156,10 @@ const pageSlice = createSlice({
         existingBlock.properties = properties;
       }
 
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    deleteBlock(state, action: PayloadAction<{ id: string }>) {
+    deleteBlock: timestamped<{ id: string }>((state, action) => {
       const { id } = action.payload;
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
@@ -151,13 +169,38 @@ const pageSlice = createSlice({
       );
       if (blockIndexToBeDeleted === -1) return;
       activePage.blocks.splice(blockIndexToBeDeleted, 1);
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    moveBlock(
-      state,
-      action: PayloadAction<{ activeId: string; overId: string }>,
-    ) {
+    /**
+     * Join a block with the one above. The block itself survives, taking over
+     * the upper block's text and type, because it's the one holding the caret:
+     * its component can then update its own DOM text. An empty block above is
+     * just removed, so this block keeps its type.
+     */
+    mergeWithPrevious: timestamped<{ id: string }>((state, action) => {
+      const activePage = state.list.find((p) => p.id === state.activePageId);
+      if (!activePage) return;
+
+      const index = activePage.blocks.findIndex(
+        (b) => b.id === action.payload.id,
+      );
+      const block = activePage.blocks[index];
+      const previous = activePage.blocks[index - 1];
+      // A divider has no text to join
+      if (!block || !previous || previous.type === "divider") return;
+
+      if (previous.content !== "") {
+        block.content = previous.content + block.content;
+        block.type = previous.type;
+        block.properties = previous.properties;
+      }
+
+      activePage.blocks.splice(index - 1, 1);
+      activePage.updatedAt = action.payload.now;
+    }),
+
+    moveBlock: timestamped<MoveBlockPayload>((state, action) => {
       const { activeId, overId } = action.payload;
 
       // Dropped on itself, Nothing to do — return early.
@@ -181,36 +224,39 @@ const pageSlice = createSlice({
       activePage.blocks.splice(toIndex, 0, blockToMove);
 
       // Update the page's updatedAt.
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    insertAIBlocks(
-      state,
-      action: PayloadAction<{ blocks: Block[]; afterId: string | null }>,
-    ) {
-      const activePage = state.list.find((p) => p.id === state.activePageId);
-      if (!activePage) return;
+    insertAIBlocks: timestamped<{
+      pageId: string;
+      blocks: Block[];
+      afterId: string | null;
+    }>((state, action) => {
+      const { pageId, afterId, blocks } = action.payload;
 
-      const { afterId, blocks } = action.payload;
+      // Unlike the other block actions, this one runs long after the user asked
+      // for it, so it targets a page by id, not whichever page is active now.
+      const page = state.list.find((p) => p.id === pageId);
+      if (!page) return;
 
       if (blocks.length === 0) return;
 
       if (afterId === null) {
-        activePage.blocks.push(...blocks);
+        page.blocks.push(...blocks);
       } else {
-        const index = activePage.blocks.findIndex((b) => b.id === afterId);
+        const index = page.blocks.findIndex((b) => b.id === afterId);
 
         if (index === -1) {
-          activePage.blocks.push(...blocks);
+          page.blocks.push(...blocks);
         } else {
           // splice(startIndex, deleteCount, ...itemsToInsert)
           // at index + 1, delete nothing, insert our block
-          activePage.blocks.splice(index + 1, 0, ...blocks);
+          page.blocks.splice(index + 1, 0, ...blocks);
         }
       }
 
-      activePage.updatedAt = Date.now();
-    },
+      page.updatedAt = action.payload.now;
+    }),
   },
 });
 
@@ -243,6 +289,7 @@ export const {
   addBlock,
   updateBlock,
   deleteBlock,
+  mergeWithPrevious,
   moveBlock,
   insertAIBlocks,
 } = pageSlice.actions;

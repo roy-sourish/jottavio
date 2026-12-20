@@ -23,7 +23,7 @@ TextBlock (Enter)              provider: "gemini"  ← the ONLY hardcoded provid
             → GeminiProvider   raw fetch, JSON mode + responseSchema
             → validateBlocks   unknown → BlockIntent[] or throw
       ◄─── { blocks } | { error } (generic message only) ───
-  → createBlock() per intent → insertAIBlocks({ blocks, afterId })
+  → createBlock() per intent → insertAIBlocks({ pageId, blocks, afterId })
 ```
 
 There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browser, HTTP) and `server/AIService.ts` (server pipeline). They're on opposite sides of the network.
@@ -37,7 +37,9 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 - **Untrusted output.** `validateBlocks` narrows `unknown` field by field and **builds fresh objects** from verified fields. Reject-all: one bad block or an empty array fails the batch, and the retry loop rerolls.
 - **Schema does structure, prompt does judgment.** When output quality is off, tune `SYSTEM_PROMPT`, not the schema.
 - **Errors throw at every layer.** That's why one `catch` in the retry loop covers network, HTTP, parse and validation failures.
+- **The result goes to the page that asked.** The thunk reads `activePageId` *before* its first `await`, then checks the page still exists when the response arrives. If it was deleted, it throws and the component toasts.
 - **Optimistic clear.** The `/ai …` text is cleared before awaiting, so the UI responds instantly.
+- **Every `AIClient` error is written for the user,** because it ends up in a toast. The hosting platform can answer instead of our route (an HTML 404/504), so the body is parsed as `unknown` and each field is checked before use.
 - **Server logs full errors; the client gets a generic message.**
 
 ## Deferred on purpose
@@ -54,10 +56,8 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 | ID | Problem |
 |---|---|
 | C1 | No rate limit and no prompt-length cap on `/api/generate`: a public endpoint spending the key's quota. **Must fix before deploy.** |
-| H1 | Blocks land on the wrong page after a page switch (pass `pageId`). |
 | H4 | `gemini-2.5-flash` is deprecated. It's a one-constant change in `GEMINI_URL`; re-check output quality after switching. |
 | M1 | A failed request loses the user's prompt (the optimistic clear is never undone). |
-| M2 | `AIClient` calls `response.json()` on error bodies, so an HTML 404/504 gives a cryptic toast. |
 | M3 | No timeouts (`AbortSignal.timeout`) on either fetch. |
 | M4 | Retries 400/401/403 too; hammers 429. Retry only retryable errors. |
 | L3 | Validator doesn't enforce the 50-block cap or content length, and doesn't force divider content to be empty. |

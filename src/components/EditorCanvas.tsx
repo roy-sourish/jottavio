@@ -14,6 +14,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
 import SortableBlock from "./SortableBlock";
 import type { DragEndEvent } from "@dnd-kit/react";
+import { getFocusAfterDelete } from "../utils/blockFocus";
 import { closeSlashMenu, selectCanEdit } from "../store/uiSlice";
 
 export default function EditorCanvas() {
@@ -106,7 +107,7 @@ export default function EditorCanvas() {
                 key={block.id}
                 index={index}
                 block={block}
-                previousBlockId={blocks[index - 1]?.id ?? null}
+                focusAfterDeleteId={getFocusAfterDelete(blocks, index)}
                 isOnlyBlock={blocks.length === 1}
               />
             ))}

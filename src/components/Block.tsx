@@ -1,15 +1,16 @@
 import type { Block } from "../types";
+import DividerBlock from "./blocks/DividerBlock";
 import TextBlock from "./blocks/TextBlock";
 
 interface BlockProps {
   block: Block;
-  previousBlockId: string | null;
+  focusAfterDeleteId: string | null;
   isOnlyBlock: boolean;
 }
 
 export default function Block({
   block,
-  previousBlockId,
+  focusAfterDeleteId,
   isOnlyBlock,
 }: BlockProps) {
   switch (block.type) {
@@ -23,13 +24,19 @@ export default function Block({
       return (
         <TextBlock
           block={block}
-          previousBlockId={previousBlockId}
+          focusAfterDeleteId={focusAfterDeleteId}
           isOnlyBlock={isOnlyBlock}
         />
       );
 
     case "divider":
-      return <hr className="border-gray-200 my-2" />;
+      return (
+        <DividerBlock
+          block={block}
+          focusAfterDeleteId={focusAfterDeleteId}
+          isOnlyBlock={isOnlyBlock}
+        />
+      );
 
     default: {
       /* This is a never trick, if a new BlockType to the union and forget 

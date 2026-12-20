@@ -1,0 +1,32 @@
+# Decisions
+
+Why each fix was made the way it was. About four lines per entry.
+
+## H2: Blocks are plain text only
+
+- **Problem:** The editor showed formatting (from a paste, a drop or Ctrl+B) that was gone after a reload. After a rich paste, `/` also stopped opening the slash menu.
+- **Cause:** A block's `content` is a plain string, so the store can't hold formatting the screen can show. The pasted elements also added line breaks to `innerText` that `getCaretOffset()` doesn't count, so the text and the caret position disagreed.
+- **Choice:** `contentEditable="plaintext-only"`. The browser refuses formatting from every route, so the screen can't show what we can't save. Cost: no inline bold, and it needs Firefox 136+.
+- **Rejected:** An `onPaste` handler alone, because it misses drop and Ctrl+B. Saving the HTML, because rendering it back is an XSS risk, and the slash menu, `/ai` parsing and Markdown export all expect plain text.
+
+## H3 + L2: Every block can take focus
+
+- **Problem:** Backspace in the empty block below a divider, or in an empty first block, made the caret vanish. Dividers couldn't be deleted, and a page with only a divider had nowhere to type.
+- **Cause:** The code assumed there is always a block above and that it can take focus. The first block has none above, and a divider was a plain `<hr>` that couldn't hold focus or receive keys.
+- **Choice:** Dividers hold focus and handle their own keys. Deleting a block focuses the one above, or the one below. The only divider on a page becomes a paragraph. Cost: removing a divider from the block below takes two presses.
+- **Rejected:** Skipping over dividers, because they still couldn't be deleted. Having Backspace delete the divider above, because one at the end of a page has no block below it.
+
+## L8: Enter splits a block, Backspace merges it back
+
+- **Problem:** Enter in the middle of text added an empty block below and left the text whole. Backspace at the start of a block did nothing.
+- **Cause:** Neither key looked at the caret. Enter always meant "add below", and Backspace only acted on empty blocks.
+- **Choice:** Split at the caret, and merge on Backspace. The DOM owns the text while typing, so each change is written to both the DOM and Redux. In a merge the lower block survives, so it only updates its own DOM text. Cost: Ctrl+Z can't reverse a split or merge, because the browser's undo only covers edits inside one block.
+- **Rejected:** Updating only Redux, because the screen would keep the old text and the next keystroke would save it back. Keeping the upper block in a merge, because one component would have to change another's text.
+
+## M5: Leave keys alone while text is being composed
+
+- In Japanese, Chinese or Korean input, Enter accepts a word, but we treated it as "split the block". We now ignore every key during composition. Checking only `isComposing` was rejected, because Safari sends that Enter after composition has ended, marked only by `keyCode` 229. Tested with simulated events, not a real input method.
+
+## Pure reducers: make ids and timestamps before the reducer runs
+
+- `createPage` generated ids and six block reducers read the clock, so replaying the same action gave a different result. Those values are now made in `prepare` callbacks and travel in the action. Passing them in from each component was rejected, because every caller would have to remember to.
