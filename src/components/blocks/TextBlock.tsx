@@ -255,6 +255,11 @@ export default function TextBlock({
   };
 
   const handleKeyDown = async (e: KeyboardEvent<HTMLDivElement>) => {
+    // While text is being composed (Japanese, Chinese, Korean...), keys belong to
+    // the input method: Enter accepts a word, arrows pick a suggestion. Safari
+    // sends that Enter after composition ends, marked only by keyCode 229.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+
     // --- Slash Menu keyboard handling --------------------------------------
     if (isMyMenu) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
