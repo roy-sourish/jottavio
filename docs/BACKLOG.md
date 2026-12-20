@@ -1,6 +1,16 @@
 # Kiroku backlog
 
-Work in this order, one group per branch. Move finished items to **Done** with the commit or branch. IDs come from the Oct 2026 code audit (H6, M9 and L8 were added in Dec 2026); severity: 🔴 data loss / money, 🟠 visibly broken, 🟡 medium, ⚪ low.
+**Order to V1** (decided Dec 2026: finish the app, then deploy once):
+
+1. ~~`npm audit` fixes~~ ✅ (branch `chore/dependency-updates`)
+2. CI (lint, tests, build on every push), moved up from Phase 10 so it checks everything after it
+3. UI redesign, before the polish and the E2E tests so neither is done twice
+4. Phase 9: polish
+5. Phase 10: tests
+6. Group 6, which **blocks the deploy**: C1 is harmless only while the API isn't public
+7. Deploy, then the README GIF and live link
+
+One group per branch. Move finished items to **Done** with the commit or branch. IDs come from the Oct 2026 code audit (H6, M9 and L8 were added in Dec 2026); severity: 🔴 data loss / money, 🟠 visibly broken, 🟡 medium, ⚪ low.
 
 ## 1. Persistence safety ✅ (merged to `main`)
 
@@ -18,7 +28,7 @@ See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is s
 
 See **Done** below.
 
-## 5. Housekeeping ✅ (branch `chore/housekeeping`, not merged yet)
+## 5. Housekeeping ✅ (merged to `main`)
 
 See **Done** below. Still to check by hand: the slash menu with a real screen reader (Narrator), and the cat with Windows' "Animation effects" off.
 
@@ -31,11 +41,15 @@ See **Done** below. Still to check by hand: the slash menu with a real screen re
 | — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
 | — | | README: live link + demo GIF |
 
-## Phase 9: Polish (after the groups above)
+## UI redesign (before Phase 9)
+
+The current look was never designed. Scope and direction still to be decided with Roy.
+
+## Phase 9: Polish (after the redesign)
 
 Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · drag handles on touch screens (they only appear on hover) · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · virtualise the block list for 100+ blocks.
 
-## Phase 10: Tests, CI, deploy
+## Phase 10: Tests
 
 See `.claude/rules/testing.md`.
 
@@ -86,4 +100,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | L7 | Removed `axios`, `setPageIcon`, the unused cat animations, `public/cat.png` (1.4 MB) and the tracked `tsconfig.server.tsbuildinfo` | `chore: remove dead code and unused files` |
 | — | A promise nobody awaits or catches is a lint error (it flags the code behind C4) | `chore(lint): enable no-floating-promises` |
 | — | Server code is checked as strictly as browser code, and can't use `window` or `document` | `chore(server): check server code as strictly as browser code` |
+| — | 20 known vulnerabilities in outdated packages, mainly the Vite dev server; `npm audit` now reports 0 | `chore(deps): fix the npm audit warnings` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
