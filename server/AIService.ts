@@ -1,10 +1,11 @@
 import type { BlockIntent } from "../shared/types";
-import { validateBlocks } from "./llm/blockValidator";
+import { MAX_BLOCKS, validateBlocks } from "./llm/blockValidator";
 import { LLMError } from "./llm/LLMError";
 import type { LLMProvider } from "./llm/LLMProvider";
 
 export const BLOCK_ARRAY_SCHEMA = {
   type: "array",
+  maxItems: MAX_BLOCKS,
   items: {
     type: "object",
     properties: {
@@ -37,7 +38,7 @@ export const SYSTEM_PROMPT = `You are a content generator for Kiroku, a block-ba
  - divider an optional visual break between major sections.
 
  Guidelines:
- - Return between 3 and 50 blocks.
+ - Return between 3 and ${MAX_BLOCKS} blocks.
  - Choose the block types and their order yourself, based on what best fits the topic. The user will describe a subject, not the name of the block types.
  - Give proper suitable answers based on the subject given by the user.
  - Use code blocks for formulas and equations.

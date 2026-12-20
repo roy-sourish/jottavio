@@ -11,9 +11,17 @@ const VALID_TYPES: BlockType[] = [
   "divider",
 ];
 
+/** Also used by the schema and the prompt in AIService.ts, so all three agree. */
+export const MAX_BLOCKS = 50;
+// Far longer than any real note block: this only stops a runaway reply
+const MAX_CONTENT_LENGTH = 10_000;
+
 export function validateBlocks(data: unknown): BlockIntent[] {
   if (!Array.isArray(data)) {
     throw new Error(`Expected an array of blocks, got ${typeof data}`);
+  }
+  if (data.length > MAX_BLOCKS) {
+    throw new Error(`Expected at most ${MAX_BLOCKS} blocks, got ${data.length}`);
   }
   const blocks: BlockIntent[] = [];
 
@@ -38,9 +46,17 @@ export function validateBlocks(data: unknown): BlockIntent[] {
       );
     }
 
+    if (candidate.content.length > MAX_CONTENT_LENGTH) {
+      throw new Error(
+        `Block content is too long: ${candidate.content.length} characters`,
+      );
+    }
+
+    const type = candidate.type as BlockType;
     blocks.push({
-      type: candidate.type as BlockType,
-      content: candidate.content,
+      type,
+      // A divider can't show text, so drop it rather than pay for a retry
+      content: type === "divider" ? "" : candidate.content,
     });
   }
 
