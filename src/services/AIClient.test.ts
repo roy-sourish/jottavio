@@ -1,0 +1,54 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generateBlocks } from "./AIClient";
+
+const fetchMock = vi.fn<typeof fetch>();
+const call = () => generateBlocks("cats", "gemini");
+
+const html = (status: number) =>
+  new Response("<!doctype html><h1>Oops</h1>", {
+    status,
+    headers: { "Content-Type": "text/html" },
+  });
+
+describe("generateBlocks (browser client)", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("returns the blocks on success", async () => {
+    const blocks = [{ type: "paragraph", content: "hi" }];
+    fetchMock.mockResolvedValue(Response.json({ blocks }));
+    await expect(call()).resolves.toEqual(blocks);
+  });
+
+  it("keeps the server's own error message", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ error: "prompt is required" }, { status: 400 }),
+    );
+    await expect(call()).rejects.toThrow(/^prompt is required$/);
+  });
+
+  // M2: none of these bodies is our { error } shape, so the user must get a
+  // readable message, never a JSON parser's or a TypeError's.
+  it.each<[string, () => Response, string]>([
+    ["HTML 504", () => html(504), "The AI service failed (504). Please try again."],
+    ["HTML 404", () => html(404), "The AI service failed (404). Please try again."],
+    ["empty 500", () => new Response(null, { status: 500 }), "The AI service failed (500). Please try again."],
+    ["JSON null 502", () => Response.json(null, { status: 502 }), "The AI service failed (502). Please try again."],
+    ["non-string error 502", () => Response.json({ error: { code: 1 } }, { status: 502 }), "The AI service failed (502). Please try again."],
+    ["HTML 200", () => html(200), "The AI service sent an unexpected response. Please try again."],
+    ["200 without blocks", () => Response.json({}), "The AI service sent an unexpected response. Please try again."],
+  ])("%s → readable message", async (_name, response, message) => {
+    fetchMock.mockResolvedValue(response());
+    await expect(call()).rejects.toThrow(message);
+  });
+
+  it("explains a network failure", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(call()).rejects.toThrow(
+      "Couldn't reach the AI service. Check your connection and try again.",
+    );
+  });
+});
