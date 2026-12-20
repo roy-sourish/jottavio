@@ -38,6 +38,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 ## Keyboard
 
+- **Keys during IME composition are ignored** (`isComposing`, or `keyCode === 229` for Safari). Keep that check first in `handleKeyDown`, and add it to any new text block.
 - **Enter** (no Shift): split at the caret. The text after it moves to a new **paragraph** (whatever this block's type), and selected text is dropped. At the start of the text, an empty paragraph goes *above* instead, so this block keeps its type. If the content is `/ai <query>` and AI isn't loading, it triggers generation instead.
 - **Backspace** on an empty block (unless it's the only block): delete it, then focus the block above, or the one below if there's none (`getFocusAfterDelete` in `utils/blockFocus.ts`).
 - **Backspace at the start of a block with text:** join it with the block above (`mergeWithPrevious`). The *lower* block survives and takes the upper one's text, type and properties, because its component can then update its own DOM. An empty block above is just removed; a divider above is selected.
@@ -70,7 +71,6 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 | ID | Problem |
 |---|---|
 | H5 | Layout breaks on mobile (`w-64` sidebar, `px-16`). |
-| M5 | Enter during IME composition creates a block (check `isComposing`). |
 | M7 | An empty title gives a blank sidebar row. |
 | L1 | Slash menu edge cases: stays open after a keyboard page switch; Enter on "No results"; no viewport flip. |
 | L6 | Accessibility: no `aria-controls`/`aria-activedescendant` on the combobox; the AI loader has no `aria-live`; no reduced-motion handling; the title input has no label; the delete button is emoji-only. |

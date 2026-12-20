@@ -22,3 +22,7 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** Neither key looked at the caret. Enter always meant "add below", and Backspace only acted on empty blocks.
 - **Choice:** Split at the caret, and merge on Backspace. The DOM owns the text while typing, so each change is written to both the DOM and Redux. In a merge the lower block survives, so it only updates its own DOM text. Cost: Ctrl+Z can't reverse a split or merge, because the browser's undo only covers edits inside one block.
 - **Rejected:** Updating only Redux, because the screen would keep the old text and the next keystroke would save it back. Keeping the upper block in a merge, because one component would have to change another's text.
+
+## M5: Leave keys alone while text is being composed
+
+- In Japanese, Chinese or Korean input, Enter accepts a word, but we treated it as "split the block". We now ignore every key during composition. Checking only `isComposing` was rejected, because Safari sends that Enter after composition has ended, marked only by `keyCode` 229. Tested with simulated events, not a real input method.

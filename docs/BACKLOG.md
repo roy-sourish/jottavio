@@ -12,7 +12,6 @@ Reproduce each one in a browser before fixing. (H6 turned out to behave differen
 
 | ID | Sev | Problem | Where | Fix direction |
 |---|---|---|---|---|
-| M5 | 🟡 | Enter during IME composition creates a block, and since L8 can split the text mid-word (from reading the code; needs a real IME to confirm) | `TextBlock` keydown | Ignore when `e.nativeEvent.isComposing` |
 | — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
 | —  | ⚪  | Block reducers (`addBlock`, `updateBlock`, `deleteBlock`, `mergeWithPrevious`, `moveBlock`, `insertAIBlocks`) call `Date.now()`                                                                           | `pageSlice.ts`               | Stamp `now` in a `prepare` callback; the reducer copies `action.payload.now`                   |
 
@@ -93,4 +92,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | — | Pasting text that ends in a newline no longer adds blank lines | `fix(editor): drop trailing newlines when pasting` |
 | H3, L2 | Dividers can be selected and deleted, and deleting a block always leaves focus somewhere. Before: the caret vanished after Backspace below a divider or in the first block, and a page with only a divider couldn't be typed in | `fix(editor): make dividers selectable and keep focus after a delete` |
 | L8 | Enter splits a block at the caret; Backspace at the start merges it with the one above. Before: Enter always added an empty block below, and that Backspace did nothing | `feat(editor): split a block at the caret on Enter`, `feat(editor): merge with the block above on Backspace` |
+| M5 | Keys pressed while composing text (Japanese, Chinese, Korean) are left to the input method. Before: the Enter that accepts a word split the block or ran a slash command. Tested with simulated events only, not a real IME | `fix(editor): ignore keys while text is being composed` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
