@@ -2,7 +2,7 @@
 
 **Order to V1** (decided Dec 2026: finish the app, then deploy once):
 
-1. `npm audit` fixes
+1. ~~`npm audit` fixes~~ ✅ (branch `chore/dependency-updates`)
 2. CI (lint, tests, build on every push), moved up from Phase 10 so it checks everything after it
 3. UI redesign, before the polish and the E2E tests so neither is done twice
 4. Phase 9: polish
@@ -100,4 +100,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | L7 | Removed `axios`, `setPageIcon`, the unused cat animations, `public/cat.png` (1.4 MB) and the tracked `tsconfig.server.tsbuildinfo` | `chore: remove dead code and unused files` |
 | — | A promise nobody awaits or catches is a lint error (it flags the code behind C4) | `chore(lint): enable no-floating-promises` |
 | — | Server code is checked as strictly as browser code, and can't use `window` or `document` | `chore(server): check server code as strictly as browser code` |
+| — | 20 known vulnerabilities in outdated packages, mainly the Vite dev server; `npm audit` now reports 0 | `chore(deps): fix the npm audit warnings` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
