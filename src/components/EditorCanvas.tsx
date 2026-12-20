@@ -92,7 +92,10 @@ export default function EditorCanvas() {
     <>
       <div className="flex-1 overflow-auto">
         {/* pl-10 leaves room for the drag handle, which sits left of the text */}
-        <div className="max-w-2xl mx-auto py-6 pr-4 pl-10 md:px-16 md:py-12">
+        <div
+          data-editor-column
+          className="relative max-w-2xl mx-auto py-6 pr-4 pl-10 md:px-16 md:py-12"
+        >
           {/* Page title. The buttons wrap below it until there is room beside it */}
           <div className="mb-8 flex flex-wrap items-center gap-2 lg:flex-nowrap">
             <span>{activePage.icon}</span>
@@ -116,9 +119,11 @@ export default function EditorCanvas() {
             ))}
           </DragDropProvider>
           {aiLoadingHere && <AILoadingIndicator />}
+
+          {/* Inside the scrolling column, so it scrolls with the text */}
+          <SlashMenu />
         </div>
       </div>
-      <SlashMenu />
     </>
   );
 }
