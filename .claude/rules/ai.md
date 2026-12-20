@@ -34,6 +34,7 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 
 - **Proxy, not a browser key.** Browser code ships to users and is readable; the key stays on the server.
 - **Provider-agnostic.** `LLMProvider` interface; `GeminiProvider` is the only implementation. Adding a provider touches the two `@NOTE` spots: `shared/providers.ts` and `server/llm/getProvider.ts`. `PROVIDER_NAMES` (`as const`) generates both the `ProviderName` type and the `isProviderName()` guard.
+- **Pinned model, checked reply.** `GEMINI_MODEL` names an exact version, never a `-latest` alias. Google reroutes retired models to a replacement without an error, so `GeminiProvider` logs a warning when the reply's `modelVersion` differs. If it appears, choose a current model, re-check output quality and update the constant.
 - **Untrusted output.** `validateBlocks` narrows `unknown` field by field and **builds fresh objects** from verified fields. Reject-all: one bad block or an empty array fails the batch, and the retry loop rerolls.
 - **Schema does structure, prompt does judgment.** When output quality is off, tune `SYSTEM_PROMPT`, not the schema.
 - **Errors throw at every layer.** That's why one `catch` in the retry loop covers network, HTTP, parse and validation failures.
@@ -56,7 +57,6 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 | ID | Problem |
 |---|---|
 | C1 | No rate limit and no prompt-length cap on `/api/generate`: a public endpoint spending the key's quota. **Must fix before deploy.** |
-| H4 | `gemini-2.5-flash` is deprecated. It's a one-constant change in `GEMINI_URL`; re-check output quality after switching. |
 | M1 | A failed request loses the user's prompt (the optimistic clear is never undone). |
 | M3 | No timeouts (`AbortSignal.timeout`) on either fetch. |
 | M4 | Retries 400/401/403 too; hammers 429. Retry only retryable errors. |

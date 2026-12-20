@@ -14,7 +14,6 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 | ID | Sev | Problem | Fix direction |
 |---|---|---|---|
-| H4 | 🟠 | `gemini-2.5-flash` deprecated | Change `GEMINI_URL` to a current model; re-check output quality |
 | M1 | 🟡 | A failed request loses the user's prompt | Restore the text in the `catch` |
 | M10 | 🟡 | Typing `/ai topic ` in front of existing text sends that text to Gemini as part of the prompt, then clears the block. Found by reading `parseSlashInput`: reproduce first | Decide what counts as the prompt (e.g. text up to the caret) and keep the rest |
 | M3 | 🟡 | No timeouts | `AbortSignal.timeout` on both fetches; bound total time below the function limit |
@@ -89,4 +88,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | L8 | Enter splits a block at the caret; Backspace at the start merges it with the one above. Before: Enter always added an empty block below, and that Backspace did nothing | `feat(editor): split a block at the caret on Enter`, `feat(editor): merge with the block above on Backspace` |
 | M5 | Keys pressed while composing text (Japanese, Chinese, Korean) are left to the input method. Before: the Enter that accepts a word split the block or ran a slash command. Tested with simulated events only, not a real IME | `fix(editor): ignore keys while text is being composed` |
 | — | Page and block reducers are pure: ids and timestamps are made in `prepare` callbacks | `refactor(store): make createPage a pure reducer`, `refactor(store): read the clock outside the block reducers` |
+| H4 | `/ai` names the model that answers it (`gemini-3.5-flash-lite`) and logs a warning if another one replies. Before: Google had retired `gemini-2.5-flash` and was silently rerouting our requests | `fix(ai): replace the retired Gemini model` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
