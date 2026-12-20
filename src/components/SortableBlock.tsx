@@ -17,10 +17,13 @@ export default function SortableBlock({
   focusAfterDeleteId,
   isOnlyBlock,
 }: SortableBlockProps) {
-  const aiLoading = useAppSelector((s) => s.ui.aiLoading);
+  const aiLoadingHere = useAppSelector(
+    (s) => s.ui.aiPageId !== null && s.ui.aiPageId === s.pages.activePageId,
+  );
   const canEdit = useAppSelector(selectCanEdit);
-  // Dragging reorders blocks, so it is blocked during AI generation and in a read-only tab.
-  const dragDisabled = aiLoading || !canEdit;
+  // Dragging reorders blocks, so it is blocked on a page waiting for an AI reply
+  // and in a read-only tab.
+  const dragDisabled = aiLoadingHere || !canEdit;
   const { ref, handleRef, isDragging } = useSortable({
     id: block.id,
     index,

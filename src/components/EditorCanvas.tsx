@@ -19,7 +19,9 @@ import { closeSlashMenu, selectCanEdit } from "../store/uiSlice";
 
 export default function EditorCanvas() {
   const dispatch = useAppDispatch();
-  const aiLoading = useAppSelector((s) => s.ui.aiLoading);
+  const aiLoadingHere = useAppSelector(
+    (s) => s.ui.aiPageId !== null && s.ui.aiPageId === s.pages.activePageId,
+  );
   const canEdit = useAppSelector(selectCanEdit);
   const blocks = useAppSelector(selectActivePageBlocks);
   const activePage = useAppSelector((state) =>
@@ -113,7 +115,7 @@ export default function EditorCanvas() {
               />
             ))}
           </DragDropProvider>
-          {aiLoading && <AILoadingIndicator />}
+          {aiLoadingHere && <AILoadingIndicator />}
         </div>
       </div>
       <SlashMenu />

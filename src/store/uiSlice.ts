@@ -27,7 +27,7 @@ interface UIState {
   slashMenuQuery: string; // text between the / and the caret. Stored because Redux can't see the caret
   slashSelectedIndex: number; // which item is highlited
   slashConfirmRequest: SlashCommand | null;
-  aiLoading: boolean;
+  aiPageId: string | null; // the page waiting for an /ai reply; null = none
   sidebarCollapsed: boolean;
   storageStatus: StorageStatus;
 }
@@ -40,7 +40,7 @@ const initialState: UIState = {
   slashMenuQuery: "",
   slashSelectedIndex: 0,
   slashConfirmRequest: null,
-  aiLoading: false,
+  aiPageId: null,
   sidebarCollapsed: false,
   storageStatus: "ok",
 };
@@ -96,10 +96,6 @@ const uiSlice = createSlice({
       state.slashConfirmRequest = initialState.slashConfirmRequest;
     },
 
-    setAILoading(state, action: PayloadAction<boolean>) {
-      state.aiLoading = action.payload;
-    },
-
     toggleSidebar(state) {
       state.sidebarCollapsed = !state.sidebarCollapsed;
     },
@@ -114,14 +110,14 @@ const uiSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(generateAIBlocks.pending, (state) => {
-        state.aiLoading = true;
+      .addCase(generateAIBlocks.pending, (state, action) => {
+        state.aiPageId = action.meta.arg.pageId;
       })
       .addCase(generateAIBlocks.fulfilled, (state) => {
-        state.aiLoading = false;
+        state.aiPageId = null;
       })
       .addCase(generateAIBlocks.rejected, (state) => {
-        state.aiLoading = false;
+        state.aiPageId = null;
       });
   },
 });
@@ -133,7 +129,6 @@ export const {
   setSlashSelectedIndex,
   requestSlashConfirm,
   clearSlashConfirmRequest,
-  setAILoading,
   toggleSidebar,
   setSidebarCollapsed,
   setStorageStatus,

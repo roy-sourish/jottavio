@@ -43,7 +43,12 @@ function setup() {
   const contents = (id: string) => page(id)?.blocks.map((b) => b.content);
   const generate = () =>
     store.dispatch(
-      generateAIBlocks({ prompt: "cats", provider: "gemini", afterId: "A1" }),
+      generateAIBlocks({
+        prompt: "cats",
+        provider: "gemini",
+        pageId: "A",
+        afterId: "A1",
+      }),
     );
 
   return { store, page, contents, generate };
@@ -72,12 +77,12 @@ describe("generateAIBlocks", () => {
     const { store, contents, generate } = setup();
 
     const request = generate();
-    expect(store.getState().ui.aiLoading).toBe(true);
+    expect(store.getState().ui.aiPageId).toBe("A");
     reply(AI_REPLY);
     await request.unwrap();
 
     expect(contents("A")).toEqual(["A1", "ai-1", "ai-2", "A2"]);
-    expect(store.getState().ui.aiLoading).toBe(false);
+    expect(store.getState().ui.aiPageId).toBeNull();
   });
 
   it("keeps the block's properties and marks it as AI-made", async () => {
@@ -105,6 +110,7 @@ describe("generateAIBlocks", () => {
 
     const request = generate();
     store.dispatch(setActivePage("B"));
+    expect(store.getState().ui.aiPageId).toBe("A"); // L9: still A's request
     reply(AI_REPLY);
     await request.unwrap();
 
@@ -125,7 +131,7 @@ describe("generateAIBlocks", () => {
       message: "The page was deleted before the AI finished",
     });
     expect(page("B")).toBe(pageBBefore);
-    expect(store.getState().ui.aiLoading).toBe(false);
+    expect(store.getState().ui.aiPageId).toBeNull();
   });
 
   it("passes a request failure on and stops loading", async () => {
@@ -138,6 +144,6 @@ describe("generateAIBlocks", () => {
       message: "Failed to generate blocks",
     });
     expect(contents("A")).toEqual(["A1", "A2"]);
-    expect(store.getState().ui.aiLoading).toBe(false);
+    expect(store.getState().ui.aiPageId).toBeNull();
   });
 });

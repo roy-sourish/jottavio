@@ -108,7 +108,6 @@ export default function TextBlock({
   const slashConfirmRequest = useAppSelector((s) => s.ui.slashConfirmRequest);
   const isMyMenu = slashMenuOpen && slashMenuBlockId === block.id;
 
-  const aiLoading = useAppSelector((state) => state.ui.aiLoading);
   const canEdit = useAppSelector(selectCanEdit);
 
   const dispatch = useAppDispatch();
@@ -298,8 +297,21 @@ export default function TextBlock({
         (divRef.current && getSelectionOffsets(divRef.current)?.end) ??
         block.content.length;
       const ai = splitAIPrompt(block.content, caret);
-      if (ai && !aiLoading) {
-        const pageId = store.getState().pages.activePageId;
+      const { activePageId: pageId } = store.getState().pages;
+      if (ai && pageId !== null) {
+        // One request at a time. Say so and keep the prompt: the loading cat may
+        // be on another page, where the user can't see it.
+        const { aiPageId } = store.getState().ui;
+        if (aiPageId !== null) {
+          toast.info(
+            aiPageId === pageId
+              ? "Still generating. Try again when it's done."
+              : "Still generating on another page. Try again when it's done.",
+            { toastId: "ai-busy" },
+          );
+          return;
+        }
+
         replaceText(ai.rest);
         if (ai.rest !== "") {
           dispatch(focusBlockAt({ id: block.id, caretOffset: 0 }));
@@ -311,27 +323,26 @@ export default function TextBlock({
             generateAIBlocks({
               prompt: ai.query,
               provider: "gemini",
+              pageId,
               afterId: block.id,
             }),
           ).unwrap();
         } catch (error) {
-          if (pageId !== null) {
-            // Read before restoring: that can replace this block. If the block,
-            // its text or the caret changed, the user has moved on, so leave the
-            // caret alone.
-            const el = divRef.current;
-            const stillHere =
-              el !== null &&
-              document.activeElement === el &&
-              el.innerText === ai.rest &&
-              getCaretOffset(el) === 0;
+          // Read before restoring: that can replace this block. If the block,
+          // its text or the caret changed, the user has moved on, so leave the
+          // caret alone.
+          const el = divRef.current;
+          const stillHere =
+            el !== null &&
+            document.activeElement === el &&
+            el.innerText === ai.rest &&
+            getCaretOffset(el) === 0;
 
-            const restored = createBlock("paragraph", ai.command);
-            dispatch(
-              restorePrompt({ pageId, blockId: block.id, block: restored }),
-            );
-            if (stillHere) dispatch(setFocusedBlockId(restored.id));
-          }
+          const restored = createBlock("paragraph", ai.command);
+          dispatch(
+            restorePrompt({ pageId, blockId: block.id, block: restored }),
+          );
+          if (stillHere) dispatch(setFocusedBlockId(restored.id));
           toast.error(getErrorMessage(error, "Failed to generate blocks"));
         }
 
