@@ -8,10 +8,32 @@ interface PageState {
   activePageId: string | null; // Currently selected page
 }
 
+type AddBlockPayload = { block: Block } & (
+  | { afterId: string | null }
+  | { beforeId: string }
+);
+
+type MoveBlockPayload = { activeId: string; overId: string };
+
 const initialState: PageState = {
   list: [],
   activePageId: null,
 };
+
+/**
+ * A reducer whose action also carries the time it was dispatched. Reading the
+ * clock inside the reducer would make it impure: replaying the same action
+ * would give a different result.
+ */
+const timestamped = <T extends object>(
+  reducer: (
+    state: PageState,
+    action: PayloadAction<T & { now: number }>,
+  ) => void,
+) => ({
+  reducer,
+  prepare: (payload: T) => ({ payload: { ...payload, now: Date.now() } }),
+});
 
 const pageSlice = createSlice({
   name: "pages",
@@ -87,12 +109,7 @@ const pageSlice = createSlice({
     /* Block Operations                               */
     /* ---------------------------------------------- */
 
-    addBlock(
-      state,
-      action: PayloadAction<
-        { block: Block } & ({ afterId: string | null } | { beforeId: string })
-      >,
-    ) {
+    addBlock: timestamped<AddBlockPayload>((state, action) => {
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
 
@@ -113,18 +130,15 @@ const pageSlice = createSlice({
         activePage.blocks.splice(insertBefore ? index : index + 1, 0, block);
       }
 
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    updateBlock(
-      state,
-      action: PayloadAction<{
-        id: string;
-        content?: string;
-        type?: BlockType;
-        properties?: BlockProperties;
-      }>,
-    ) {
+    updateBlock: timestamped<{
+      id: string;
+      content?: string;
+      type?: BlockType;
+      properties?: BlockProperties;
+    }>((state, action) => {
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
 
@@ -142,10 +156,10 @@ const pageSlice = createSlice({
         existingBlock.properties = properties;
       }
 
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    deleteBlock(state, action: PayloadAction<{ id: string }>) {
+    deleteBlock: timestamped<{ id: string }>((state, action) => {
       const { id } = action.payload;
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
@@ -155,8 +169,8 @@ const pageSlice = createSlice({
       );
       if (blockIndexToBeDeleted === -1) return;
       activePage.blocks.splice(blockIndexToBeDeleted, 1);
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
     /**
      * Join a block with the one above. The block itself survives, taking over
@@ -164,7 +178,7 @@ const pageSlice = createSlice({
      * its component can then update its own DOM text. An empty block above is
      * just removed, so this block keeps its type.
      */
-    mergeWithPrevious(state, action: PayloadAction<{ id: string }>) {
+    mergeWithPrevious: timestamped<{ id: string }>((state, action) => {
       const activePage = state.list.find((p) => p.id === state.activePageId);
       if (!activePage) return;
 
@@ -183,13 +197,10 @@ const pageSlice = createSlice({
       }
 
       activePage.blocks.splice(index - 1, 1);
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    moveBlock(
-      state,
-      action: PayloadAction<{ activeId: string; overId: string }>,
-    ) {
+    moveBlock: timestamped<MoveBlockPayload>((state, action) => {
       const { activeId, overId } = action.payload;
 
       // Dropped on itself, Nothing to do — return early.
@@ -213,17 +224,14 @@ const pageSlice = createSlice({
       activePage.blocks.splice(toIndex, 0, blockToMove);
 
       // Update the page's updatedAt.
-      activePage.updatedAt = Date.now();
-    },
+      activePage.updatedAt = action.payload.now;
+    }),
 
-    insertAIBlocks(
-      state,
-      action: PayloadAction<{
-        pageId: string;
-        blocks: Block[];
-        afterId: string | null;
-      }>,
-    ) {
+    insertAIBlocks: timestamped<{
+      pageId: string;
+      blocks: Block[];
+      afterId: string | null;
+    }>((state, action) => {
       const { pageId, afterId, blocks } = action.payload;
 
       // Unlike the other block actions, this one runs long after the user asked
@@ -247,8 +255,8 @@ const pageSlice = createSlice({
         }
       }
 
-      page.updatedAt = Date.now();
-    },
+      page.updatedAt = action.payload.now;
+    }),
   },
 });
 

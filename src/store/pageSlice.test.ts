@@ -1,8 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBlock } from "../services/BlockEngine";
 import { createBlankPage } from "../services/PageEngine";
 import type { Block } from "../types";
-import reducer, { addBlock, createPage, mergeWithPrevious } from "./pageSlice";
+import reducer, {
+  addBlock,
+  createPage,
+  deleteBlock,
+  insertAIBlocks,
+  mergeWithPrevious,
+  moveBlock,
+  updateBlock,
+} from "./pageSlice";
 
 const stateWith = (blocks: Block[]) => {
   const page = { ...createBlankPage(), blocks };
@@ -83,5 +91,30 @@ describe("createPage", () => {
     const before = stateWith([a]);
     const action = createPage();
     expect(reducer(before, action)).toEqual(reducer(before, action));
+  });
+});
+
+describe("block actions set updatedAt to the time they were dispatched", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["addBlock", () => addBlock({ afterId: a.id, block: added })],
+    ["updateBlock", () => updateBlock({ id: a.id, content: "x" })],
+    ["deleteBlock", () => deleteBlock({ id: a.id })],
+    ["mergeWithPrevious", () => mergeWithPrevious({ id: b.id })],
+    ["moveBlock", () => moveBlock({ activeId: a.id, overId: b.id })],
+    [
+      "insertAIBlocks",
+      (pageId: string) =>
+        insertAIBlocks({ pageId, afterId: a.id, blocks: [added] }),
+    ],
+  ])("%s", (_name, makeAction) => {
+    vi.useFakeTimers({ now: 1000 });
+    const before = stateWith([a, b]);
+    const action = makeAction(before.list[0]?.id ?? "");
+
+    // The clock moves on: a reducer that read it would now give 5000
+    vi.setSystemTime(5000);
+    expect(reducer(before, action).list[0]?.updatedAt).toBe(1000);
   });
 });
