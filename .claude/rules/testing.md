@@ -56,7 +56,8 @@ paths:
 8. **Slash menu and whitespace** (checked by hand in Dec 2026; these need a real browser):
    - `/h1` + Enter before, inside and after text, with and without a trailing space → the text is intact;
    - a mouse resting over the menu doesn't change the highlight while typing;
-   - double and trailing spaces survive reload → edit → reload.
+   - double and trailing spaces survive reload → edit → reload;
+   - clearing a block brings the placeholder back, and undo/redo still work.
 
 **CI:** a GitHub Action running lint, `test:run` and `build` on every push.
 

@@ -15,7 +15,6 @@ L8 was found by reading the code: reproduce it in a browser before fixing. (H6 t
 | H3 | 🟠 | Dividers can't be deleted; Backspace after a divider focuses nothing | `Block.tsx`, `TextBlock` | Make dividers focusable/deletable, or have Backspace skip over them |
 | H2 | 🟠 | Pasting rich text shows HTML that isn't saved | `TextBlock` (no `onPaste`) | `preventDefault` + insert `text/plain` |
 | M5 | 🟡 | Enter during IME composition creates a block | `TextBlock` keydown | Ignore when `e.nativeEvent.isComposing` |
-| M6 | 🟡 | Placeholder vanishes after type-then-delete: Chrome leaves a `<br>`, which defeats `:empty` (confirmed Dec 2026) | `index.css`, `handleInput` | Clear a leftover `<br>` when the content is empty |
 | L2 | ⚪ | Backspace on the first block loses focus | `TextBlock` | Focus the next block when there's no previous one |
 | L8 | ⚪ | Enter mid-text adds an empty paragraph below instead of splitting the block | `TextBlock` keydown | Decide first: split at the caret (as Notion does), or keep and document it |
 | — | ⚪ | `createPage` reducer is impure (`createBlankPage()` → `nanoid`/`Date.now`) | `pageSlice.ts` | `prepare` callback |
@@ -93,4 +92,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · streaming +
 | — | Double and trailing spaces survive a reload (`white-space: pre-wrap`) | `fix(editor): preserve whitespace in blocks` |
 | H6 | Slash menu follows the caret. Before: without a trailing space in the block, it only opened at the end; with one, it opened anywhere and Enter could cut text (`/h1` before `good morning␣` → `/h1good morni`) | `fix(editor): track the slash command by caret position` |
 | M9 | Highlight resets when the query changes; a resting mouse no longer steals it | `fix(editor): reset slash selection when the query changes` |
+| M6 | The placeholder returns after a block is cleared | `fix(editor): restore the placeholder after clearing a block` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

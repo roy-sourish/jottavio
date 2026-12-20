@@ -26,6 +26,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 - **The DOM owns the text while typing; Redux is a shadow copy** via `onInput`. Set `innerText` once on mount and never re-render text into the DOM (that moves the caret).
 - Normalise in `handleInput`: an empty block reads `"\n"`, so map it to `""`; browsers turn trailing spaces into `\u00a0`, so map those to `" "`.
+- When a block becomes empty, `handleInput` removes the `<br>` Chrome leaves behind; otherwise `:empty` fails and the placeholder stays hidden. This is the one safe DOM write while typing (no text, so no caret to move). It is skipped during IME composition.
 - **Blocks render with `whitespace-pre-wrap`. Don't remove it.** Without it the browser collapses double and trailing spaces, `innerText` gets shorter than the saved content, and the next edit saves the loss.
 - `getCaretOffset(el)` (`utils/caret.ts`) gives the caret as an index into `block.content`. It relies on `pre-wrap`, and counts `<br>` as one character (`Range.toString()` skips it).
 - `getBoundingClientRect()` on an empty selection returns zeros. Fall back to the element's rect (slash-menu positioning).
@@ -64,7 +65,6 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 | H3 | Dividers can't be deleted; Backspace after one moves focus to nothing. |
 | H5 | Layout breaks on mobile (`w-64` sidebar, `px-16`). |
 | M5 | Enter during IME composition creates a block (check `isComposing`). |
-| M6 | The placeholder vanishes after type-then-delete (a leftover `<br>` defeats `:empty`). |
 | M7 | An empty title gives a blank sidebar row. |
 | L1 | Slash menu edge cases: stays open after a keyboard page switch; Enter on "No results"; no viewport flip. |
 | L2 | Backspace on the first block loses focus. |
