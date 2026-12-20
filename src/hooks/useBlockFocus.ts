@@ -34,5 +34,5 @@ export const useBlockFocus = (
       else setCaretOffset(divRef.current, caretOffset);
       dispatch(clearFocusedBlockId());
     }
-  }, [isFocused, caretOffset, dispatch]);
+  }, [isFocused, caretOffset, divRef, dispatch]);
 };

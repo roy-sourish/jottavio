@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { filterCommands } from "../services/SlashParser";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { SLASH_MENU_ID, slashOptionId } from "../utils/slashMenuIds";
 import {
   closeSlashMenu,
   requestSlashConfirm,
@@ -52,6 +53,7 @@ export default function SlashMenu() {
   return (
     <div
       ref={menuRef}
+      id={SLASH_MENU_ID}
       style={{
         top: position.top,
         left: position.left,
@@ -70,6 +72,7 @@ export default function SlashMenu() {
           {commands.map((command, index) => (
             <li
               key={command.id}
+              id={slashOptionId(command.id)}
               // Not onMouseEnter: it also fires when the list moves under a resting
               // mouse, which would steal the highlight while the user is typing.
               onMouseMove={() => {

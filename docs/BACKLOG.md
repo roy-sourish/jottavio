@@ -14,19 +14,13 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is still required before deploying.
 
-## 4. UI fixes ✅ (branch `fix/ui`, not merged yet)
+## 4. UI fixes ✅ (merged to `main`)
 
 See **Done** below.
 
-## 5. Housekeeping
+## 5. Housekeeping ✅ (branch `chore/housekeeping`, not merged yet)
 
-| ID | Problem |
-|---|---|
-| L5 | 4 `react-hooks/exhaustive-deps` warnings (TextBlock ×2, useBlockFocus, useSlashConfirm): fix or deliberately suppress with a reason |
-| L6 | Accessibility: combobox without `aria-controls`/`aria-activedescendant`; no `aria-live` on the AI loader; `prefers-reduced-motion` ignored; title input unlabeled; emoji-only delete button; on phones, Tab can still reach the page behind the open sidebar |
-| L7 | Dead code: `axios` dependency, `setPageIcon` (no UI), unused CSS cat animations, stale tracked `tsconfig.server.tsbuildinfo` |
-| — | Consider `@typescript-eslint/no-floating-promises` (would have caught C4) |
-| — | `tsconfig.server.json` lacks `noUncheckedIndexedAccess`/`noUnused*`: align with the app config |
+See **Done** below. Still to check by hand: the slash menu with a real screen reader (Narrator), and the cat with Windows' "Animation effects" off.
 
 ## 6. Before deploying
 
@@ -87,4 +81,9 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | H5 | The sidebar can be collapsed, slides over the editor below 768px, and scrolls. Before: a 375px screen left 0px for text, and with many pages "+ New Page" couldn't be reached | `fix(layout): make the sidebar collapsible and usable on phones` |
 | L9 | The loading cat and the drag lock apply only to the page that asked. A second `/ai` while one is running keeps its prompt and shows a toast | `fix(ai): show the loading cat only on the page that asked` |
 | L1 | Slash menu: closes on a page change or Tab, opens above the line near the bottom, scrolls with the text, and Enter on "No results" is a normal Enter. Before: a command clicked after a keyboard page switch ran later, on the old page | `fix(editor): keep the slash menu attached to its block` |
+| L5 | No lint warnings left, and `exhaustive-deps` is now an error. One is suppressed with a reason: obeying it would move the caret to the start on every keystroke | `fix(editor): resolve the hook dependency warnings` |
+| L6 | Screen readers are told which slash menu item is highlighted and when the AI is loading; the title and delete buttons have clear labels; the cat respects reduced motion; on phones, Tab no longer reaches the page behind the open sidebar | `fix(a11y): close the gaps for screen readers, keyboards and motion` |
+| L7 | Removed `axios`, `setPageIcon`, the unused cat animations, `public/cat.png` (1.4 MB) and the tracked `tsconfig.server.tsbuildinfo` | `chore: remove dead code and unused files` |
+| — | A promise nobody awaits or catches is a lint error (it flags the code behind C4) | `chore(lint): enable no-floating-promises` |
+| — | Server code is checked as strictly as browser code, and can't use `window` or `document` | `chore(server): check server code as strictly as browser code` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

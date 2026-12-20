@@ -107,3 +107,35 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** It was placed once in screen coordinates, and only a click outside closed it. The clicked command waited in Redux for a block that was no longer on screen.
 - **Choice:** The `ui` slice closes the menu on every page change. The menu sits inside the scrolling column, so the browser moves it with the text, and a pure function picks above or below when it opens. Cost: the menu's size is written as a constant, which must change when commands are added.
 - **Rejected:** Closing the menu on scroll, because typing `/` near the bottom can itself scroll the page. Floating UI, because it adds a dependency for one menu. Closing it in each component that switches pages, because a new one could forget.
+
+## L5: Fix three hook warnings, suppress the fourth
+
+- **Problem:** Lint always showed four `exhaustive-deps` warnings, so a fifth, real one would have been easy to miss.
+- **Cause:** Three effects or callbacks left out values that never change or are safe to add. The fourth, which sets a block's text when it mounts, leaves out `block.content` on purpose.
+- **Choice:** Add the three, suppress the fourth with a comment, and make the rule an error. Cost: the suppression also hides any other dependency someone later forgets in that effect.
+- **Rejected:** Adding `block.content` as the rule asks, because the text would be rewritten on every keystroke and the caret would jump to the start (typing `hello` gave `olleh`).
+
+## L6: Tell assistive technology what the screen shows
+
+- **Problem:** A screen reader couldn't tell which slash menu item was highlighted or that the AI was working. On a phone, Tab reached controls hidden behind the open sidebar.
+- **Cause:** The highlight, the cat and the sidebar's overlay were only visual. Nothing in the HTML described them.
+- **Choice:** `aria-activedescendant` names the highlighted item, a status line that is always on the page announces loading, and the editor is `inert` while the sidebar covers it. The screen width is subscribed to, because widening the window with the sidebar open changes nothing in Redux, and the editor would stay frozen. Cost: success isn't announced, and it hasn't been tested with a real screen reader yet.
+- **Rejected:** Moving focus into the menu, because the user is still typing the query in the block. Putting the status role on the cat, because its phrase changes every 2 seconds and each one would be read out. A focus-trap library, because `inert` is built in.
+
+## L7: Delete unused code instead of keeping it for later
+
+- `axios`, `setPageIcon`, four cat animations, a 1.4 MB image and a stale build file were used by nothing, and Git keeps them if we ever need them. The page `icon` field stays, because the editor and the export read it.
+
+## Lint: No promise may be ignored by accident
+
+- **Problem:** In C4, a failed save went unnoticed and the user kept typing on unsaved data. Nothing stopped the same mistake from coming back.
+- **Cause:** Calling an async function without `await` or `.catch` is valid TypeScript, so the compiler says nothing.
+- **Choice:** `no-floating-promises` as an error. `void` marks a promise that is safe to ignore, with a comment saying why. Cost: the rule needs type information, so lint took about 8.5 s instead of 4.5 s when we tried it.
+- **Rejected:** `no-misused-promises` as well, because it only flagged two event handlers that already catch their request and clipboard errors.
+
+## Server config: The same strict checks on both sides
+
+- **Problem:** A mistake that failed the build in `src/`, such as using `list[0]` without a check, passed in `server/`. Server code could also use `window`, which would crash at runtime.
+- **Cause:** The server config was missing the app's strict flags. It also didn't set `lib`, and the default includes the browser's types.
+- **Choice:** Use the same flags, and set `lib` to `ES2023` without the DOM. No existing code had to change. Cost: the flags are written in two files and must be kept the same.
+- **Rejected:** A shared base config, because the two sides need different module, type and `lib` settings, and it would add a file to look through for seven flags.

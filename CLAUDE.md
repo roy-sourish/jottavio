@@ -41,7 +41,7 @@ Small fixes: skip the quiz and keep the record to one line.
 npm run dev       # Vite only, :5173. /api routes 404 here: UI work only
 vercel dev        # UI + /api together on :3000. Use for anything AI-related
 npm run build     # tsc -b over 3 TS projects, then vite build
-npm run lint      # ESLint (4 known react-hooks warnings, 0 errors)
+npm run lint      # ESLint with type info (must be 0 problems)
 npm test          # Vitest watch
 npm run test:run  # Vitest once. Run before every commit
 ```
@@ -65,7 +65,7 @@ npm run test:run  # Vitest once. Run before every commit
 | `server/` | Vercel | logic the routes import; holds the key |
 | `shared/` | both | types/constants both sides need |
 
-Three TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `tsconfig.node.json` (Vite config). Root `tsconfig.json` only lists references. **Never add `"node"` types to the app config**: it would hide the `process`-in-browser error that guards the boundary.
+Three TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `tsconfig.node.json` (Vite config). Root `tsconfig.json` only lists references. **Never add `"node"` types to the app config**: it would hide the `process`-in-browser error that guards the boundary. The server config has no `"DOM"` lib for the same reason.
 
 **Browser layers:** UI (`components/`, `hooks/`) → Redux (`store/`) → Services (`services/`, `utils/`) → IndexedDB (`StorageService`) → `POST /api/generate`.
 
@@ -97,7 +97,8 @@ Each one has a reason; see the matching rule file for detail.
 
 ## Conventions
 
-- TypeScript strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax` (type-only imports use `import type`). `arr[i]` is `T | undefined`: guard it, don't assert.
+- TypeScript strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax` (type-only imports use `import type`). `arr[i]` is `T | undefined`: guard it, don't assert. Same flags in `src/` and `server/`.
+- Await or catch every promise (`no-floating-promises`). Use `void` only where a failure is already handled, with a comment saying why.
 - IDs come from `nanoid`, never `crypto.randomUUID`.
 - Use `useAppDispatch`/`useAppSelector` from `src/store/hooks.ts`, never the raw hooks.
 - Exhaustiveness: `Block.tsx` and `blockToMarkdown` use a `never` check, and `STORAGE_BANNERS` is a `Record<StorageStatus, …>`. Adding a union member must break the build until handled. Don't silence it.
@@ -116,7 +117,7 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–8 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export.
-- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is done on `fix/ui`, not merged yet. Group 5 (housekeeping) is next.
+- **Now: the defect pass** (`docs/BACKLOG.md`), done before Phase 9. Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is done and merged too. Group 5 (housekeeping) is done on `chore/housekeeping`, not merged yet. Group 6 (before deploying) is next.
 - **Next:** remaining defect groups → Phase 9 (Polish) → Phase 10 (tests, CI, deploy) → V2 (Markdown import).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 

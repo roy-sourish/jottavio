@@ -119,6 +119,11 @@ export default function EditorCanvas() {
             ))}
           </DragDropProvider>
           {aiLoadingHere && <AILoadingIndicator />}
+          {/* Always rendered: screen readers announce a change inside a status
+              region, but often miss one that appears with its text already in it */}
+          <p role="status" className="sr-only">
+            {aiLoadingHere ? "Generating notes…" : ""}
+          </p>
 
           {/* Inside the scrolling column, so it scrolls with the text */}
           <SlashMenu />

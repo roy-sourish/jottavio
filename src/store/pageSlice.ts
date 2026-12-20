@@ -94,17 +94,6 @@ const pageSlice = createSlice({
       state.activePageId = newActivePageId;
     },
 
-    setPageIcon(state, action: PayloadAction<{ id: string; icon: string }>) {
-      const pageId = action.payload.id;
-      const newIcon = action.payload.icon;
-
-      const page = state.list.find((p) => p.id === pageId);
-      if (!page) {
-        return;
-      }
-      page.icon = newIcon;
-    },
-
     /* ---------------------------------------------- */
     /* Block Operations                               */
     /* ---------------------------------------------- */
@@ -319,7 +308,6 @@ export const {
   deletePage,
   renamePage,
   setActivePage,
-  setPageIcon,
   addBlock,
   updateBlock,
   deleteBlock,

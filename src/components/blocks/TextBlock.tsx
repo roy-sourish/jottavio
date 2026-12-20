@@ -52,6 +52,7 @@ import { splitText } from "../../utils/blockText";
 import { getCaretOffset, getSelectionOffsets } from "../../utils/caret";
 import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 import { placeMenu, type MenuPlacement } from "../../utils/menuPlacement";
+import { SLASH_MENU_ID, slashOptionId } from "../../utils/slashMenuIds";
 
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   paragraph: "text-base text-gray-900",
@@ -142,6 +143,9 @@ export default function TextBlock({
     if (divRef.current) {
       divRef.current.innerText = block.content;
     }
+    // block.content is left out on purpose: the DOM owns the text once mounted.
+    // Rewriting it on every keystroke would move the caret to the start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // After the effect above: the text must be there before the caret is placed
@@ -151,7 +155,7 @@ export default function TextBlock({
     if (!slashConfirmRequest || !isMyMenu) return;
     handleConfirm(slashConfirmRequest);
     dispatch(clearSlashConfirmRequest());
-  }, [slashConfirmRequest, isMyMenu]);
+  }, [slashConfirmRequest, isMyMenu, handleConfirm, dispatch]);
 
   const handleInput = (e: InputEvent<HTMLDivElement>) => {
     const raw = divRef.current?.innerText ?? "";
@@ -395,6 +399,12 @@ export default function TextBlock({
     }
   };
 
+  // Focus stays in the text while the menu is open, so this is how a screen reader
+  // learns which item is highlighted.
+  const highlighted = isMyMenu
+    ? filterCommands(slashMenuQuery)[slashSelectedIndex]
+    : undefined;
+
   // whitespace-pre-wrap: by default the browser collapses runs of spaces and
   // trailing spaces, so innerText can be shorter than the saved content. Keeping
   // them 1:1 stops spaces being lost and lets caret offsets index into content.
@@ -410,6 +420,8 @@ export default function TextBlock({
       aria-expanded={isMyMenu}
       aria-haspopup="listbox"
       aria-autocomplete="list"
+      aria-controls={isMyMenu ? SLASH_MENU_ID : undefined}
+      aria-activedescendant={highlighted && slashOptionId(highlighted.id)}
       onInput={handleInput}
       onPaste={handlePaste}
       onKeyDown={handleKeyDown}
