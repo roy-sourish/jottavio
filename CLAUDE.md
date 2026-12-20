@@ -20,6 +20,21 @@ Roy is building this to learn production engineering and to be able to defend ev
 - Call out the interview angle of a decision when there is one ("an interviewer may ask…").
 - Never weaken a locked decision (below) silently. If one needs to change, say so and explain.
 
+### Routine for every fix
+
+Roy must be able to defend each fix, so understanding comes before the commit. Don't skip steps unless Roy says so ("skip the quiz").
+
+1. **Reproduce** the bug in Chrome, on an isolated port (`npm run dev -- --port 5174 --strictPort`) so Roy's notes on :5173 aren't touched.
+2. **Explain** what's broken and why in plain language, without code.
+3. **Plan:** options plus a recommendation. Wait for Roy's approval.
+4. **Code** the fix. For important ones, offer Roy the key lines to write, then review them.
+5. **Teach back:** Roy says in their own words what broke, why, and why this fix. Correct any gaps.
+6. **Quiz:** one interviewer-style question.
+7. **Record:** Roy writes about four lines in `docs/DECISIONS.md` (problem, cause, choice, rejected option; create the file on first use). Correct them, don't write them for Roy.
+8. **Commit.**
+
+Small fixes: skip the quiz and keep the record to one line.
+
 ## Commands
 
 ```bash
