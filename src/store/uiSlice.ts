@@ -1,6 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { SlashCommand } from "../services/SlashParser";
+import type { MenuPlacement } from "../utils/menuPlacement";
 import { generateAIBlocks } from "./aiThunks";
+import { createPage, deletePage, setActivePage } from "./pageSlice";
 
 /**
  * Health of local persistence for this tab.
@@ -21,13 +23,13 @@ export const canEdit = (status: StorageStatus): boolean =>
 
 interface UIState {
   slashMenuOpen: boolean;
-  slashMenuPosition: { top: number; left: number } | null;
+  slashMenuPosition: MenuPlacement | null; // relative to the editor column
   slashMenuBlockId: string | null; // which block owns the session
   slashMenuStartIndex: number; // where the / sits in the block.content
   slashMenuQuery: string; // text between the / and the caret. Stored because Redux can't see the caret
   slashSelectedIndex: number; // which item is highlited
   slashConfirmRequest: SlashCommand | null;
-  aiLoading: boolean;
+  aiPageId: string | null; // the page waiting for an /ai reply; null = none
   sidebarCollapsed: boolean;
   storageStatus: StorageStatus;
 }
@@ -40,9 +42,19 @@ const initialState: UIState = {
   slashMenuQuery: "",
   slashSelectedIndex: 0,
   slashConfirmRequest: null,
-  aiLoading: false,
+  aiPageId: null,
   sidebarCollapsed: false,
   storageStatus: "ok",
+};
+
+const resetSlashMenu = (state: UIState): void => {
+  state.slashMenuOpen = initialState.slashMenuOpen;
+  state.slashMenuPosition = initialState.slashMenuPosition;
+  state.slashMenuBlockId = initialState.slashMenuBlockId;
+  state.slashMenuStartIndex = initialState.slashMenuStartIndex;
+  state.slashMenuQuery = initialState.slashMenuQuery;
+  state.slashSelectedIndex = initialState.slashSelectedIndex;
+  state.slashConfirmRequest = initialState.slashConfirmRequest;
 };
 
 const uiSlice = createSlice({
@@ -53,7 +65,7 @@ const uiSlice = createSlice({
       state,
       action: PayloadAction<{
         blockId: string;
-        position: { top: number; left: number };
+        position: MenuPlacement;
         startIndex: number;
       }>,
     ) {
@@ -75,13 +87,7 @@ const uiSlice = createSlice({
     },
 
     closeSlashMenu(state) {
-      state.slashMenuOpen = initialState.slashMenuOpen;
-      state.slashMenuPosition = initialState.slashMenuPosition;
-      state.slashMenuBlockId = initialState.slashMenuBlockId;
-      state.slashMenuStartIndex = initialState.slashMenuStartIndex;
-      state.slashMenuQuery = initialState.slashMenuQuery;
-      state.slashSelectedIndex = initialState.slashSelectedIndex;
-      state.slashConfirmRequest = initialState.slashConfirmRequest;
+      resetSlashMenu(state);
     },
 
     setSlashSelectedIndex(state, action: PayloadAction<number>) {
@@ -96,12 +102,12 @@ const uiSlice = createSlice({
       state.slashConfirmRequest = initialState.slashConfirmRequest;
     },
 
-    setAILoading(state, action: PayloadAction<boolean>) {
-      state.aiLoading = action.payload;
-    },
-
     toggleSidebar(state) {
       state.sidebarCollapsed = !state.sidebarCollapsed;
+    },
+
+    setSidebarCollapsed(state, action: PayloadAction<boolean>) {
+      state.sidebarCollapsed = action.payload;
     },
 
     setStorageStatus(state, action: PayloadAction<StorageStatus>) {
@@ -110,14 +116,19 @@ const uiSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(generateAIBlocks.pending, (state) => {
-        state.aiLoading = true;
+      // The menu belongs to a block on the page being left. Handled here, not
+      // where pages are switched, so no way of switching can forget it.
+      .addCase(setActivePage, resetSlashMenu)
+      .addCase(createPage, resetSlashMenu)
+      .addCase(deletePage, resetSlashMenu)
+      .addCase(generateAIBlocks.pending, (state, action) => {
+        state.aiPageId = action.meta.arg.pageId;
       })
       .addCase(generateAIBlocks.fulfilled, (state) => {
-        state.aiLoading = false;
+        state.aiPageId = null;
       })
       .addCase(generateAIBlocks.rejected, (state) => {
-        state.aiLoading = false;
+        state.aiPageId = null;
       });
   },
 });
@@ -129,8 +140,8 @@ export const {
   setSlashSelectedIndex,
   requestSlashConfirm,
   clearSlashConfirmRequest,
-  setAILoading,
   toggleSidebar,
+  setSidebarCollapsed,
   setStorageStatus,
 } = uiSlice.actions;
 

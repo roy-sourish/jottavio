@@ -19,7 +19,9 @@ import { closeSlashMenu, selectCanEdit } from "../store/uiSlice";
 
 export default function EditorCanvas() {
   const dispatch = useAppDispatch();
-  const aiLoading = useAppSelector((s) => s.ui.aiLoading);
+  const aiLoadingHere = useAppSelector(
+    (s) => s.ui.aiPageId !== null && s.ui.aiPageId === s.pages.activePageId,
+  );
   const canEdit = useAppSelector(selectCanEdit);
   const blocks = useAppSelector(selectActivePageBlocks);
   const activePage = useAppSelector((state) =>
@@ -89,9 +91,13 @@ export default function EditorCanvas() {
   return (
     <>
       <div className="flex-1 overflow-auto">
-        <div className="max-w-2xl mx-auto px-16 py-12">
-          {/* Page title */}
-          <div className="mb-8 flex items-center gap-2">
+        {/* pl-10 leaves room for the drag handle, which sits left of the text */}
+        <div
+          data-editor-column
+          className="relative max-w-2xl mx-auto py-6 pr-4 pl-10 md:px-16 md:py-12"
+        >
+          {/* Page title. The buttons wrap below it until there is room beside it */}
+          <div className="mb-8 flex flex-wrap items-center gap-2 lg:flex-nowrap">
             <span>{activePage.icon}</span>
             <PageTitle />
             <PageActions />
@@ -112,10 +118,12 @@ export default function EditorCanvas() {
               />
             ))}
           </DragDropProvider>
-          {aiLoading && <AILoadingIndicator />}
+          {aiLoadingHere && <AILoadingIndicator />}
+
+          {/* Inside the scrolling column, so it scrolls with the text */}
+          <SlashMenu />
         </div>
       </div>
-      <SlashMenu />
     </>
   );
 }

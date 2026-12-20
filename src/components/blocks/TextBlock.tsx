@@ -51,6 +51,7 @@ import { getErrorMessage } from "../../utils/errorMessage";
 import { splitText } from "../../utils/blockText";
 import { getCaretOffset, getSelectionOffsets } from "../../utils/caret";
 import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
+import { placeMenu, type MenuPlacement } from "../../utils/menuPlacement";
 
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   paragraph: "text-base text-gray-900",
@@ -66,11 +67,9 @@ interface TextBlockProps {
   isOnlyBlock: boolean;
 }
 
-// Where to anchor the menu. Called right after "/" is typed, so step back one
-// character to line the menu up with the "/" itself.
-const measureSlashPosition = (
-  ref: React.RefObject<HTMLDivElement | null>,
-): { top: number; left: number } => {
+// The line holding the "/", in viewport coordinates. Called right after "/" is
+// typed, so step back one character to line the menu up with the "/" itself.
+const measureSlashLine = (el: HTMLElement): DOMRect => {
   const selection = window.getSelection();
   if (selection?.rangeCount) {
     const range = selection.getRangeAt(0).cloneRange();
@@ -82,17 +81,40 @@ const measureSlashPosition = (
     }
     const rect = range.getBoundingClientRect();
     // rect is non-zero — cursor has real geometry
-    if (rect.top !== 0 || rect.left !== 0) {
-      return { top: rect.bottom, left: rect.left };
-    }
+    if (rect.top !== 0 || rect.left !== 0) return rect;
   }
   // Fallback: use the block element's own position
   // Happens when the selection has no geometry to measure
-  if (ref.current) {
-    const rect = ref.current.getBoundingClientRect();
-    return { top: rect.bottom, left: rect.left };
-  }
-  return { top: 0, left: 0 };
+  return el.getBoundingClientRect();
+};
+
+// Placed using what is visible now, then converted to the editor column's
+// coordinates, because the menu is positioned inside it and scrolls with it.
+const measureMenuPlacement = (el: HTMLElement): MenuPlacement | null => {
+  const column = el.closest("[data-editor-column]");
+  const scroller = column?.parentElement;
+  if (!column || !scroller) return null;
+
+  const visible = scroller.getBoundingClientRect();
+  // An on-screen keyboard shrinks only the visual viewport
+  const viewport = window.visualViewport;
+  const screenBottom = viewport
+    ? viewport.offsetTop + viewport.height
+    : window.innerHeight;
+
+  const placement = placeMenu(measureSlashLine(el), {
+    top: visible.top,
+    bottom: Math.min(visible.bottom, screenBottom),
+    left: visible.left,
+    right: visible.left + scroller.clientWidth, // without the scrollbar
+  });
+
+  const origin = column.getBoundingClientRect();
+  return {
+    ...placement,
+    top: placement.top - origin.top,
+    left: placement.left - origin.left,
+  };
 };
 
 export default function TextBlock({
@@ -108,7 +130,6 @@ export default function TextBlock({
   const slashConfirmRequest = useAppSelector((s) => s.ui.slashConfirmRequest);
   const isMyMenu = slashMenuOpen && slashMenuBlockId === block.id;
 
-  const aiLoading = useAppSelector((state) => state.ui.aiLoading);
   const canEdit = useAppSelector(selectCanEdit);
 
   const dispatch = useAppDispatch();
@@ -172,12 +193,11 @@ export default function TextBlock({
       caret !== null &&
       shouldOpenSlashMenu(normalized, caret)
     ) {
+      const position = divRef.current && measureMenuPlacement(divRef.current);
+      if (!position) return;
+
       dispatch(
-        openSlashMenu({
-          blockId: block.id,
-          position: measureSlashPosition(divRef),
-          startIndex: caret - 1,
-        }),
+        openSlashMenu({ blockId: block.id, position, startIndex: caret - 1 }),
       );
     }
   };
@@ -275,12 +295,18 @@ export default function TextBlock({
       }
 
       if (e.key === "Enter") {
-        e.preventDefault();
-        const commands = filterCommands(slashMenuQuery);
-        const selected = commands[slashSelectedIndex];
-        if (selected) handleConfirm(selected);
-        return;
+        const selected = filterCommands(slashMenuQuery)[slashSelectedIndex];
+        if (selected) {
+          e.preventDefault();
+          handleConfirm(selected);
+          return;
+        }
+        // "No results": it's just text, so carry on as a normal Enter
+        dispatch(closeSlashMenu());
       }
+
+      // Focus is about to leave the block, so nothing could control the menu
+      if (e.key === "Tab") dispatch(closeSlashMenu());
 
       if (e.key === "Escape") {
         dispatch(closeSlashMenu());
@@ -298,8 +324,21 @@ export default function TextBlock({
         (divRef.current && getSelectionOffsets(divRef.current)?.end) ??
         block.content.length;
       const ai = splitAIPrompt(block.content, caret);
-      if (ai && !aiLoading) {
-        const pageId = store.getState().pages.activePageId;
+      const { activePageId: pageId } = store.getState().pages;
+      if (ai && pageId !== null) {
+        // One request at a time. Say so and keep the prompt: the loading cat may
+        // be on another page, where the user can't see it.
+        const { aiPageId } = store.getState().ui;
+        if (aiPageId !== null) {
+          toast.info(
+            aiPageId === pageId
+              ? "Still generating. Try again when it's done."
+              : "Still generating on another page. Try again when it's done.",
+            { toastId: "ai-busy" },
+          );
+          return;
+        }
+
         replaceText(ai.rest);
         if (ai.rest !== "") {
           dispatch(focusBlockAt({ id: block.id, caretOffset: 0 }));
@@ -311,27 +350,26 @@ export default function TextBlock({
             generateAIBlocks({
               prompt: ai.query,
               provider: "gemini",
+              pageId,
               afterId: block.id,
             }),
           ).unwrap();
         } catch (error) {
-          if (pageId !== null) {
-            // Read before restoring: that can replace this block. If the block,
-            // its text or the caret changed, the user has moved on, so leave the
-            // caret alone.
-            const el = divRef.current;
-            const stillHere =
-              el !== null &&
-              document.activeElement === el &&
-              el.innerText === ai.rest &&
-              getCaretOffset(el) === 0;
+          // Read before restoring: that can replace this block. If the block,
+          // its text or the caret changed, the user has moved on, so leave the
+          // caret alone.
+          const el = divRef.current;
+          const stillHere =
+            el !== null &&
+            document.activeElement === el &&
+            el.innerText === ai.rest &&
+            getCaretOffset(el) === 0;
 
-            const restored = createBlock("paragraph", ai.command);
-            dispatch(
-              restorePrompt({ pageId, blockId: block.id, block: restored }),
-            );
-            if (stillHere) dispatch(setFocusedBlockId(restored.id));
-          }
+          const restored = createBlock("paragraph", ai.command);
+          dispatch(
+            restorePrompt({ pageId, blockId: block.id, block: restored }),
+          );
+          if (stillHere) dispatch(setFocusedBlockId(restored.id));
           toast.error(getErrorMessage(error, "Failed to generate blocks"));
         }
 

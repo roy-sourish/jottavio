@@ -30,6 +30,21 @@ export default function SlashMenu() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, dispatch]);
 
+  // Keep the highlighted item visible when the list is too tall and scrolls.
+  // Not scrollIntoView: that could scroll the page as well.
+  useEffect(() => {
+    const menu = menuRef.current;
+    const item = menu?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!menu || !item) return;
+
+    const itemBottom = item.offsetTop + item.offsetHeight;
+    if (item.offsetTop < menu.scrollTop) {
+      menu.scrollTop = item.offsetTop;
+    } else if (itemBottom > menu.scrollTop + menu.clientHeight) {
+      menu.scrollTop = itemBottom - menu.clientHeight;
+    }
+  }, [selectedIndex]);
+
   if (!isOpen || !position) {
     return null;
   }
@@ -37,8 +52,14 @@ export default function SlashMenu() {
   return (
     <div
       ref={menuRef}
-      style={{ top: position.top + 4, left: position.left }}
-      className="fixed z-50 w-72 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden"
+      style={{
+        top: position.top,
+        left: position.left,
+        maxHeight: position.maxHeight,
+      }}
+      className={`absolute z-20 w-72 bg-white border border-gray-200 rounded-lg shadow-xl overflow-y-auto ${
+        position.above ? "-translate-y-full" : ""
+      }`}
       aria-label="Block type commands"
       role="listbox"
     >

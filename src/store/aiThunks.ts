@@ -8,15 +8,17 @@ import { createAppAsyncThunk } from "./appThunk";
 export const generateAIBlocks = createAppAsyncThunk(
   "ai/generateBlocks",
   async (
-    args: { prompt: string; provider: ProviderName; afterId: string | null },
+    args: {
+      prompt: string;
+      provider: ProviderName;
+      // The page that asked. Passed in, not read from the store: by the time the
+      // reply arrives the user may have opened another page (H1).
+      pageId: string;
+      afterId: string | null;
+    },
     thunkAPI,
   ) => {
-    const { prompt, provider, afterId } = args;
-
-    // Remember which page asked. This must stay above the first await: by the
-    // time the response arrives the user may have opened another page (H1).
-    const pageId = thunkAPI.getState().pages.activePageId;
-    if (pageId === null) throw new Error("No page is open");
+    const { prompt, provider, pageId, afterId } = args;
 
     // 1. Call the client -> BlockIntent[]
     const intents = await generateBlocks(prompt, provider);

@@ -34,7 +34,7 @@ export default function PageActions() {
   };
 
   return (
-    <div className="flex shrink-0 gap-1">
+    <div className="flex w-full shrink-0 gap-1 lg:w-auto">
       <button
         type="button"
         onClick={handleCopy}

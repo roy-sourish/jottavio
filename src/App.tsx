@@ -1,8 +1,14 @@
+import { useEffect, useRef } from "react";
 import EditorCanvas from "./components/EditorCanvas";
 import Sidebar from "./components/Sidebar";
 import { ToastContainer } from "react-toastify";
-import { useAppSelector } from "./store/hooks";
-import type { StorageStatus } from "./store/uiSlice";
+import { useAppDispatch, useAppSelector } from "./store/hooks";
+import {
+  setSidebarCollapsed,
+  toggleSidebar,
+  type StorageStatus,
+} from "./store/uiSlice";
+import { isWideScreen } from "./utils/wideScreen";
 
 interface BannerContent {
   message: string;
@@ -53,20 +59,60 @@ function StorageBanner({ status }: { status: StorageStatus }) {
 }
 
 export default function App() {
+  const dispatch = useAppDispatch();
   const storageStatus = useAppSelector((s) => s.ui.storageStatus);
+  const sidebarCollapsed = useAppSelector((s) => s.ui.sidebarCollapsed);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the sidebar only while it covers the editor (small screens)
+  useEffect(() => {
+    if (sidebarCollapsed) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || isWideScreen()) return;
+      dispatch(setSidebarCollapsed(true));
+      // The focused item may have just been hidden
+      toggleRef.current?.focus();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [sidebarCollapsed, dispatch]);
 
   return (
     <>
       <ToastContainer />
-      <div className="h-screen flex flex-col">
+      <div className="h-dvh flex flex-col">
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-6 py-4">
-          Kiroku <span className="text-sm font-normal text-gray-500">記録</span>
+        <header className="flex items-center gap-3 bg-white border-b border-gray-200 px-4 py-4">
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => dispatch(toggleSidebar())}
+            aria-label="Toggle sidebar"
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="sidebar"
+            className="rounded px-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+          >
+            ☰
+          </button>
+          <span>
+            Kiroku <span className="text-sm font-normal text-gray-500">記録</span>
+          </span>
         </header>
         <StorageBanner status={storageStatus} />
         {/* Main layout: Sidebar + Editor */}
-        <div className="flex flex-1 overflow-hidden">
-          <aside className="w-64 bg-gray-50 border-r border-gray-200 p-4">
+        <div className="relative flex flex-1 overflow-hidden">
+          {!sidebarCollapsed && (
+            <div
+              aria-hidden="true"
+              onClick={() => dispatch(setSidebarCollapsed(true))}
+              className="absolute inset-0 z-30 bg-black/20 md:hidden"
+            />
+          )}
+          <aside
+            id="sidebar"
+            className={`absolute inset-y-0 left-0 z-40 w-64 shrink-0 overflow-y-auto bg-gray-50 border-r border-gray-200 p-4 md:static ${sidebarCollapsed ? "hidden" : ""}`}
+          >
             <div className="mb-4">
               <Sidebar />
             </div>

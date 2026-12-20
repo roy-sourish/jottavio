@@ -14,7 +14,7 @@ paths:
 
 ```
 TextBlock (Enter)              provider: "gemini"  ← the ONLY hardcoded provider choice
-  → generateAIBlocks (thunk)   aiLoading via pending / fulfilled / rejected
+  → generateAIBlocks (thunk)   aiPageId via pending / fulfilled / rejected
     → AIClient.generateBlocks  browser: POST /api/generate { prompt, provider }
       ═══════════ network ═══════════
       → api/generate.ts        input guards → 400
@@ -45,7 +45,7 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 - **Reply limits:** 50 blocks (`MAX_BLOCKS`, shared by the schema, prompt and validator) and 10,000 characters per block. Going over rejects the batch. Only harmless extras are fixed instead: text in a divider is dropped, and a bad code `language` is left out.
 - **`language` is checked against a strict pattern** because Markdown export writes it into the code fence's first line.
 - **`aiGenerated` is set by the thunk, never by the model.** Dividers don't have it, it's lost when a block changes type, and nothing shows it yet.
-- **The result goes to the page that asked.** The thunk reads `activePageId` *before* its first `await`, then checks the page still exists when the response arrives. If it was deleted, it throws and the component toasts.
+- **The result goes to the page that asked.** `TextBlock` passes `pageId` to the thunk, which checks the page still exists when the response arrives. If it was deleted, it throws and the component toasts.
 - **The prompt is the text before the caret** (`splitAIPrompt` in `SlashParser.ts`). Anything after it may be the user's own note, so it stays in the block and is never sent. Pressing Enter in the middle of a prompt therefore sends only the first part: the text alone can't tell that apart from a note, so we send less.
 - **Optimistic clear.** The `/ai …` text is cleared before awaiting, so the UI responds instantly. If the request fails, `TextBlock` dispatches `restorePrompt({ pageId, blockId, block })`. The page and block may have changed by then, so the reducer swaps in a new block only if the old one is still empty; otherwise the prompt goes below it, or at the end of the page if it was deleted. The component dispatches it, not the thunk, because it must read focus before the swap. Closing the tab mid-request still loses the prompt.
 - **Every `AIClient` error is written for the user,** because it ends up in a toast. The hosting platform can answer instead of our route (an HTML 404/504), so the body is parsed as `unknown` and each field is checked before use.
@@ -54,7 +54,7 @@ There are **two** `generateBlocks` functions: `src/services/AIClient.ts` (browse
 ## Deferred on purpose
 
 - **Streaming.** It needs incremental JSON parsing plus SSE; a loading indicator covers perceived latency for now. Streaming is on the portfolio roadmap.
-- **Concurrent generations.** Gated on the global `aiLoading`.
+- **Concurrent generations.** One at a time, gated on `ui.aiPageId`. A second `/ai` keeps its prompt and shows a toast, because the cat only shows on the page that asked.
 - **Provider picker UI.** Pointless with one provider.
 - **Zod.** Hand-rolled guards are ~6 lines; switch when the schema grows.
 - **Exponential backoff + jitter.** Also deferred.

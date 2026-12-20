@@ -11,10 +11,10 @@ paths:
 |---|---|---|
 | `pages` | page list, `activePageId`, **all blocks** | `hydrate` `createPage` `deletePage` `renamePage` `setActivePage` `setPageIcon` `addBlock({afterId, block})` (or `beforeId`) `updateBlock({id, content?, type?, properties?})` `deleteBlock({id})` `mergeWithPrevious({id})` `moveBlock({activeId, overId})` `insertAIBlocks({pageId, blocks, afterId})` `restorePrompt({pageId, blockId, block})` |
 | `editor` | `focusedBlockId`, `focusCaretOffset` (`null` = end) | `setFocusedBlockId` `focusBlockAt({id, caretOffset})` `clearFocusedBlockId` |
-| `ui` | slash menu state, `aiLoading`, `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashQuery` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `setAILoading` `toggleSidebar` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected) |
+| `ui` | slash menu state, `aiPageId` (the page waiting for `/ai`, `null` = none), `sidebarCollapsed`, `storageStatus` | `openSlashMenu` `closeSlashMenu` `setSlashQuery` `setSlashSelectedIndex` `requestSlashConfirm` `clearSlashConfirmRequest` `toggleSidebar` `setSidebarCollapsed` `setStorageStatus` (+ `generateAIBlocks` pending/fulfilled/rejected; `setActivePage`/`createPage`/`deletePage` close the slash menu) |
 
 - **Selectors:** `selectActivePageBlocks`, `selectPageIds` (Sidebar uses `shallowEqual`), `selectCanEdit`.
-- **Thunk:** `generateAIBlocks({ prompt, provider, afterId })` in `aiThunks.ts`.
+- **Thunk:** `generateAIBlocks({ prompt, provider, pageId, afterId })` in `aiThunks.ts`.
 - **Block operations act on the *active* page, except `insertAIBlocks` and `restorePrompt`,** which take a `pageId`. They run long after the user asked, when another page may be active (defect H1). Any future action dispatched after an `await` needs the same treatment.
 
 ## Rules
@@ -23,6 +23,7 @@ paths:
 - **Wrap any new block reducer in `timestamped<Payload>(...)`** and set `updatedAt = action.payload.now`. Callers don't pass `now`; the helper adds it.
 - **`moveBlock` = "take the target's slot".** Read the moving block *before* the first splice, remove it, then insert at `toIndex`, **not** `toIndex + 1` (that is `addBlock`'s "after" behaviour). Moving to the end hides the bug because `splice` clamps the index, so always test a move into the middle.
 - Ids, not indexes, in every action payload.
+- **State that belongs to a page or block must say which one.** `aiLoading: boolean` couldn't, so every page showed the loading cat (L9).
 
 ## Circular-dependency traps (both already hit; don't reintroduce)
 
@@ -35,4 +36,4 @@ paths:
 - `.unwrap()` throws a **plain object**, not an `Error`, so `instanceof Error` is false. Use `getErrorMessage(error, fallback)` from `utils/errorMessage.ts`.
 - `.unwrap()` without `await` catches nothing; the handler must be `async`.
 - Call `e.preventDefault()` before the first `await` in an event handler.
-- The thunk's `rejected` case only flips `aiLoading`. The **component** catches the error and toasts.
+- The thunk's `rejected` case only clears `aiPageId`. The **component** catches the error and toasts.
