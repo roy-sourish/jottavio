@@ -39,7 +39,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 ## Keyboard
 
 - **Keys during IME composition are ignored** (`isComposing`, or `keyCode === 229` for Safari). Keep that check first in `handleKeyDown`, and add it to any new text block.
-- **Enter** (no Shift): split at the caret. The text after it moves to a new **paragraph** (whatever this block's type), and selected text is dropped. At the start of the text, an empty paragraph goes *above* instead, so this block keeps its type. If the content is `/ai <query>` and AI isn't loading, it triggers generation instead.
+- **Enter** (no Shift): split at the caret. The text after it moves to a new **paragraph** (whatever this block's type), and selected text is dropped. At the start of the text, an empty paragraph goes *above* instead, so this block keeps its type. If the text before the caret is `/ai <query>` and AI isn't loading, it triggers generation instead, and the text after the caret stays in the block.
 - **Backspace** on an empty block (unless it's the only block): delete it, then focus the block above, or the one below if there's none (`getFocusAfterDelete` in `utils/blockFocus.ts`).
 - **Backspace at the start of a block with text:** join it with the block above (`mergeWithPrevious`). The *lower* block survives and takes the upper one's text, type and properties, because its component can then update its own DOM. An empty block above is just removed; a divider above is selected.
 - Ctrl+Z doesn't reverse a split or merge: the browser's undo only covers edits inside one block.
@@ -57,7 +57,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - A new query resets the highlight to the first item (in the `setSlashQuery` reducer).
 - Items highlight on `onMouseMove`, not `onMouseEnter`: browsers fire enter when the list moves under a resting mouse.
 - Typing a space closes the menu, which is why `/ai topic` reaches the plain Enter handler.
-- The rules live in `SlashParser.ts` as pure functions: `shouldOpenSlashMenu`, `readSlashQuery` (`null` = session over), `removeSlashCommand`, `filterCommands(query)` (matches labels and aliases), and `parseSlashInput(content)` → `{query, isAIPrompt}` for `/ai`.
+- The rules live in `SlashParser.ts` as pure functions: `shouldOpenSlashMenu`, `readSlashQuery` (`null` = session over), `removeSlashCommand`, `filterCommands(query)` (matches labels and aliases), `parseSlashInput(content)` → `{query, isAIPrompt}`, and `splitAIPrompt(content, caret)` → `{command, query, rest}` for `/ai` (`null` = not an AI command).
 - The menu's click-outside listener uses `mousedown`. dnd-kit's `preventDefault` on `pointerdown` suppresses it, so drags close the menu via `onDragStart` instead.
 
 ## Styling gotchas

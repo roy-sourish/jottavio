@@ -44,3 +44,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** We clear the prompt as soon as Enter is pressed so the app feels quick (an optimistic update), but never undid that on failure. The browser's undo only covers typing, not text our code removes.
 - **Choice:** A `restorePrompt` action that takes the page's id. If the block is still empty, it's swapped for a new one holding the prompt, because a block only reads its text from Redux when it first appears. If the user typed there, the prompt goes below; if they deleted the block, it goes at the end of the page. Cost: closing the tab mid-request still loses the prompt.
 - **Rejected:** Restoring the text in the component's `catch`, because it would overwrite anything typed while waiting and do nothing if another page was open. Keeping the prompt until the request succeeds, because it gives up the instant response and needs new rules for Enter and edits during the wait.
+
+## M10: Only the text before the caret is the `/ai` prompt
+
+- **Problem:** Typing `/ai cats ` in front of an existing note sent the note to Gemini too. When the request succeeded, the note was gone for good. That also broke our promise that only the prompt leaves the browser.
+- **Cause:** Once a block started with `/ai `, all of its text counted as the prompt, and then the whole block was cleared. The code never looked at the caret.
+- **Choice:** The prompt ends at the caret, as it already does for the slash menu. The rest stays in the block, and the reply goes below it. Cost: pressing Enter in the middle of a prompt sends only the first part. The text alone can't tell that apart from a note, so we send less: a short prompt can be retried, but a sent note can't be taken back.
+- **Rejected:** Remembering where the old text began, because that position must be tracked through every edit and is lost on reload. Running `/ai` only with the caret at the end, because Enter would split the block instead of running the command.

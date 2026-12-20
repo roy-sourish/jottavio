@@ -9,7 +9,7 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 239 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `createPage`, timestamps), `SlashParser` (slash session rules), `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Current suite: 269 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session and `/ai` prompt rules), `GeminiProvider` (model check), `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
@@ -17,7 +17,7 @@ paths:
 
 **Unit**
 - `BlockEngine` (every type, `defaultPropertiesFor`)
-- `SlashParser`: `parseSlashInput` (`/`, `/ai `) and `filterCommands` (the session rules are done)
+- `SlashParser`: `filterCommands` (the rest is done)
 - `validateBlocks`:
   - not an array
   - null items
