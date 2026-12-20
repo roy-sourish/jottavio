@@ -32,3 +32,43 @@ describe("GeminiProvider model check", () => {
     expect(console.warn).toHaveBeenCalledTimes(warnings);
   });
 });
+
+// Protects the retry loop: the wrong kind means hammering a provider that said
+// no, or giving up on a failure that one more try would have fixed.
+describe("GeminiProvider error kinds", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const generate = () => new GeminiProvider("test-key").generate("cats", {});
+
+  it.each([
+    [400, "permanent"],
+    [401, "permanent"],
+    [403, "permanent"],
+    [404, "permanent"],
+    [408, "temporary"],
+    [429, "rate-limited"],
+    [500, "temporary"],
+    [503, "temporary"],
+  ])("HTTP %i → %s", async (status, kind) => {
+    fetchMock.mockResolvedValue(new Response("details", { status }));
+    await expect(generate()).rejects.toMatchObject({ name: "LLMError", kind });
+  });
+
+  it.each<[string, () => Promise<Response>, string]>([
+    ["no connection", () => Promise.reject(new TypeError("fetch failed")), "temporary"],
+    ["a body that isn't JSON", async () => new Response("<html>"), "temporary"],
+    ["no text", async () => Response.json({}), "temporary"],
+    ["a blocked prompt", async () => Response.json({ promptFeedback: { blockReason: "SAFETY" } }), "permanent"],
+  ])("%s → kind", async (_name, respond, kind) => {
+    fetchMock.mockImplementation(respond);
+    await expect(generate()).rejects.toMatchObject({ name: "LLMError", kind });
+  });
+});

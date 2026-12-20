@@ -1,5 +1,6 @@
 import type { BlockIntent } from "../shared/types";
 import { validateBlocks } from "./llm/blockValidator";
+import { LLMError } from "./llm/LLMError";
 import type { LLMProvider } from "./llm/LLMProvider";
 
 export const BLOCK_ARRAY_SCHEMA = {
@@ -48,6 +49,22 @@ const MAX_ATTEMPTS = 3;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Anything that isn't an LLMError is probably our own bug: retrying won't help
+const canRetry = (error: unknown): boolean =>
+  error instanceof LLMError &&
+  (error.kind === "temporary" || error.kind === "timeout");
+
+function parseBlocks(result: string): BlockIntent[] {
+  try {
+    return validateBlocks(JSON.parse(result));
+  } catch (error) {
+    // The model answers differently each time, so the next reply may be fine
+    throw new LLMError("temporary", "The model's reply wasn't usable", {
+      cause: error,
+    });
+  }
+}
+
 export async function generateBlocks(
   prompt: string,
   provider: LLMProvider,
@@ -61,11 +78,9 @@ export async function generateBlocks(
         jsonSchema: BLOCK_ARRAY_SCHEMA,
       });
 
-      // Validate response against our block schema
-      const blocks = validateBlocks(JSON.parse(result));
-
-      return blocks;
+      return parseBlocks(result);
     } catch (error) {
+      if (!canRetry(error)) throw error;
       lastError = error;
       if (attempt < MAX_ATTEMPTS) {
         await sleep(attempt * 500);
