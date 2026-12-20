@@ -14,11 +14,11 @@ paths:
 
 ```
 App → Sidebar (PageListItem ×n) + EditorCanvas
-EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n → Block → TextBlock | <hr>
+EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n → Block → TextBlock | DividerBlock
              → AILoadingIndicator, SlashMenu (fixed-position, rendered once)
 ```
 
-- `Block.tsx` is a type router with a `never` exhaustiveness check. `paragraph`, `heading_1-3`, `quote`, `todo` and `code` all render through **one `TextBlock`**. `divider` is an `<hr>`. `todo` has no checkbox yet and `code` ignores `language` (planned for Phase 9: `TodoBlock`, `CodeBlock`).
+- `Block.tsx` is a type router with a `never` exhaustiveness check. `paragraph`, `heading_1-3`, `quote`, `todo` and `code` all render through **one `TextBlock`**. `divider` renders through `DividerBlock`. `todo` has no checkbox yet and `code` ignores `language` (planned for Phase 9: `TodoBlock`, `CodeBlock`).
 - Every block is wrapped in `SortableBlock`. New block types inherit dragging; never put drag code in block components.
 - `createBlock(type, content?, properties?)` stamps `defaultPropertiesFor(type)` (todo → `{checked:false}`, code → `{language:"plaintext"}`).
 
@@ -38,7 +38,9 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 ## Keyboard
 
 - **Enter** (no Shift): new paragraph after this block. If the content is `/ai <query>` and AI isn't loading, it triggers generation instead.
-- **Backspace** on an empty block (unless it's the only block): delete it, focus the previous one.
+- **Backspace** on an empty block (unless it's the only block): delete it, then focus the block above, or the one below if there's none (`getFocusAfterDelete` in `utils/blockFocus.ts`).
+- **On a selected divider:** Backspace/Delete removes it, Enter adds a paragraph below. If it's the only block it becomes an empty paragraph, so a page always has somewhere to type. A held key (`e.repeat`) doesn't delete it, so clearing text by holding Backspace stops there.
+- **Every block type must be able to take focus** (call `useBlockFocus`). Focus handed to a block that can't is lost.
 
 ## Slash menu contract (locked)
 
@@ -63,11 +65,9 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 | ID | Problem |
 |---|---|
-| H3 | Dividers can't be deleted; Backspace after one moves focus to nothing. |
 | H5 | Layout breaks on mobile (`w-64` sidebar, `px-16`). |
 | M5 | Enter during IME composition creates a block (check `isComposing`). |
 | M7 | An empty title gives a blank sidebar row. |
 | L1 | Slash menu edge cases: stays open after a keyboard page switch; Enter on "No results"; no viewport flip. |
-| L2 | Backspace on the first block loses focus. |
 | L8 | Enter mid-text adds an empty paragraph below instead of splitting the block (undecided: bug or intended). |
 | L6 | Accessibility: no `aria-controls`/`aria-activedescendant` on the combobox; the AI loader has no `aria-live`; no reduced-motion handling; the title input has no label; the delete button is emoji-only. |
