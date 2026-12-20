@@ -80,6 +80,25 @@ describe("generateAIBlocks", () => {
     expect(store.getState().ui.aiLoading).toBe(false);
   });
 
+  it("keeps the block's properties and marks it as AI-made", async () => {
+    const { page, generate } = setup();
+    const request = generate();
+    reply([
+      { type: "code", content: "a", properties: { language: "python" } },
+      { type: "code", content: "b" },
+      { type: "todo", content: "c" },
+      { type: "divider", content: "" },
+    ]);
+    await request.unwrap();
+
+    expect(page("A")?.blocks.slice(1, 5).map((b) => b.properties)).toEqual([
+      { language: "python", aiGenerated: true },
+      { language: "plaintext", aiGenerated: true }, // the default survives
+      { checked: false, aiGenerated: true },
+      undefined, // dividers have no properties
+    ]);
+  });
+
   it("H1: targets the page that asked, not the page now open", async () => {
     const { store, page, contents, generate } = setup();
     const pageBBefore = page("B");

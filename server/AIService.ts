@@ -23,6 +23,8 @@ export const BLOCK_ARRAY_SCHEMA = {
         ],
       },
       content: { type: "string" },
+      // Code blocks only. Optional, so a missing one never fails the batch
+      language: { type: "string" },
     },
     required: ["type", "content"],
   },
@@ -32,7 +34,7 @@ export const SYSTEM_PROMPT = `You are a content generator for Kiroku, a block-ba
  Each block has a "type" and "content". Use the block types purposefully:
  - heading_1, heading_2, heading_3: section titles and subheadings, to give the notes structure and hierarchy.
  - paragraph: explanation and prose.
- - code: source code or commands. Put only the code in content.
+ - code: source code or commands. Put only the code in content, and its lowercase name in "language", such as javascript, python or bash. Leave "language" out for formulas and plain text.
  - quote: a notable line, definition, or highlighted takeaway.
  - todo: an actionable item, when the topic calls for steps or tasks. 
  - divider an optional visual break between major sections.

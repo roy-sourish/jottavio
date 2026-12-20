@@ -16,6 +16,17 @@ export const MAX_BLOCKS = 50;
 // Far longer than any real note block: this only stops a runaway reply
 const MAX_CONTENT_LENGTH = 10_000;
 
+// Markdown export writes the language into a code fence's first line, so a line
+// break or backtick here would break the exported file.
+const LANGUAGE_PATTERN = /^[a-z0-9+#.-]{1,20}$/;
+
+// Optional detail: a bad language is left out, not a reason to reject the batch
+function readLanguage(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const language = value.trim().toLowerCase();
+  return LANGUAGE_PATTERN.test(language) ? language : undefined;
+}
+
 export function validateBlocks(data: unknown): BlockIntent[] {
   if (!Array.isArray(data)) {
     throw new Error(`Expected an array of blocks, got ${typeof data}`);
@@ -53,10 +64,13 @@ export function validateBlocks(data: unknown): BlockIntent[] {
     }
 
     const type = candidate.type as BlockType;
+    const language =
+      type === "code" ? readLanguage(candidate.language) : undefined;
     blocks.push({
       type,
       // A divider can't show text, so drop it rather than pay for a retry
       content: type === "divider" ? "" : candidate.content,
+      ...(language && { properties: { language } }),
     });
   }
 
