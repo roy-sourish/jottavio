@@ -6,7 +6,7 @@ Work in this order, one group per branch. Move finished items to **Done** with t
 
 See **Done** below.
 
-## 2. Editor correctness ✅ (branch `fix/editor-correctness`, not merged yet)
+## 2. Editor correctness ✅ (merged to `main`)
 
 See **Done** below. Lesson for the next groups: reproduce each defect in a browser before fixing it. Several behaved differently from their description.
 
