@@ -24,6 +24,7 @@ import {
   addBlock,
   deleteBlock,
   mergeWithPrevious,
+  restorePrompt,
   selectActivePageBlocks,
   updateBlock,
 } from "../../store/pageSlice";
@@ -294,8 +295,9 @@ export default function TextBlock({
       // AI Trigger ----------------
       const parsed = parseSlashInput(block.content);
       if (parsed?.isAIPrompt && parsed.query.trim() !== "" && !aiLoading) {
-        dispatch(updateBlock({ id: block.id, content: "" }));
-        if (divRef.current) divRef.current.innerText = "";
+        const prompt = block.content;
+        const pageId = store.getState().pages.activePageId;
+        replaceText("");
 
         try {
           // TODO: from user settings when a 2nd provider + picker exist
@@ -307,6 +309,21 @@ export default function TextBlock({
             }),
           ).unwrap();
         } catch (error) {
+          if (pageId !== null) {
+            // Read before restoring: that replaces this block. Null or not
+            // focused means the user has moved on, so leave the caret alone.
+            const el = divRef.current;
+            const stillHere =
+              el !== null &&
+              document.activeElement === el &&
+              el.innerText === "";
+
+            const restored = createBlock("paragraph", prompt);
+            dispatch(
+              restorePrompt({ pageId, blockId: block.id, block: restored }),
+            );
+            if (stillHere) dispatch(setFocusedBlockId(restored.id));
+          }
           toast.error(getErrorMessage(error, "Failed to generate blocks"));
         }
 

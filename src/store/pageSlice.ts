@@ -257,6 +257,40 @@ const pageSlice = createSlice({
 
       page.updatedAt = action.payload.now;
     }),
+
+    /**
+     * Put an /ai prompt back after its request failed. Like insertAIBlocks, it
+     * runs late, so the page and the block may have changed: never overwrite
+     * what the user did while waiting.
+     */
+    restorePrompt: timestamped<{
+      pageId: string;
+      blockId: string; // the block the prompt was typed in
+      block: Block; // a new block holding the prompt
+    }>((state, action) => {
+      const { pageId, blockId, block } = action.payload;
+      const page = state.list.find((p) => p.id === pageId);
+      if (!page) return;
+
+      const index = page.blocks.findIndex((b) => b.id === blockId);
+      const original = page.blocks[index];
+
+      if (!original) {
+        page.blocks.push(block);
+      } else if (original.content === "" && original.type !== "divider") {
+        // Swap the block instead of setting its content: a mounted block doesn't
+        // re-read its text from Redux, but a new id mounts a new one that does.
+        page.blocks[index] = {
+          ...block,
+          type: original.type,
+          properties: original.properties,
+        };
+      } else {
+        page.blocks.splice(index + 1, 0, block);
+      }
+
+      page.updatedAt = action.payload.now;
+    }),
   },
 });
 
@@ -292,6 +326,7 @@ export const {
   mergeWithPrevious,
   moveBlock,
   insertAIBlocks,
+  restorePrompt,
 } = pageSlice.actions;
 
 export default pageSlice.reducer;
