@@ -24,6 +24,7 @@ import { createBlock } from "../../services/BlockEngine";
 import { filterCommands, parseSlashInput } from "../../services/SlashParser";
 import { generateAIBlocks } from "../../store/aiThunks";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../utils/errorMessage";
 
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   paragraph: "text-base text-gray-900",
@@ -176,9 +177,7 @@ export default function TextBlock({
             }),
           ).unwrap();
         } catch (error) {
-          toast.error(
-            error instanceof Error ? error.message : "Failed to generate block",
-          );
+          toast.error(getErrorMessage(error, "Failed to generate blocks"));
         }
 
         return;
