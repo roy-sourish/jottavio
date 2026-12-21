@@ -1,4 +1,4 @@
-# Kiroku 記録
+# Jottavio
 
 [![CI](https://github.com/roy-sourish/kiroku/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/roy-sourish/kiroku/actions/workflows/ci.yml)
 
@@ -74,7 +74,7 @@ npm run test:run  # Vitest once (run before committing)
 
 ## Architecture
 
-Kiroku spans two runtimes:
+Jottavio spans two runtimes:
 
 ```
 ┌─ BROWSER (src/) ────────────────┐        ┌─ SERVER (api/, server/) ───────────┐
@@ -128,7 +128,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, and part of the reducers and editor logic. The rest, and end-to-end tests, come in Phase 10.
 - **After a mouse drag, click the block to resume typing.** Text is preserved; the caret is not restored.
 - **Single-device only.** There is no sync, by design.
-- **One editing tab at a time.** If Kiroku is already open, a second tab opens read-only so the two can't overwrite each other.
+- **One editing tab at a time.** If Jottavio is already open, a second tab opens read-only so the two can't overwrite each other.
 
 ## Credits
 

@@ -12,7 +12,7 @@ paths:
 
 ## How it works
 
-- **Storage shape:** DB `kiroku-db` v1. Store `pages` holds the whole `Page[]` under one key, `"all-pages"`. Store `meta` holds `lastActivePageId`. Every save writes the full snapshot.
+- **Storage shape:** DB `jottavio-db` v1. Store `pages` holds the whole `Page[]` under one key, `"all-pages"`. Store `meta` holds `lastActivePageId`. Every save writes the full snapshot.
 - **`StorageService`:** `loadAll()`, `saveAll(pages)`, `getLastActivePageId()`, `setLastActivePageId(id)`. Never call it from components or reducers; only the bootstrap and the middleware use it.
 - **Connection:** `getDB()` caches the open **promise** (not the db), so concurrent callers share one open. It resets the cache on open failure (so it never caches a failure) and in `terminated()` (the browser killed the connection).
 - **Bootstrap (`main.tsx`):** a module-scope promise runs once (immune to StrictMode double-invoke):
@@ -43,7 +43,7 @@ paths:
 
 ## Single writer tab (`tabLock.ts`)
 
-Two tabs writing the one `"all-pages"` key would overwrite each other. The tab that gets the Web Lock `"kiroku-writer"` is the writer, and holds it for its whole life. Other tabs open as `other-tab`. The browser releases the lock when the tab closes or crashes, so a dead tab never leaves a stale lock (a localStorage flag would).
+Two tabs writing the one `"all-pages"` key would overwrite each other. The tab that gets the Web Lock `"jottavio-writer"` is the writer, and holds it for its whole life. Other tabs open as `other-tab`. The browser releases the lock when the tab closes or crashes, so a dead tab never leaves a stale lock (a localStorage flag would).
 
 - No `navigator.locks` (old browser, or `http://` on a LAN IP: Web Locks need a secure context) → behaves as the writer (pre-fix behaviour).
 - `request()` rejects → also writer. This is a deliberate **fail-open**, documented in the file.

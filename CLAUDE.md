@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. Detailed per-area notes live in `.c
 
 ## Project
 
-**Kiroku** (記録, "record") is a local-first, Notion-style block editor and Roy's portfolio project for an AI-frontend role. Notes live in IndexedDB and never leave the browser. The one exception is `/ai`: the prompt (only the prompt) goes through a Vercel serverless proxy to **Gemini 3.5 Flash-Lite**. The codebase does not use the Claude API.
+**Jottavio** (called Kiroku until Dec 2026) is a local-first, Notion-style block editor and Roy's portfolio project for an AI-frontend role. Notes live in IndexedDB and never leave the browser. The one exception is `/ai`: the prompt (only the prompt) goes through a Vercel serverless proxy to **Gemini 3.5 Flash-Lite**. The codebase does not use the Claude API.
 
 **Stack:** React 19 · TypeScript (strict) · Redux Toolkit · Tailwind 4 · Vite · `idb` · `nanoid` · `react-toastify` · `@dnd-kit/react` 0.5 · Vitest · Vercel
 

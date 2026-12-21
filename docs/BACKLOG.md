@@ -1,4 +1,4 @@
-# Kiroku backlog
+# Jottavio backlog
 
 **Order to V1** (decided Dec 2026: finish the app, then deploy once):
 
@@ -37,7 +37,7 @@ See **Done** below. Still to check by hand: the slash menu with a real screen re
 | ID | Sev | Item |
 |---|---|---|
 | C1 | 🔴 | Rate limit (per IP, needs shared storage such as Upstash/Vercel KV, since functions are stateless) + prompt length cap on `/api/generate` |
-| — | | `/favicon.svg` 404s (file deleted); title `kiroku`; no meta/Open Graph tags |
+| — | | `/favicon.svg` 404s (file deleted); no meta/Open Graph tags |
 | — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
 | — | | README: live link + demo GIF |
 
