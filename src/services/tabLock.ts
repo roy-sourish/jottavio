@@ -9,7 +9,7 @@
  * a Web Lock automatically when the tab closes, navigates away or crashes, so
  * a dead tab can never leave a stale lock behind.
  */
-const LOCK_NAME = "kiroku-writer";
+const LOCK_NAME = "jottavio-writer";
 
 /**
  * Tries to become the writer tab. Resolves `true` if this tab got the lock

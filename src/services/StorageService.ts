@@ -1,7 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import type { Page } from "../types";
 
-const DB_NAME = "kiroku-db";
+const DB_NAME = "jottavio-db";
 const DB_VERSION = 1;
 
 // Centralized storage keys (prevent typos)
@@ -13,7 +13,7 @@ const STORAGE_KEYS = {
   // ....
 } as const;
 
-interface KirokuDB extends DBSchema {
+interface JottavioDB extends DBSchema {
   pages: {
     key: string; // 'all-pages'
     value: Page[]; // array of pages
@@ -29,11 +29,11 @@ interface KirokuDB extends DBSchema {
  * Creates object stores on first run or version upgrades
  * @returns
  */
-let dbPromise: Promise<IDBPDatabase<KirokuDB>> | null = null;
+let dbPromise: Promise<IDBPDatabase<JottavioDB>> | null = null;
 
-function getDB(): Promise<IDBPDatabase<KirokuDB>> {
+function getDB(): Promise<IDBPDatabase<JottavioDB>> {
   if (!dbPromise) {
-    dbPromise = openDB<KirokuDB>(DB_NAME, DB_VERSION, {
+    dbPromise = openDB<JottavioDB>(DB_NAME, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains("pages")) {
           db.createObjectStore("pages");

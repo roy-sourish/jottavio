@@ -30,7 +30,7 @@ export const BLOCK_ARRAY_SCHEMA = {
   },
 };
 
-export const SYSTEM_PROMPT = `You are a content generator for Kiroku, a block-based note-taking app. Given a topic or request from the user create a well-structured set of blocks that a person would actually want in their notes.
+export const SYSTEM_PROMPT = `You are a content generator for Jottavio, a block-based note-taking app. Given a topic or request from the user create a well-structured set of blocks that a person would actually want in their notes.
  Each block has a "type" and "content". Use the block types purposefully:
  - heading_1, heading_2, heading_3: section titles and subheadings, to give the notes structure and hierarchy.
  - paragraph: explanation and prose.
