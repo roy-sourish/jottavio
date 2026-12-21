@@ -107,7 +107,7 @@ Each one has a reason; see the matching rule file for detail.
 
 ## Git workflow
 
-- Branch per piece of work (`fix/…`, `feat/…`); `main` stays releasable. Merge with a PR or fast-forward.
+- Branch per piece of work (`fix/…`, `feat/…`); `main` stays releasable. Merge with a PR: a GitHub ruleset blocks direct pushes to `main` and any merge until CI (`.github/workflows/ci.yml`) passes. CI only starts once a PR is open; use a draft PR for early checks.
 - **Atomic commits** in Conventional Commits style (`fix(storage): …`, `feat(export): …`). Feature code first; docs in a separate commit.
 - Commit messages: subject, blank line, body explaining **why**. On Windows/PowerShell, don't pass multi-line messages with repeated `-m`. Quoting breaks and swallows them into the subject (it happened twice). Use `git commit` with an editor (`core.editor "code --wait"`) or `git commit -F <file>`.
 - Line endings are LF, enforced by `.gitattributes` (`* text=auto eol=lf`). VS Code: `"files.eol": "\n"`.
@@ -117,8 +117,8 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–8 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export.
-- **Now: the defect pass** (`docs/BACKLOG.md`). Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is done and merged too. Group 5 (housekeeping) is done and merged too. Group 6 waits until just before the deploy.
-- **Next:** `npm audit` fixes → CI → UI redesign → Phase 9 (Polish) → Phase 10 (tests) → group 6 (blocks the deploy) → deploy → V2 (Markdown import).
+- **Now: the defect pass** (`docs/BACKLOG.md`). Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is done and merged too. Group 5 (housekeeping) is done and merged too. The `npm audit` fixes and CI are done. Group 6 waits until just before the deploy.
+- **Next:** UI redesign → Phase 9 (Polish) → Phase 10 (tests) → group 6 (blocks the deploy) → deploy → V2 (Markdown import).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest

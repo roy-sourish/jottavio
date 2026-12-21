@@ -57,6 +57,6 @@ paths:
    - text ending in a newline → no extra blank lines; pasted `<b>x</b>` shows literally;
    - paste over a selection, undo, redo, reload.
 
-**CI:** a GitHub Action running lint, `test:run` and `build` on every push.
+**CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Give Playwright its own job, because it's slow.
 
 **Targets:** >80% coverage on services, >60% overall; 0 ESLint errors; 0 TS errors.

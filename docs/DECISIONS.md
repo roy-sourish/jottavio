@@ -139,3 +139,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** The server config was missing the app's strict flags. It also didn't set `lib`, and the default includes the browser's types.
 - **Choice:** Use the same flags, and set `lib` to `ES2023` without the DOM. No existing code had to change. Cost: the flags are written in two files and must be kept the same.
 - **Rejected:** A shared base config, because the two sides need different module, type and `lib` settings, and it would add a file to look through for seven flags.
+
+## CI: Check the code before it reaches `main`
+
+- **Problem:** Code could reach `main` with lint, test or build errors, and nobody would know unless they had run the checks by hand.
+- **Cause:** The checks depended on someone remembering them, and on one laptop. Nothing on GitHub ran them or stopped a merge.
+- **Choice:** A workflow runs lint, tests and build on a clean Linux machine for every pull request, and a ruleset on `main` refuses the merge until they pass. The workflow finds the problem; the ruleset enforces the result. It installs with `npm ci`, which stops if the lockfile and `package.json` disagree. Cost: no direct pushes to `main`, even for a typo, and a branch isn't checked until it has a pull request.
+- **Rejected:** `npm install`, because it can change the lockfile on the runner and pass with packages we never committed (tried with a deliberate mismatch: `npm install` went green, `npm ci` went red). Three parallel jobs, because the whole run takes about 15 s, so there is little to gain.

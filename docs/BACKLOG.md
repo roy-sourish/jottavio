@@ -3,7 +3,7 @@
 **Order to V1** (decided Dec 2026: finish the app, then deploy once):
 
 1. ~~`npm audit` fixes~~ ✅ (branch `chore/dependency-updates`)
-2. CI (lint, tests, build on every push), moved up from Phase 10 so it checks everything after it
+2. ~~CI~~ ✅ (branch `ci/github-actions`): lint, tests and build on every pull request and on `main`, moved up from Phase 10 so it checks everything after it
 3. UI redesign, before the polish and the E2E tests so neither is done twice
 4. Phase 9: polish
 5. Phase 10: tests
@@ -101,4 +101,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | — | A promise nobody awaits or catches is a lint error (it flags the code behind C4) | `chore(lint): enable no-floating-promises` |
 | — | Server code is checked as strictly as browser code, and can't use `window` or `document` | `chore(server): check server code as strictly as browser code` |
 | — | 20 known vulnerabilities in outdated packages, mainly the Vite dev server; `npm audit` now reports 0 | `chore(deps): fix the npm audit warnings` |
+| — | Lint, tests and build run on a clean Linux machine for every pull request, and `main` refuses a merge until they pass. Before: they only ran when someone remembered | `ci: check every pull request with lint, tests and build` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
