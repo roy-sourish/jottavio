@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   createPage,
@@ -10,6 +10,7 @@ import SlashMenu from "./SlashMenu";
 import PageTitle from "./PageTitle";
 import PageActions from "./PageActions";
 import AILoadingIndicator from "./AILoadingIndicator";
+import Logo from "./Logo";
 import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
 import SortableBlock from "./SortableBlock";
@@ -22,11 +23,16 @@ export default function EditorCanvas() {
   const aiLoadingHere = useAppSelector(
     (s) => s.ui.aiPageId !== null && s.ui.aiPageId === s.pages.activePageId,
   );
+  const aiAfterId = useAppSelector((s) => s.ui.aiAfterId);
   const canEdit = useAppSelector(selectCanEdit);
   const blocks = useAppSelector(selectActivePageBlocks);
   const activePage = useAppSelector((state) =>
     state.pages.list.find((p) => p.id === state.pages.activePageId),
   );
+
+  // Same rule as insertAIBlocks: below the block that asked, or at the end if
+  // that block is gone. The loader must show where the reply will land.
+  const askingBlockExists = blocks.some((b) => b.id === aiAfterId);
 
   /**
    * Editor will fire too early.
@@ -74,13 +80,14 @@ export default function EditorCanvas() {
 
   if (!activePage) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-4 text-gray-400">
-        <p>No page open</p>
+      <div className="flex flex-1 flex-col items-center justify-center gap-3.5 text-ink-muted">
+        <Logo className="size-13" />
+        <p className="text-[17px]">No page open</p>
         <button
           type="button"
           disabled={!canEdit}
           onClick={() => dispatch(createPage())}
-          className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm disabled:cursor-not-allowed disabled:opacity-40"
+          className="min-h-10 rounded-lg bg-accent px-3.5 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           Create a page
         </button>
@@ -90,35 +97,50 @@ export default function EditorCanvas() {
 
   return (
     <>
-      <div className="flex-1 overflow-auto">
-        {/* pl-10 leaves room for the drag handle, which sits left of the text */}
+      {/* The whole desk beside the page list scrolls, so the wheel works next to
+          the sheet too. The padding keeps room for the sidebar button on the left
+          and, from xl up, for PageActions on the right. With the page list
+          closed, the left padding centres the sheet (56rem wide): `margin: auto`
+          can't be animated. */}
+      <div className="flex-1 overflow-auto bg-sheet md:bg-transparent md:pl-[calc((1-var(--sidebar-open))*max(5rem,(100vw-56rem)/2))] md:pr-[calc(5rem-var(--sidebar-open)*3.5rem)] xl:pr-48">
+        {/* The sheet of paper. It must stay a direct child of the scrolling div:
+            the slash menu measures against both. The ::before is the margin line;
+            the drag handles sit between it and the text, so keep that gap. */}
         <div
           data-editor-column
-          className="relative max-w-2xl mx-auto py-6 pr-4 pl-10 md:px-16 md:py-12"
+          className="relative min-h-full max-w-4xl bg-sheet pb-24 pl-12 pr-5 pt-16 before:absolute before:bottom-0 before:top-13 before:left-[34px] before:w-px before:bg-margin-line md:mt-7 md:min-h-[calc(100%-1.75rem)] md:rounded-t-md md:pl-20 md:pr-10 md:shadow-sheet md:before:left-9 md:before:top-0 lg:pl-26 lg:pr-22 lg:before:left-15"
         >
-          {/* Page title. The buttons wrap below it until there is room beside it */}
-          <div className="mb-8 flex flex-wrap items-center gap-2 lg:flex-nowrap">
-            <span>{activePage.icon}</span>
-            <PageTitle />
-            <PageActions />
-          </div>
+          <PageActions />
+          {/* The key makes a new element for each page, which replays the fade.
+              The sheet itself stays, so only the writing changes. */}
+          <div key={activePage.id} className="page-enter">
+            <div className="mb-5">
+              <PageTitle />
+            </div>
 
-          {/* Block list */}
-          <DragDropProvider
-            onDragEnd={handleOnDragEnd}
-            onDragStart={() => dispatch(closeSlashMenu())}
-          >
-            {blocks.map((block, index) => (
-              <SortableBlock
-                key={block.id}
-                index={index}
-                block={block}
-                focusAfterDeleteId={getFocusAfterDelete(blocks, index)}
-                isOnlyBlock={blocks.length === 1}
-              />
-            ))}
-          </DragDropProvider>
-          {aiLoadingHere && <AILoadingIndicator />}
+            {/* Block list */}
+            <DragDropProvider
+              onDragEnd={handleOnDragEnd}
+              onDragStart={() => dispatch(closeSlashMenu())}
+            >
+              {blocks.map((block, index) => (
+                // The loader comes and goes inside the keyed group, so React keeps
+                // every block's element, and the caret in it, as they are.
+                <Fragment key={block.id}>
+                  <SortableBlock
+                    index={index}
+                    block={block}
+                    focusAfterDeleteId={getFocusAfterDelete(blocks, index)}
+                    isOnlyBlock={blocks.length === 1}
+                  />
+                  {aiLoadingHere && block.id === aiAfterId && (
+                    <AILoadingIndicator />
+                  )}
+                </Fragment>
+              ))}
+            </DragDropProvider>
+            {aiLoadingHere && !askingBlockExists && <AILoadingIndicator />}
+          </div>
           {/* Always rendered: screen readers announce a change inside a status
               region, but often miss one that appears with its text already in it */}
           <p role="status" className="sr-only">

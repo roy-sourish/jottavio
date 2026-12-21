@@ -146,3 +146,24 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** The checks depended on someone remembering them, and on one laptop. Nothing on GitHub ran them or stopped a merge.
 - **Choice:** A workflow runs lint, tests and build on a clean Linux machine for every pull request, and a ruleset on `main` refuses the merge until they pass. The workflow finds the problem; the ruleset enforces the result. It installs with `npm ci`, which stops if the lockfile and `package.json` disagree. Cost: no direct pushes to `main`, even for a typo, and a branch isn't checked until it has a pull request.
 - **Rejected:** `npm install`, because it can change the lockfile on the runner and pass with packages we never committed (tried with a deliberate mismatch: `npm install` went green, `npm ci` went red). Three parallel jobs, because the whole run takes about 15 s, so there is little to gain.
+
+## Colours: Name them by their job
+
+- **Problem:** The app had no dark mode, and adding one would have meant choosing a second colour in every component.
+- **Cause:** Components used shades such as `gray-50`. A shade says what a colour looks like, not what it is for, so nothing could swap it for a whole theme.
+- **Choice:** Roles such as `bg-sheet` and `text-ink`, each with a light and a dark value in `index.css`. Components never need to know which theme is on. Cost: a new colour needs a name and two values, and we check the contrast ourselves.
+- **Rejected:** DaisyUI, because it is a dependency with its own look for buttons and menus, and we wanted ours. `dark:` pairs in each component, because every element would carry two colours and it's easy to forget one.
+
+## Theme: Keep the preference in `localStorage`
+
+- **Problem:** The theme must be known before the first paint, or dark mode flashes white on every reload.
+- **Cause:** IndexedDB, where the notes live, can only be read asynchronously, so the page could be painted before the answer arrives. React and Redux start later still.
+- **Choice:** `localStorage`, which can be read at once, by a small script in `index.html` that runs before the page is drawn. We save the preference (`system`, `light`, `dark`), not the resulting theme, so "system" keeps following the OS. Cost: the same rule is written in `index.html` and `theme.ts`, because the script runs before any module loads.
+- **Rejected:** Redux, because the theme belongs to the device, not to the notes, and Redux starts too late to prevent the flash.
+
+## Motion: Animate one number, not five positions
+
+- **Problem:** Closing the page list made the sheet jump. The list, its button and the sheet's padding all have to move together.
+- **Cause:** Everything changed in a single frame. Putting a transition on each position would fix that, but some positions depend on the window's width, so the layout would also lag behind every resize.
+- **Choice:** One registered CSS variable, `--sidebar-open`, moves between 0 and 1, and every position is calculated from it. The theme uses a view transition instead, which fades the whole screen at once. Cost: the browser redoes the layout on each frame. On a note with 152 blocks (dev build), most frames took 5 to 15 ms, after one of 50 to 80 ms at the start.
+- **Rejected:** Colour transitions on every element for the theme, because buttons also have their own hover fades and parts would finish at different times. Animating typing or the slash menu's highlight, because a delay there feels like lag.

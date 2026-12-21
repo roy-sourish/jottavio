@@ -8,10 +8,10 @@ const lineAt = (top: number, left = 700) => ({ top, bottom: top + 24, left });
 
 describe("placeMenu", () => {
   it.each([
-    ["near the top: below", lineAt(100), desktop, false, 128, 428],
-    ["just enough room below", lineAt(436), desktop, false, 464, 428],
-    ["a pixel short, but still the roomier side", lineAt(437), desktop, false, 465, 427],
-    ["near the bottom: above", lineAt(820), desktop, true, 816, 428],
+    ["near the top: below", lineAt(100), desktop, false, 128, 350],
+    ["just enough room below", lineAt(514), desktop, false, 542, 350],
+    ["a pixel short: above", lineAt(515), desktop, true, 511, 350],
+    ["near the bottom: above", lineAt(820), desktop, true, 816, 350],
     // Neither side fits the whole menu: take the bigger one and let it scroll
     ["phone, upper half", lineAt(300, 60), phone, false, 328, 331],
     ["phone, lower half", lineAt(400, 60), phone, true, 396, 338],

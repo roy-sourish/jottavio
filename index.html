@@ -5,6 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jottavio</title>
+    <script>
+      // Sets the theme before the first paint, so dark mode never flashes white.
+      // Same key and rule as src/utils/theme.ts: change both together.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem("jottavio-theme");
+        } catch (e) {
+          // Storage is blocked: follow the system
+        }
+        var dark =
+          saved === "dark" ||
+          (saved !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.dataset.theme = dark ? "dark" : "light";
+        root.style.colorScheme = root.dataset.theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

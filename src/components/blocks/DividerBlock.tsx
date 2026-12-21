@@ -70,10 +70,10 @@ export default function DividerBlock({
       role="group"
       aria-label="Divider"
       onKeyDown={handleKeyDown}
-      className="py-2 rounded outline-none focus:bg-blue-100"
+      className="group/divider -mx-2 rounded-md px-2 py-3.5 outline-none focus:bg-accent-soft"
       data-block-id={block.id}
     >
-      <hr className="border-gray-200" />
+      <hr className="border-line group-focus/divider:border-accent" />
     </div>
   );
 }

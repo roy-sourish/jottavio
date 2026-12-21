@@ -1,30 +1,224 @@
 @import "tailwindcss";
 
+/* Self-hosted, so opening the app never contacts a font server.
+   opsz: Literata's version that adapts its letter shapes to the text size. */
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/literata/opsz.css";
+@import "@fontsource-variable/literata/wght-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* 1 while the page list is open, 0 while it is closed. Registered as a number so
+   the browser can animate it. Everything that moves with the list is calculated
+   from it, so the parts stay in step. The positions themselves have no
+   transition: some depend on the window's width and would lag behind a resize. */
+@property --sidebar-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Typing, the caret and the slash menu's highlight never animate: a delay there
+   feels like lag. */
+:root {
+  --motion-fast: 180ms; /* hover */
+  --motion-medium: 280ms; /* menu, page change */
+  --motion-slow: 360ms; /* page list, theme */
+  --motion-ease: cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0s;
+    --motion-medium: 0s;
+    --motion-slow: 0s;
+  }
+}
+
+/* Colours are named by their job, not their shade. A theme only changes the
+   values here, so components never need to know which theme is on. */
+:root {
+  --desk: #e9e2d3; /* behind the sheet */
+  --desk-hover: #ded5c3;
+  --sheet: #fbf8f1; /* the page being written on */
+  --raised: #fffdf8; /* menus and toasts */
+  --tint: #f1ebdd; /* code blocks, hovered controls on the sheet */
+  --ink: #2b2622;
+  --ink-muted: #6b6258;
+  --line: #ddd4c3;
+  --margin-line: #c9d6cc; /* the notebook margin beside the text */
+  --accent: #2f5d50;
+  --accent-soft: #dce6dc; /* highlighted item */
+  --on-accent: #fbf8f1; /* text on an accent background */
+  --danger: #9b2c2c;
+  --on-danger: #fbf8f1;
+  --warning: #f3dfae;
+  --on-warning: #553c05;
+  --sheet-shadow:
+    0 1px 2px rgb(70 50 20 / 0.1), 0 12px 32px rgb(70 50 20 / 0.08);
+  --raised-shadow:
+    0 2px 6px rgb(70 50 20 / 0.12), 0 16px 40px rgb(70 50 20 / 0.18);
+}
+
+:root[data-theme="dark"] {
+  --desk: #191614;
+  --desk-hover: #2a2623;
+  --sheet: #23201d;
+  --raised: #2d2926;
+  --tint: #2c2824;
+  --ink: #ede6da;
+  --ink-muted: #ada396;
+  --line: #3a3530;
+  --margin-line: #35443d;
+  --accent: #8dbfa9;
+  --accent-soft: #2c3b35;
+  --on-accent: #191614;
+  --danger: #eba196;
+  --on-danger: #23201d;
+  --warning: #3d3118;
+  --on-warning: #f0d595;
+  --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.25);
+  --raised-shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.45);
+}
+
+/* Turns each name into Tailwind utilities: bg-desk, text-ink, border-line... */
+@theme inline {
+  --color-desk: var(--desk);
+  --color-desk-hover: var(--desk-hover);
+  --color-sheet: var(--sheet);
+  --color-raised: var(--raised);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-margin-line: var(--margin-line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --shadow-sheet: var(--sheet-shadow);
+  --shadow-raised: var(--raised-shadow);
+
+  /* What transition-colors and the other transition utilities use */
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--motion-ease);
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-desk text-ink;
+    /* Inherited by everything that scrolls */
+    scrollbar-color: var(--ink-muted) transparent;
+  }
+
+  button:focus-visible {
+    @apply outline-2 outline-accent;
+  }
+}
+
 [data-block-id]:empty:focus::before {
   content: attr(data-placeholder);
-  color: #9ca3af;
+  color: var(--ink-muted);
   pointer-events: none;
   cursor: text;
 }
-/* The AI loading cat */
-@keyframes catParty {
-  0%,
-  85%,
-  100% {
-    transform: rotate(0deg);
-  }
-  90% {
-    transform: rotate(180deg);
-  }
-  95% {
-    transform: rotate(360deg);
+/* Toastify reads its colours from variables, so pointing them at ours makes
+   toasts follow the theme. Set on its wrapper, not :root, where it sets its own. */
+.Toastify {
+  --toastify-color-light: var(--raised);
+  --toastify-text-color-light: var(--ink);
+  --toastify-icon-color-success: var(--accent);
+  --toastify-icon-color-info: var(--accent);
+  --toastify-icon-color-error: var(--danger);
+  --toastify-toast-bd-radius: 10px;
+  --toastify-toast-shadow: var(--raised-shadow);
+}
+.Toastify .Toastify__toast {
+  border: 1px solid var(--line);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+}
+.Toastify .Toastify__close-button {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+/* Not `none`: Toastify waits for the animation to end before removing a toast */
+@media (prefers-reduced-motion: reduce) {
+  .Toastify .Toastify--animate {
+    animation-duration: 1ms;
   }
 }
-.cat-party {
-  animation: catParty 4s ease-in-out infinite;
+
+/* Only a fade: moving the text would make the slash menu measure it wrongly */
+.page-enter {
+  animation: fade-in var(--motion-medium) var(--motion-ease);
+}
+/* scale, not transform: `translate` already places the menu above the line */
+.menu-enter {
+  animation: menu-in var(--motion-medium) var(--motion-ease);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* The theme change: a picture of the old screen fades into the new one. See
+   applyTheme in utils/theme.ts. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-slow);
+}
+/* The pictures lie on top of the page and would swallow clicks */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The AI loader. Each part rests in its finished state (line drawn, pen at the
+   end of it), so with reduced motion it is a complete, still picture. */
+.ai-ink {
+  stroke-dasharray: 100;
+  animation: ai-write 2.6s linear infinite alternate;
+}
+.ai-pen {
+  offset-distance: 100%;
+  animation: ai-follow 2.6s linear infinite alternate;
+}
+.ai-lines {
+  animation: ai-breathe 2.6s ease-in-out infinite;
+}
+@keyframes ai-write {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes ai-follow {
+  from {
+    offset-distance: 0%;
+  }
+}
+@keyframes ai-breathe {
+  50% {
+    opacity: 0.5;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat-party {
+  .ai-ink,
+  .ai-pen,
+  .ai-lines {
     animation: none;
   }
 }

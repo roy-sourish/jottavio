@@ -68,6 +68,7 @@ describe("generateAIBlocks", () => {
     );
   });
 
+  const NOT_LOADING = { aiPageId: null, aiAfterId: null };
   const AI_REPLY: BlockIntent[] = [
     { type: "heading_1", content: "ai-1" },
     { type: "paragraph", content: "ai-2" },
@@ -77,12 +78,15 @@ describe("generateAIBlocks", () => {
     const { store, contents, generate } = setup();
 
     const request = generate();
-    expect(store.getState().ui.aiPageId).toBe("A");
+    expect(store.getState().ui).toMatchObject({
+      aiPageId: "A",
+      aiAfterId: "A1",
+    });
     reply(AI_REPLY);
     await request.unwrap();
 
     expect(contents("A")).toEqual(["A1", "ai-1", "ai-2", "A2"]);
-    expect(store.getState().ui.aiPageId).toBeNull();
+    expect(store.getState().ui).toMatchObject(NOT_LOADING);
   });
 
   it("keeps the block's properties and marks it as AI-made", async () => {
@@ -131,7 +135,7 @@ describe("generateAIBlocks", () => {
       message: "The page was deleted before the AI finished",
     });
     expect(page("B")).toBe(pageBBefore);
-    expect(store.getState().ui.aiPageId).toBeNull();
+    expect(store.getState().ui).toMatchObject(NOT_LOADING);
   });
 
   it("passes a request failure on and stops loading", async () => {
@@ -144,6 +148,6 @@ describe("generateAIBlocks", () => {
       message: "Failed to generate blocks",
     });
     expect(contents("A")).toEqual(["A1", "A2"]);
-    expect(store.getState().ui.aiPageId).toBeNull();
+    expect(store.getState().ui).toMatchObject(NOT_LOADING);
   });
 });

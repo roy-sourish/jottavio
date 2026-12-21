@@ -6,7 +6,7 @@ export interface SlashCommand {
   label: string;
   blockType: BlockType;
   aliases: string[];
-  description: string;
+  shortcut: string; // shown in the menu: typing it must highlight this command
 }
 
 export const SLASH_COMMANDS: SlashCommand[] = [
@@ -15,56 +15,56 @@ export const SLASH_COMMANDS: SlashCommand[] = [
     label: "Text",
     blockType: "paragraph",
     aliases: ["text", "paragraph", "p"],
-    description: "Plain text block",
+    shortcut: "p",
   },
   {
     id: "heading_1",
     label: "Heading 1",
     blockType: "heading_1",
     aliases: ["heading", "h1", "h", "#"],
-    description: "Heading 1 block",
+    shortcut: "h1",
   },
   {
     id: "heading_2",
     label: "Heading 2",
     blockType: "heading_2",
     aliases: ["heading", "h2", "h", "##"],
-    description: "Heading 2 block",
+    shortcut: "h2",
   },
   {
     id: "heading_3",
     label: "Heading 3",
     blockType: "heading_3",
     aliases: ["heading", "h3", "h", "###"],
-    description: "Heading 3 block",
+    shortcut: "h3",
   },
   {
     id: "todo",
     label: "Todo",
     blockType: "todo",
     aliases: ["todo", "list", "t", "checkbox", "check", "[", "]", "[]"],
-    description: "Todo list item block",
+    shortcut: "todo",
   },
   {
     id: "quote",
     label: "Quote",
     blockType: "quote",
     aliases: ["quote", "q", "blockquote", ">"],
-    description: "Quote block",
+    shortcut: "q",
   },
   {
     id: "code",
     label: "Code",
     blockType: "code",
     aliases: ["code", "c", "script", "codeblock", "snippet"],
-    description: "code block",
+    shortcut: "code",
   },
   {
     id: "divider",
     label: "Divider",
     blockType: "divider",
     aliases: ["divider", "hr", "line", "---", "separator"],
-    description: "Divider block",
+    shortcut: "hr",
   },
 ];
 
