@@ -130,10 +130,6 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Single-device only.** There is no sync, by design.
 - **One editing tab at a time.** If Jottavio is already open, a second tab opens read-only so the two can't overwrite each other.
 
-## Credits
-
-The orange cat in the AI loading indicator is AI-generated artwork.
-
 ---
 
 Roadmap and open work: [`docs/BACKLOG.md`](docs/BACKLOG.md). Architecture and conventions: [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules/`](.claude/rules/).

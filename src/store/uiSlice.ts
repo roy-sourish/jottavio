@@ -30,6 +30,7 @@ interface UIState {
   slashSelectedIndex: number; // which item is highlited
   slashConfirmRequest: SlashCommand | null;
   aiPageId: string | null; // the page waiting for an /ai reply; null = none
+  aiAfterId: string | null; // the block the reply goes below. It may be deleted meanwhile
   sidebarCollapsed: boolean;
   storageStatus: StorageStatus;
 }
@@ -43,6 +44,7 @@ const initialState: UIState = {
   slashSelectedIndex: 0,
   slashConfirmRequest: null,
   aiPageId: null,
+  aiAfterId: null,
   sidebarCollapsed: false,
   storageStatus: "ok",
 };
@@ -123,12 +125,15 @@ const uiSlice = createSlice({
       .addCase(deletePage, resetSlashMenu)
       .addCase(generateAIBlocks.pending, (state, action) => {
         state.aiPageId = action.meta.arg.pageId;
+        state.aiAfterId = action.meta.arg.afterId;
       })
       .addCase(generateAIBlocks.fulfilled, (state) => {
         state.aiPageId = null;
+        state.aiAfterId = null;
       })
       .addCase(generateAIBlocks.rejected, (state) => {
         state.aiPageId = null;
+        state.aiAfterId = null;
       });
   },
 });

@@ -118,25 +118,39 @@
   color: var(--ink-muted);
   opacity: 1;
 }
-/* The AI loading cat */
-@keyframes catParty {
-  0%,
-  85%,
-  100% {
-    transform: rotate(0deg);
-  }
-  90% {
-    transform: rotate(180deg);
-  }
-  95% {
-    transform: rotate(360deg);
+
+/* The AI loader. Each part rests in its finished state (line drawn, pen at the
+   end of it), so with reduced motion it is a complete, still picture. */
+.ai-ink {
+  stroke-dasharray: 100;
+  animation: ai-write 2.6s linear infinite alternate;
+}
+.ai-pen {
+  offset-distance: 100%;
+  animation: ai-follow 2.6s linear infinite alternate;
+}
+.ai-lines {
+  animation: ai-breathe 2.6s ease-in-out infinite;
+}
+@keyframes ai-write {
+  from {
+    stroke-dashoffset: 100;
   }
 }
-.cat-party {
-  animation: catParty 4s ease-in-out infinite;
+@keyframes ai-follow {
+  from {
+    offset-distance: 0%;
+  }
+}
+@keyframes ai-breathe {
+  50% {
+    opacity: 0.5;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat-party {
+  .ai-ink,
+  .ai-pen,
+  .ai-lines {
     animation: none;
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   createPage,
@@ -23,12 +23,17 @@ export default function EditorCanvas() {
   const aiLoadingHere = useAppSelector(
     (s) => s.ui.aiPageId !== null && s.ui.aiPageId === s.pages.activePageId,
   );
+  const aiAfterId = useAppSelector((s) => s.ui.aiAfterId);
   const canEdit = useAppSelector(selectCanEdit);
   const sidebarCollapsed = useAppSelector((s) => s.ui.sidebarCollapsed);
   const blocks = useAppSelector(selectActivePageBlocks);
   const activePage = useAppSelector((state) =>
     state.pages.list.find((p) => p.id === state.pages.activePageId),
   );
+
+  // Same rule as insertAIBlocks: below the block that asked, or at the end if
+  // that block is gone. The loader must show where the reply will land.
+  const askingBlockExists = blocks.some((b) => b.id === aiAfterId);
 
   /**
    * Editor will fire too early.
@@ -121,16 +126,22 @@ export default function EditorCanvas() {
             onDragStart={() => dispatch(closeSlashMenu())}
           >
             {blocks.map((block, index) => (
-              <SortableBlock
-                key={block.id}
-                index={index}
-                block={block}
-                focusAfterDeleteId={getFocusAfterDelete(blocks, index)}
-                isOnlyBlock={blocks.length === 1}
-              />
+              // The loader comes and goes inside the keyed group, so React keeps
+              // every block's element, and the caret in it, as they are.
+              <Fragment key={block.id}>
+                <SortableBlock
+                  index={index}
+                  block={block}
+                  focusAfterDeleteId={getFocusAfterDelete(blocks, index)}
+                  isOnlyBlock={blocks.length === 1}
+                />
+                {aiLoadingHere && block.id === aiAfterId && (
+                  <AILoadingIndicator />
+                )}
+              </Fragment>
             ))}
           </DragDropProvider>
-          {aiLoadingHere && <AILoadingIndicator />}
+          {aiLoadingHere && !askingBlockExists && <AILoadingIndicator />}
           {/* Always rendered: screen readers announce a change inside a status
               region, but often miss one that appears with its text already in it */}
           <p role="status" className="sr-only">

@@ -336,7 +336,7 @@ export default function TextBlock({
       const ai = splitAIPrompt(block.content, caret);
       const { activePageId: pageId } = store.getState().pages;
       if (ai && pageId !== null) {
-        // One request at a time. Say so and keep the prompt: the loading cat may
+        // One request at a time. Say so and keep the prompt: the loader may
         // be on another page, where the user can't see it.
         const { aiPageId } = store.getState().ui;
         if (aiPageId !== null) {
