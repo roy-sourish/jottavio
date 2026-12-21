@@ -47,7 +47,7 @@ The current look was never designed. Scope and direction still to be decided wit
 
 ## Phase 9: Polish (after the redesign)
 
-Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · drag handles on touch screens (they only appear on hover) · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · virtualise the block list for 100+ blocks.
+Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · drag handles on touch screens (they only appear on hover) · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · wrap long page titles (the title is a one-line `<input>`, so a long one is cut off at the edge of the sheet) · virtualise the block list for 100+ blocks.
 
 ## Phase 10: Tests
 
