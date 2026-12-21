@@ -1,7 +1,7 @@
 /**
  * Block-level escaping for Markdown export.
  *
- * Kiroku content is plain text. When we write it into a .md file, a line that
+ * Jottavio content is plain text. When we write it into a .md file, a line that
  * happens to START like Markdown block syntax ("# ", "> ", "- ", "1. ", "```",
  * "---" ...) would be read back as a different block. escapeLine puts a "\" in
  * front so Markdown treats it as literal text. unescapeLine is the exact inverse

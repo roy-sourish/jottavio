@@ -4,7 +4,7 @@ const PHRASES = [
   "Letting the ink dry…",
   "Summoning the knowledge cat…",
   "Overengineering your notes…",
-  "記録 in progress…",
+  "Jotting it down…",
   "Fine. Doing your homework…",
   "Chasing the thought…",
   "Pretending to be smart…",

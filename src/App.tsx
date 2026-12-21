@@ -26,12 +26,12 @@ const STORAGE_BANNERS: Record<StorageStatus, BannerContent | null> = {
   },
   "save-failed": {
     message:
-      "Your latest changes couldn't be saved. Kiroku will retry on your next edit. Use Export .md to keep a copy.",
+      "Your latest changes couldn't be saved. Jottavio will retry on your next edit. Use Export .md to keep a copy.",
     offerReload: false,
   },
   "other-tab": {
     message:
-      "Kiroku is open in another tab, so this tab is read-only to keep the two from overwriting each other. Close the other tab, then reload to edit here.",
+      "Jottavio is open in another tab, so this tab is read-only to keep the two from overwriting each other. Close the other tab, then reload to edit here.",
     offerReload: true,
   },
 };
@@ -101,7 +101,7 @@ export default function App() {
             ☰
           </button>
           <span>
-            Kiroku <span className="text-sm font-normal text-gray-500">記録</span>
+            Jottavio
           </span>
         </header>
         <StorageBanner status={storageStatus} />
