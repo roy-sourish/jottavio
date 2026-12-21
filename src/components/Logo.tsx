@@ -1,4 +1,5 @@
 // Decorative: the name or the page around it says what it is.
+// public/favicon.svg has its own copy of this J: change both together.
 export default function Logo({ className }: { className: string }) {
   return (
     <svg
