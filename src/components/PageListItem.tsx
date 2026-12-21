@@ -4,6 +4,7 @@ import { deletePage, setActivePage } from "../store/pageSlice";
 import { selectCanEdit, setSidebarCollapsed } from "../store/uiSlice";
 import { displayTitle } from "../utils/displayTitle";
 import { isWideScreen } from "../utils/wideScreen";
+import { TrashIcon } from "./Icons";
 
 export default function PageListItem({ id }: { id: string }) {
   const dispatch = useAppDispatch();
@@ -49,12 +50,18 @@ export default function PageListItem({ id }: { id: string }) {
   }, []);
 
   return (
-    <li className="flex flex-row gap-1.5">
+    // From md up the open page is a paper tab: same colour as the sheet, and
+    // square on the right, where the two touch.
+    <li
+      className={`group flex items-center rounded-lg md:rounded-r-none ${
+        active ? "bg-sheet text-ink" : "text-ink-muted hover:text-ink"
+      }`}
+    >
       <button
         type="button"
         // min-w-0: a flex item won't shrink below its text otherwise, so a long
         // title would push the delete button out of the sidebar
-        className={`min-w-0 truncate ${active ? "bg-gray-200 font-medium" : ""}`}
+        className={`h-11 min-w-0 flex-1 truncate rounded-lg pl-3.5 pr-2 text-left text-[15px] -outline-offset-2 ${active ? "font-semibold" : "font-medium"}`}
         title={title}
         aria-current={active ? "page" : undefined}
         onClick={handleOpen}
@@ -63,12 +70,22 @@ export default function PageListItem({ id }: { id: string }) {
       </button>
       <button
         type="button"
-        className="ml-1 shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
+        // On the other rows it appears on hover or focus. Phones have no hover,
+        // so there it always shows.
+        className={`flex h-9 shrink-0 items-center justify-center rounded-lg -outline-offset-2 disabled:cursor-not-allowed disabled:text-ink-muted/40 ${
+          confirming
+            ? "mr-1 bg-danger px-3 text-sm font-semibold text-on-danger"
+            : "w-11 text-ink-muted hover:text-ink md:w-9"
+        } ${
+          active || confirming
+            ? ""
+            : "md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+        }`}
         disabled={!canEdit}
         onClick={handleDeleteClick}
         aria-label={`${confirming ? "Confirm delete page" : "Delete page"}: ${title}`}
       >
-        {confirming ? "Confirm" : "🗑️"}
+        {confirming ? "Confirm" : <TrashIcon />}
       </button>
     </li>
   );

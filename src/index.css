@@ -82,6 +82,12 @@
 @layer base {
   body {
     @apply bg-desk text-ink;
+    /* Inherited by everything that scrolls */
+    scrollbar-color: var(--ink-muted) transparent;
+  }
+
+  button:focus-visible {
+    @apply outline-2 outline-accent;
   }
 }
 

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import EditorCanvas from "./components/EditorCanvas";
+import { SidebarIcon } from "./components/Icons";
+import Logo from "./components/Logo";
 import Sidebar from "./components/Sidebar";
 import ThemeToggle from "./components/ThemeToggle";
 import { ToastContainer } from "react-toastify";
@@ -87,9 +89,16 @@ export default function App() {
   return (
     <>
       <ToastContainer />
-      <div className="h-dvh flex flex-col">
-        {/* Header */}
-        <header className="flex items-center gap-3 bg-white border-b border-gray-200 px-4 py-4">
+      <div className="flex h-dvh flex-col">
+        <StorageBanner status={storageStatus} />
+        {/* The desk: page list on the left, the note's sheet beside it.
+            --desk-inset centres the page list, sheet and page actions (83rem
+            together) on wide windows. It is padding inside the sidebar, not a
+            margin around everything, so <main> still reaches the window's edge
+            and the wheel scrolls the note from there. */}
+        <div className="relative flex min-h-0 flex-1 overflow-hidden [--desk-inset:max(1.25rem,calc((100vw-83rem)/2))]">
+          {/* Outside both the sidebar and <main>, though it looks like part of
+              them: Escape gives it focus, and either one can be hidden or inert. */}
           <button
             ref={toggleRef}
             type="button"
@@ -97,30 +106,34 @@ export default function App() {
             aria-label="Toggle sidebar"
             aria-expanded={!sidebarCollapsed}
             aria-controls="sidebar"
-            className="rounded px-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+            className={`absolute z-50 flex size-11 items-center justify-center rounded-lg text-ink-muted hover:text-ink md:top-6 md:size-10 md:hover:bg-desk-hover ${
+              sidebarCollapsed
+                ? "left-0.5 top-1.5 bg-sheet md:left-(--desk-inset) md:bg-transparent"
+                : "left-64 top-2.5 md:left-[calc(var(--desk-inset)+12.25rem)]"
+            }`}
           >
-            ☰
+            <SidebarIcon />
           </button>
-          <span>
-            Jottavio
-          </span>
-        </header>
-        <StorageBanner status={storageStatus} />
-        {/* Main layout: Sidebar + Editor */}
-        <div className="relative flex flex-1 overflow-hidden">
           {!sidebarCollapsed && (
             <div
               aria-hidden="true"
               onClick={() => dispatch(setSidebarCollapsed(true))}
-              className="absolute inset-0 z-30 bg-black/20 md:hidden"
+              className="absolute inset-0 z-30 bg-black/45 md:hidden"
             />
           )}
+          {/* No right padding from md up: the open page's tab touches the sheet */}
           <aside
             id="sidebar"
-            className={`absolute inset-y-0 left-0 z-40 w-64 shrink-0 flex-col gap-4 bg-gray-50 border-r border-gray-200 p-4 md:static ${sidebarCollapsed ? "hidden" : "flex"}`}
+            className={`absolute inset-y-0 left-0 z-40 w-78 shrink-0 flex-col gap-5 bg-desk px-3 pb-6 pt-2.5 shadow-raised md:static md:w-[calc(var(--desk-inset)+15.75rem)] md:pl-(--desk-inset) md:pr-0 md:pt-6 md:shadow-none ${sidebarCollapsed ? "hidden" : "flex"}`}
           >
+            <div className="flex h-11 items-center gap-2 pl-1.5 md:h-10 md:pl-0">
+              <Logo className="size-8.5" />
+              <span className="font-serif text-[21px] font-semibold tracking-[-0.01em]">
+                Jottavio
+              </span>
+            </div>
             {/* Only the list scrolls, so the theme switch stays at the bottom */}
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
               <Sidebar />
             </div>
             <ThemeToggle />
@@ -129,7 +142,7 @@ export default function App() {
           {/* inert: Tab must not reach the editor while the sidebar hides it */}
           <main
             inert={sidebarCoversEditor}
-            className="flex-1 overflow-hidden flex"
+            className="flex min-w-0 flex-1 overflow-hidden"
           >
             <EditorCanvas />
           </main>

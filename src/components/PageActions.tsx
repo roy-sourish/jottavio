@@ -3,9 +3,13 @@ import { useAppSelector } from "../store/hooks";
 import { exportToMarkdown } from "../services/markdown/ExportService";
 import { toSafeFilename } from "../utils/filename";
 import { downloadTextFile } from "../utils/download";
+import { CopyIcon, DownloadIcon } from "./Icons";
+
+const BUTTON =
+  "flex size-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium text-ink-muted hover:bg-tint hover:text-ink md:size-10 xl:w-auto xl:justify-start xl:px-3 xl:hover:bg-desk-hover";
 
 /**
- * Page-level actions shown next to the title: download or copy the page as Markdown.
+ * Page-level actions: download or copy the page as Markdown.
  *
  * Note: the Markdown is built inside the click handlers, NOT during render.
  * This component re-renders on every keystroke (the page object changes),
@@ -33,21 +37,29 @@ export default function PageActions() {
     }
   };
 
+  // Icons in the sheet's top corner. From xl up there is room to sit on the desk
+  // beside the sheet (left-full = just past its right edge), so the text shows.
   return (
-    <div className="flex w-full shrink-0 gap-1 lg:w-auto">
+    <div className="absolute right-1 top-1.5 flex md:right-3 md:top-3 xl:left-full xl:right-auto xl:top-0 xl:ml-3 xl:flex-col">
       <button
         type="button"
         onClick={handleCopy}
-        className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+        aria-label="Copy as Markdown"
+        title="Copy as Markdown"
+        className={BUTTON}
       >
-        Copy as Markdown
+        <CopyIcon />
+        <span className="hidden xl:inline">Copy as Markdown</span>
       </button>
       <button
         type="button"
         onClick={handleExport}
-        className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+        aria-label="Export .md"
+        title="Export .md"
+        className={BUTTON}
       >
-        Export .md
+        <DownloadIcon />
+        <span className="hidden xl:inline">Export .md</span>
       </button>
     </div>
   );

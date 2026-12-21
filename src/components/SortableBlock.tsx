@@ -1,6 +1,7 @@
 import { useSortable } from "@dnd-kit/react/sortable";
 import type { Block as BlockData } from "../types";
 import Block from "./Block";
+import { GripIcon } from "./Icons";
 import { useAppSelector } from "../store/hooks";
 import { selectCanEdit } from "../store/uiSlice";
 
@@ -40,13 +41,13 @@ export default function SortableBlock({
         type="button"
         aria-label="Drag to reorder block"
         disabled={dragDisabled}
-        className={`absolute -left-8 top-1 px-1 text-gray-400 rounded ${
+        className={`absolute -left-8 top-1 flex h-7 w-6 items-center justify-center rounded-md text-ink-muted ${
           dragDisabled
             ? "cursor-not-allowed opacity-0 group-hover:opacity-30"
-            : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-gray-100"
+            : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tint"
         }`}
       >
-        ⠿
+        <GripIcon />
       </button>
       <Block
         block={block}
