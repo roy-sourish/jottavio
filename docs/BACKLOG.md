@@ -4,7 +4,7 @@
 
 1. ~~`npm audit` fixes~~ ✅ (branch `chore/dependency-updates`)
 2. ~~CI~~ ✅ (branch `ci/github-actions`): lint, tests and build on every pull request and on `main`, moved up from Phase 10 so it checks everything after it
-3. UI redesign, before the polish and the E2E tests so neither is done twice
+3. ~~UI redesign~~ ✅ (branch `feat/ui-redesign`), before the polish and the E2E tests so neither is done twice
 4. Phase 9: polish
 5. Phase 10: tests
 6. Group 6, which **blocks the deploy**: C1 is harmless only while the API isn't public
@@ -30,24 +30,24 @@ See **Done** below.
 
 ## 5. Housekeeping ✅ (merged to `main`)
 
-See **Done** below. Still to check by hand: the slash menu with a real screen reader (Narrator), and the cat with Windows' "Animation effects" off.
+See **Done** below. Still to check by hand: the slash menu with a real screen reader (Narrator), and the app with Windows' "Animation effects" off.
 
 ## 6. Before deploying
 
 | ID | Sev | Item |
 |---|---|---|
 | C1 | 🔴 | Rate limit (per IP, needs shared storage such as Upstash/Vercel KV, since functions are stateless) + prompt length cap on `/api/generate` |
-| — | | `/favicon.svg` 404s (file deleted); no meta/Open Graph tags |
+| — | | No meta/Open Graph tags. The favicon is SVG only: add a PNG fallback for older Safari and an iPhone home-screen icon |
 | — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
 | — | | README: live link + demo GIF |
 
-## UI redesign (before Phase 9)
+## UI redesign ✅ (branch `feat/ui-redesign`)
 
-The current look was never designed. Scope and direction still to be decided with Roy.
+See **Done** below.
 
 ## Phase 9: Polish (after the redesign)
 
-Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (monospace, `language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · resize the 1024px mascot image · drag handles on touch screens (they only appear on hover) · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · wrap long page titles (the title is a one-line `<input>`, so a long one is cut off at the edge of the sheet) · virtualise the block list for 100+ blocks.
+Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (`language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · drag handles on touch screens (they only appear on hover) · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · wrap long page titles (the title is a one-line `<input>`, so a long one is cut off at the edge of the sheet) · virtualise the block list for 100+ blocks.
 
 ## Phase 10: Tests
 
@@ -102,4 +102,10 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | — | Server code is checked as strictly as browser code, and can't use `window` or `document` | `chore(server): check server code as strictly as browser code` |
 | — | 20 known vulnerabilities in outdated packages, mainly the Vite dev server; `npm audit` now reports 0 | `chore(deps): fix the npm audit warnings` |
 | — | Lint, tests and build run on a clean Linux machine for every pull request, and `main` refuses a merge until they pass. Before: they only ran when someone remembered | `ci: check every pull request with lint, tests and build` |
+| — | Colour roles with a light and a dark value, and self-hosted fonts. Before: default greys, with colours written into each component | `feat(ui): add colour tokens and self-hosted fonts` |
+| — | Dark mode with a system, light and dark switch, and no white flash on reload | `feat(ui): add dark mode with a system, light and dark switch` |
+| — | The note is a sheet on a desk, with no header bar; SVG icons replace the emoji | `feat(ui): lay the note out as a sheet on a desk`, `feat(ui): restyle blocks, the slash menu, banner and toasts` |
+| — | The AI loader is a pen that writes where the reply will land. Before: a cat at the bottom of the page | `feat(ai): replace the loading cat with a pen below the block that asked` |
+| — | The page list, slash menu, page change and theme move smoothly, and stay still with reduced motion | `feat(ui): add motion to the page list, menu, page change and theme` |
+| — | `/favicon.svg` exists again: the J on a green tile | `feat(ui): add a favicon with the J on a green tile` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

@@ -10,7 +10,7 @@ paths:
 EditorCanvas
   └── DragDropProvider   onDragStart → closeSlashMenu()   onDragEnd → moveBlock
         └── SortableBlock   useSortable({ id, index, disabled: aiLoadingHere || !canEdit })
-              ├── <button ref={handleRef}> ⠿   ← the ONLY drag activator
+              ├── <button ref={handleRef}>     ← the ONLY drag activator
               └── Block → TextBlock / <hr>     ← knows nothing about dragging
 ```
 

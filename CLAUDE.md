@@ -73,8 +73,9 @@ Three TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `ts
 |---|---|
 | `src/types/index.ts` · `shared/types.ts` | `Block`, `Page` (browser) · `BlockType`, `BlockProperties`, `BlockIntent` (shared) |
 | `src/store/pageSlice.ts` | pages **and all block data**; every block operation |
-| `src/store/uiSlice.ts` | slash menu, `aiPageId`, `sidebarCollapsed`, `storageStatus`, `canPersist`/`canEdit` |
+| `src/store/uiSlice.ts` | slash menu, `aiPageId`, `aiAfterId`, `sidebarCollapsed`, `storageStatus`, `canPersist`/`canEdit` |
 | `src/store/persistenceMiddleware.ts` | debounced save, write guards |
+| `src/index.css` · `src/utils/theme.ts` | colour roles, fonts, motion · system/light/dark theme |
 | `src/services/BlockEngine.ts` · `PageEngine.ts` | the only block factory · the only blank-page factory |
 | `src/services/StorageService.ts` · `tabLock.ts` | IndexedDB · single-writer tab lock |
 | `src/components/blocks/TextBlock.tsx` | the one `contentEditable` block (all text types) |
@@ -92,6 +93,7 @@ Each one has a reason; see the matching rule file for detail.
 - **Throw, don't return `null`/`[]`** on failure. "Failed" and "empty" must stay distinguishable (this caused defect C2).
 - **`unknown` at every trust boundary** (model output, request bodies, caught errors). No `any`.
 - **Toasts and banners are a view concern.** Redux holds state; components decide how to show it. Redux never imports Toastify.
+- **Colours are named by role** (`bg-sheet`, `text-ink`), with a value per theme in `index.css`. No `gray-*`, hex values or `dark:` in components.
 - **Fail safe on storage.** Never write to IndexedDB unless `canPersist(storageStatus)`.
 - **LLM output is untrusted input.** Validate, rebuild from verified fields, reject the whole batch on one bad block.
 
@@ -117,8 +119,8 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–8 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export.
-- **Now: the defect pass** (`docs/BACKLOG.md`). Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is done and merged too. Group 5 (housekeeping) is done and merged too. The `npm audit` fixes and CI are done. Group 6 waits until just before the deploy.
-- **Next:** UI redesign → Phase 9 (Polish) → Phase 10 (tests) → group 6 (blocks the deploy) → deploy → V2 (Markdown import).
+- **Now: the defect pass** (`docs/BACKLOG.md`). Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is done and merged too. Group 5 (housekeeping) is done and merged too. The `npm audit` fixes and CI are done. The UI redesign ("pen & paper", dark mode, motion) is done on `feat/ui-redesign`, waiting for its PR. Group 6 waits until just before the deploy.
+- **Next:** merge the redesign → Phase 9 (Polish) → Phase 10 (tests) → group 6 (blocks the deploy) → deploy → V2 (Markdown import).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest

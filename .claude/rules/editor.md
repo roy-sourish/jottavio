@@ -13,13 +13,14 @@ paths:
 ## Components
 
 ```
-App → Sidebar (PageListItem ×n) + EditorCanvas
+App → StorageBanner, sidebar button, Logo + Sidebar (PageListItem ×n) + ThemeToggle, EditorCanvas
 EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n → Block → TextBlock | DividerBlock
-             → AILoadingIndicator, SlashMenu (absolute, inside the scrolling column, rendered once)
+             → AILoadingIndicator (below the block that asked), SlashMenu (absolute, inside the sheet, rendered once)
 ```
 
 - `Block.tsx` is a type router with a `never` exhaustiveness check. `paragraph`, `heading_1-3`, `quote`, `todo` and `code` all render through **one `TextBlock`**. `divider` renders through `DividerBlock`. `todo` has no checkbox yet and `code` ignores `language` (planned for Phase 9: `TodoBlock`, `CodeBlock`).
 - Every block is wrapped in `SortableBlock`. New block types inherit dragging; never put drag code in block components.
+- The space around each block type and its drag handle's position live together in `LAYOUT` in `SortableBlock.tsx`. Text styles go in `TYPE_CLASSNAMES` in `TextBlock.tsx`; a margin there would push the text away from its handle.
 - `createBlock(type, content?, properties?)` stamps `defaultPropertiesFor(type)` (todo → `{checked:false}`, code → `{language:"plaintext"}`).
 
 ## contentEditable rules
@@ -54,7 +55,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - Opening, tracking and closing happen in `handleInput`, not `keydown`: keydown runs before the character is inserted.
 - Space closes it, text stays. Escape closes it, text stays. Backspace past `/` closes it. Click outside closes it, text stays. Tab closes it, text stays. Enter on "No results" closes it and then acts as a normal Enter.
 - **Opening, creating or deleting a page closes it,** in the `ui` slice, so no way of switching pages can forget it. This also drops a waiting `slashConfirmRequest`, which would otherwise run later on the old page (L1).
-- `placeMenu` (`utils/menuPlacement.ts`) picks the side when the menu opens: below if it all fits, otherwise the roomier side, with a scrolling list if neither fits. Its size constants must match the real menu (`w-72`, all commands), so update them when adding a command.
+- `placeMenu` (`utils/menuPlacement.ts`) picks the side when the menu opens: below if it all fits, otherwise the roomier side, with a scrolling list if neither fits. Its size constants must match the real menu (`w-72`, 42px per command), so update them when adding a command. Each command shows a `shortcut`; a test checks that typing it highlights that command.
 - Its position is relative to `[data-editor-column]`, so it scrolls with the text. Don't make it `fixed` again.
 - **Only Confirm** (Enter/click) cleans up the content. It removes exactly `/query`, and nothing if that text isn't where expected. Then it **transforms** the block if it's empty, or keeps the text and **inserts** a block below. This is decided at confirm time, not stored.
 - A new query resets the highlight to the first item (in the `setSlashQuery` reducer).
@@ -65,20 +66,43 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 ## Layout
 
+- The note is a sheet of paper on a desk, with no header bar. From `md` the open page in the list is a paper tab that touches the sheet; on phones the sheet fills the screen.
+- **`[data-editor-column]` is the sheet, and must stay a direct child of the scrolling div.** The slash menu measures against both. Don't give the sheet `overflow: hidden`: it would cut off the menu.
+- The sidebar button stays mounted outside both `<aside>` and `<main>`: Escape gives it focus, and either of those can be `inert`.
+- `--desk-inset` (`App.tsx`) centres the page list, sheet and page actions on wide windows. Copy and Export sit on the desk beside the sheet from `xl`, and are icons in its corner below that.
 - `sidebarCollapsed` is the only sidebar state. From `md` (768px) the sidebar sits beside the editor; below it, it slides over the editor and closes on picking a page, tapping outside or Escape.
 - `main.tsx` sets it before the first render and again whenever the window crosses the breakpoint. `utils/wideScreen.ts` must match Tailwind's `md:`.
-- The column's left padding must keep room for the drag handle, which sits 32px left of the text.
+- The sheet's left padding must keep room for the drag handle, which sits 32px left of the text, beside the margin line.
 - Show page titles with `displayTitle()`. A blank title is valid data: never save the "Untitled" fallback over it.
+
+## Colours, fonts and theme
+
+- **Use role names (`bg-sheet`, `text-ink`, `border-line`), never `gray-*`, hex values or `dark:` pairs.** `index.css` gives each role a value per theme, so components don't know which theme is on. A new colour needs a value in both themes and at least 4.5:1 contrast for text.
+- Fonts are self-hosted (`@fontsource-variable/*`): Literata for titles, Figtree for text, JetBrains Mono for code. Don't load fonts from Google: it would contact a third party on every visit.
+- The theme preference (`system`, `light`, `dark`) lives in `localStorage`, not Redux or IndexedDB: it belongs to the device, and it must be read before the first paint.
+- **The theme rule exists twice:** in `utils/theme.ts` and in the inline script in `index.html`, which runs before any module loads and stops dark mode flashing white. Change both together.
+- The J exists twice too: `Logo.tsx` and `public/favicon.svg`, which can't read our colours.
+
+## Motion
+
+- **Never animate typing, the caret, Enter or the slash menu's highlight.** A delay there feels like lag.
+- Speeds are `--motion-fast`, `--motion-medium` and `--motion-slow` in `index.css`. Reduced motion sets all three to `0s`, so anything built on them (including Tailwind's `transition-*`) is covered. An animation with its own duration needs its own `prefers-reduced-motion` rule.
+- **The page list, its button and the sheet get their positions from one animated number, `--sidebar-open`.** Don't put transitions on the positions: some depend on the window's width and would lag behind a resize. This is also why the sheet is centred with padding, not `margin: auto`.
+- The closed page list stays mounted so it can slide. `inert` keeps Tab out at once; `invisible` hides it when the slide ends.
+- A page change only fades (`.page-enter`, replayed by its `key`). Moving the sheet would make the slash menu measure the wrong place.
+- The menu animates `scale`, because `translate` already places it above the line.
+- `applyTheme` crossfades the screen with a view transition. `paintTheme` works out the theme again when it runs, because the preference may have changed since. `ready` rejects when a newer switch cuts the fade short, so it is caught.
+- Don't set Toastify's animations to `none`: it waits for them to end before removing a toast.
 
 ## Styling gotchas
 
 - Two Tailwind utilities setting the same property resolve by **stylesheet order**, not `className` order. Choose between class sets in JS.
 - Tailwind's `disabled:` variant needs the real HTML `disabled` attribute.
-- Assets in `public/` are served from the root path (`/orange-cat.png`).
+- Assets in `public/` are served from the root path (`/favicon.svg`).
 
 ## Accessibility
 
 - Focus stays in the block while the slash menu is open. The block points at the menu with `aria-controls` and at the highlighted item with `aria-activedescendant`; both sides build the ids from `utils/slashMenuIds.ts`.
-- The AI loading state is announced by a `role="status"` line in `EditorCanvas` that is **always rendered**: a status region that appears with its text already in it is often not read out. The cat itself is `aria-hidden`, because its phrase changes every 2 seconds.
+- The AI loading state is announced by a `role="status"` line in `EditorCanvas` that is **always rendered**: a status region that appears with its text already in it is often not read out. The loader itself is `aria-hidden`, because its phrase changes every 4 seconds.
 - `<main>` is `inert` while the sidebar covers it (small screens). That uses `useWideScreen()`, not `isWideScreen()`: widening the window with the sidebar open doesn't change `sidebarCollapsed`, so without a subscription the editor would stay frozen.
-- New animations need a `prefers-reduced-motion` rule in `index.css`.
+- New animations must stop with `prefers-reduced-motion` (see Motion).
