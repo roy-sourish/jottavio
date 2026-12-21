@@ -15,6 +15,9 @@ import {
 } from "./store/uiSlice.ts";
 import { isWideScreen, onWideScreenChange } from "./utils/wideScreen.ts";
 import { acquireWriterLock } from "./services/tabLock.ts";
+import { startTheme } from "./utils/theme.ts";
+
+startTheme();
 
 interface BootstrapResult {
   list: Page[];

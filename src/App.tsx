@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import EditorCanvas from "./components/EditorCanvas";
 import Sidebar from "./components/Sidebar";
+import ThemeToggle from "./components/ThemeToggle";
 import { ToastContainer } from "react-toastify";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import {
@@ -116,11 +117,13 @@ export default function App() {
           )}
           <aside
             id="sidebar"
-            className={`absolute inset-y-0 left-0 z-40 w-64 shrink-0 overflow-y-auto bg-gray-50 border-r border-gray-200 p-4 md:static ${sidebarCollapsed ? "hidden" : ""}`}
+            className={`absolute inset-y-0 left-0 z-40 w-64 shrink-0 flex-col gap-4 bg-gray-50 border-r border-gray-200 p-4 md:static ${sidebarCollapsed ? "hidden" : "flex"}`}
           >
-            <div className="mb-4">
+            {/* Only the list scrolls, so the theme switch stays at the bottom */}
+            <div className="min-h-0 flex-1 overflow-y-auto">
               <Sidebar />
             </div>
+            <ThemeToggle />
           </aside>
 
           {/* inert: Tab must not reach the editor while the sidebar hides it */}
