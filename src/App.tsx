@@ -46,14 +46,14 @@ function StorageBanner({ status }: { status: StorageStatus }) {
   return (
     <div
       role="alert"
-      className="flex items-center justify-between gap-4 border-b border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-900"
+      className="flex items-center justify-between gap-4 bg-warning px-5 py-2.5 text-[15px] font-medium text-on-warning"
     >
       <span>{banner.message}</span>
       {banner.offerReload && (
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="shrink-0 rounded border border-amber-300 px-2 py-0.5 font-medium hover:bg-amber-100"
+          className="min-h-9 shrink-0 rounded-lg border border-current px-3.5 text-sm font-semibold focus-visible:outline-current"
         >
           Reload
         </button>
@@ -88,7 +88,8 @@ export default function App() {
 
   return (
     <>
-      <ToastContainer />
+      {/* Not at the top: a toast there would cover Copy and Export */}
+      <ToastContainer position="bottom-right" hideProgressBar />
       <div className="flex h-dvh flex-col">
         <StorageBanner status={storageStatus} />
         {/* The desk: page list on the left, the note's sheet beside it.

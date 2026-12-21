@@ -93,9 +93,30 @@
 
 [data-block-id]:empty:focus::before {
   content: attr(data-placeholder);
-  color: #9ca3af;
+  color: var(--ink-muted);
   pointer-events: none;
   cursor: text;
+}
+/* Toastify reads its colours from variables, so pointing them at ours makes
+   toasts follow the theme. Set on its wrapper, not :root, where it sets its own. */
+.Toastify {
+  --toastify-color-light: var(--raised);
+  --toastify-text-color-light: var(--ink);
+  --toastify-icon-color-success: var(--accent);
+  --toastify-icon-color-info: var(--accent);
+  --toastify-icon-color-error: var(--danger);
+  --toastify-toast-bd-radius: 10px;
+  --toastify-toast-shadow: var(--raised-shadow);
+}
+.Toastify .Toastify__toast {
+  border: 1px solid var(--line);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+}
+.Toastify .Toastify__close-button {
+  color: var(--ink-muted);
+  opacity: 1;
 }
 /* The AI loading cat */
 @keyframes catParty {

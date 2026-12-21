@@ -1,7 +1,7 @@
 // The menu's full size (w-72, all commands listed). Fixed rather than measured,
 // so the menu doesn't jump to the other side as typing shortens the list.
 const MENU_WIDTH = 288;
-const MENU_HEIGHT = 428;
+const MENU_HEIGHT = 350;
 
 const GAP = 4; // between the text line and the menu
 const MARGIN = 8; // between the menu and the edge of the visible area

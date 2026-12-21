@@ -1,12 +1,26 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { filterCommands } from "../services/SlashParser";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
+import type { BlockType } from "../types";
 import { SLASH_MENU_ID, slashOptionId } from "../utils/slashMenuIds";
 import {
   closeSlashMenu,
   requestSlashConfirm,
   setSlashSelectedIndex,
 } from "../store/uiSlice";
+
+const SYMBOLS: Record<BlockType, ReactNode> = {
+  paragraph: "¶",
+  heading_1: "H1",
+  heading_2: "H2",
+  heading_3: "H3",
+  todo: (
+    <span className="inline-block size-[13px] rounded-[3px] border-[1.5px] border-current align-[-1px]" />
+  ),
+  quote: "“",
+  code: "{ }",
+  divider: "—",
+};
 
 export default function SlashMenu() {
   const dispatch = useAppDispatch();
@@ -59,16 +73,16 @@ export default function SlashMenu() {
         left: position.left,
         maxHeight: position.maxHeight,
       }}
-      className={`absolute z-20 w-72 bg-white border border-gray-200 rounded-lg shadow-xl overflow-y-auto ${
+      className={`absolute z-20 w-72 overflow-y-auto rounded-[10px] border border-line bg-raised p-1.5 shadow-raised ${
         position.above ? "-translate-y-full" : ""
       }`}
       aria-label="Block type commands"
       role="listbox"
     >
       {commands.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-gray-400">No results</p>
+        <p className="px-3 py-2.5 text-[15px] text-ink-muted">No results</p>
       ) : (
-        <ul role="presentation" className="py-1">
+        <ul role="presentation">
           {commands.map((command, index) => (
             <li
               key={command.id}
@@ -81,17 +95,29 @@ export default function SlashMenu() {
                 }
               }}
               onClick={() => dispatch(requestSlashConfirm(command))}
-              className={`flex flex-col px-3 py-2 cursor-pointer ${
-                index === selectedIndex ? "bg-blue-50" : "hover:bg-gray-50"
+              // Row height and padding set MENU_HEIGHT in utils/menuPlacement.ts
+              className={`flex h-[42px] cursor-pointer items-center gap-3 rounded-md pl-2 pr-3 ${
+                index === selectedIndex ? "bg-accent-soft" : ""
               }`}
               role="option"
               aria-selected={index === selectedIndex}
             >
-              <span className="text-sm font-medium text-gray-900">
+              <span
+                aria-hidden="true"
+                className={`w-8 text-center font-serif font-semibold ${
+                  index === selectedIndex ? "text-accent" : "text-ink-muted"
+                }`}
+              >
+                {SYMBOLS[command.blockType]}
+              </span>
+              <span className="flex-1 text-[15px] font-medium">
                 {command.label}
               </span>
-              <span className="text-xs text-gray-500">
-                {command.description}
+              <span
+                aria-hidden="true"
+                className="font-mono text-[13px] text-ink-muted"
+              >
+                /{command.shortcut}
               </span>
             </li>
           ))}

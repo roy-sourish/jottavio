@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  filterCommands,
   parseSlashInput,
   readSlashQuery,
   removeSlashCommand,
   shouldOpenSlashMenu,
+  SLASH_COMMANDS,
   splitAIPrompt,
 } from "./SlashParser";
 
@@ -125,6 +127,17 @@ describe("splitAIPrompt", () => {
     "%j → not an AI command",
     (marked) => {
       expect(splitAIPrompt(...at(marked))).toBeNull();
+    },
+  );
+});
+
+// The menu shows each shortcut, and Enter runs the first match. A new command
+// placed earlier in the list could take over someone else's shortcut.
+describe("shortcuts shown in the menu", () => {
+  it.each(SLASH_COMMANDS.map((c) => [c.shortcut, c.id]))(
+    "/%s highlights %s",
+    (shortcut, id) => {
+      expect(filterCommands(shortcut)[0]?.id).toBe(id);
     },
   );
 });

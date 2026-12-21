@@ -54,12 +54,18 @@ import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 import { placeMenu, type MenuPlacement } from "../../utils/menuPlacement";
 import { SLASH_MENU_ID, slashOptionId } from "../../utils/slashMenuIds";
 
+const TEXT = "py-1 text-[17px] leading-[1.65]";
+const HEADING = "py-1 font-serif font-semibold tracking-[-0.01em] leading-[1.28]";
+
+// Space around a block belongs in SortableBlock, which also places the drag
+// handle. Here it would push the text down and leave the handle behind.
 const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
-  paragraph: "text-base text-gray-900",
-  heading_1: "text-4xl font-bold text-gray-900",
-  heading_2: "text-3xl font-semibold text-gray-800",
-  heading_3: "text-2xl font-medium text-gray-800",
-  quote: "text-base italic text-gray-600 border-l-4 border-gray-300 pl-4",
+  heading_1: `${HEADING} text-[32px]`,
+  heading_2: `${HEADING} text-[25px]`,
+  heading_3: `${HEADING} text-xl`,
+  quote:
+    "border-l-2 border-accent py-0.5 pl-5.5 font-serif text-[19px] italic leading-[1.6]",
+  code: "rounded-lg bg-tint px-4.5 py-4 font-mono text-sm leading-[1.7]",
 };
 
 interface TextBlockProps {
@@ -425,7 +431,7 @@ export default function TextBlock({
       onInput={handleInput}
       onPaste={handlePaste}
       onKeyDown={handleKeyDown}
-      className={`outline-none w-full min-h-6 py-1 whitespace-pre-wrap ${TYPE_CLASSNAMES[block.type] ?? "text-base text-gray-900"}`}
+      className={`min-h-6 w-full whitespace-pre-wrap text-ink caret-accent outline-none ${TYPE_CLASSNAMES[block.type] ?? TEXT}`}
       data-block-id={block.id}
       data-placeholder="Type something, or press '/' for commands..."
     />
