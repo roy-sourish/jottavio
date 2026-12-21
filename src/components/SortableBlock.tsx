@@ -54,7 +54,7 @@ export default function SortableBlock({
         type="button"
         aria-label="Drag to reorder block"
         disabled={dragDisabled}
-        className={`absolute -left-8 ${LAYOUT[block.type].handle} flex h-7 w-6 items-center justify-center rounded-md text-ink-muted ${
+        className={`absolute -left-8 ${LAYOUT[block.type].handle} flex h-7 w-6 items-center justify-center rounded-md text-ink-muted transition-[background-color,opacity] ${
           dragDisabled
             ? "cursor-not-allowed opacity-0 group-hover:opacity-30"
             : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tint"

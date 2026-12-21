@@ -30,7 +30,7 @@ export default function ThemeToggle() {
           <label
             key={option}
             title={label}
-            className="relative flex h-[34px] w-10 cursor-pointer items-center justify-center rounded-lg text-ink-muted hover:text-ink has-checked:bg-sheet has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"
+            className="relative flex h-[34px] w-10 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-ink has-checked:bg-sheet has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"
           >
             <input
               type="radio"

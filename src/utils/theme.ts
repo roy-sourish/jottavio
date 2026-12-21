@@ -35,12 +35,32 @@ function loadPreference(): ThemePreference {
 let preference: ThemePreference = "system";
 const listeners = new Set<() => void>();
 
-function applyTheme(): void {
-  const theme = resolveTheme(preference, matchMedia(SYSTEM_DARK).matches);
+const currentTheme = (): Theme =>
+  resolveTheme(preference, matchMedia(SYSTEM_DARK).matches);
+
+// Works out the theme itself instead of being given one: a view transition calls
+// it a moment later, and the preference may have changed again by then.
+function paintTheme(): void {
+  const theme = currentTheme();
   const root = document.documentElement;
   root.dataset.theme = theme;
   // Scrollbars and other parts the browser draws itself
   root.style.colorScheme = theme;
+}
+
+function applyTheme(): void {
+  // At startup the script in index.html has already painted the right theme
+  if (document.documentElement.dataset.theme === currentTheme()) return;
+
+  // Crossfades the whole screen at once. Colour transitions on each element
+  // would finish at different times. Older browsers just switch.
+  if ("startViewTransition" in document) {
+    // `ready` rejects when a newer switch cuts this fade short. The theme is
+    // still painted, so there is nothing to handle.
+    document.startViewTransition(paintTheme).ready.catch(() => undefined);
+  } else {
+    paintTheme();
+  }
 }
 
 function changePreference(next: ThemePreference): void {

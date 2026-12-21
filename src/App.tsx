@@ -4,7 +4,7 @@ import { SidebarIcon } from "./components/Icons";
 import Logo from "./components/Logo";
 import Sidebar from "./components/Sidebar";
 import ThemeToggle from "./components/ThemeToggle";
-import { ToastContainer } from "react-toastify";
+import { Slide, ToastContainer } from "react-toastify";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import {
   setSidebarCollapsed,
@@ -89,15 +89,25 @@ export default function App() {
   return (
     <>
       {/* Not at the top: a toast there would cover Copy and Export */}
-      <ToastContainer position="bottom-right" hideProgressBar />
+      <ToastContainer
+        position="bottom-right"
+        hideProgressBar
+        transition={Slide}
+      />
       <div className="flex h-dvh flex-col">
         <StorageBanner status={storageStatus} />
         {/* The desk: page list on the left, the note's sheet beside it.
             --desk-inset centres the page list, sheet and page actions (83rem
             together) on wide windows. It is padding inside the sidebar, not a
             margin around everything, so <main> still reaches the window's edge
-            and the wheel scrolls the note from there. */}
-        <div className="relative flex min-h-0 flex-1 overflow-hidden [--desk-inset:max(1.25rem,calc((100vw-83rem)/2))]">
+            and the wheel scrolls the note from there.
+            --sidebar-open (index.css) slides between 0 and 1. The page list, the
+            button and the sheet all work out their position from it. */}
+        <div
+          className={`relative flex min-h-0 flex-1 overflow-hidden transition-[--sidebar-open] duration-(--motion-slow) [--desk-inset:max(1.25rem,calc((100vw-83rem)/2))] [--list-width:calc(var(--desk-inset)+15.75rem)] ${
+            sidebarCollapsed ? "[--sidebar-open:0]" : "[--sidebar-open:1]"
+          }`}
+        >
           {/* Outside both the sidebar and <main>, though it looks like part of
               them: Escape gives it focus, and either one can be hidden or inert. */}
           <button
@@ -107,25 +117,26 @@ export default function App() {
             aria-label="Toggle sidebar"
             aria-expanded={!sidebarCollapsed}
             aria-controls="sidebar"
-            className={`absolute z-50 flex size-11 items-center justify-center rounded-lg text-ink-muted hover:text-ink md:top-6 md:size-10 md:hover:bg-desk-hover ${
-              sidebarCollapsed
-                ? "left-0.5 top-1.5 bg-sheet md:left-(--desk-inset) md:bg-transparent"
-                : "left-64 top-2.5 md:left-[calc(var(--desk-inset)+12.25rem)]"
+            className={`absolute left-[calc(0.125rem+var(--sidebar-open)*15.875rem)] top-[calc(0.375rem+var(--sidebar-open)*0.25rem)] z-50 flex size-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-ink md:left-[calc(var(--desk-inset)+var(--sidebar-open)*12.25rem)] md:top-6 md:size-10 md:hover:bg-desk-hover ${
+              sidebarCollapsed ? "bg-sheet md:bg-transparent" : ""
             }`}
           >
             <SidebarIcon />
           </button>
-          {!sidebarCollapsed && (
-            <div
-              aria-hidden="true"
-              onClick={() => dispatch(setSidebarCollapsed(true))}
-              className="absolute inset-0 z-30 bg-black/45 md:hidden"
-            />
-          )}
-          {/* No right padding from md up: the open page's tab touches the sheet */}
+          <div
+            aria-hidden="true"
+            onClick={() => dispatch(setSidebarCollapsed(true))}
+            className={`absolute inset-0 z-30 bg-black/45 opacity-(--sidebar-open) md:hidden ${
+              sidebarCollapsed ? "pointer-events-none" : ""
+            }`}
+          />
+          {/* No right padding from md up: the open page's tab touches the sheet.
+              Closed, it stays in the page so it can slide. inert keeps Tab out at
+              once; `invisible` takes effect when the slide has finished. */}
           <aside
             id="sidebar"
-            className={`absolute inset-y-0 left-0 z-40 w-78 shrink-0 flex-col gap-5 bg-desk px-3 pb-6 pt-2.5 shadow-raised md:static md:w-[calc(var(--desk-inset)+15.75rem)] md:pl-(--desk-inset) md:pr-0 md:pt-6 md:shadow-none ${sidebarCollapsed ? "hidden" : "flex"}`}
+            inert={sidebarCollapsed}
+            className={`absolute inset-y-0 left-0 z-40 flex w-78 shrink-0 flex-col gap-5 bg-desk px-3 pb-6 pt-2.5 shadow-raised transition-[visibility] duration-(--motion-slow) max-md:translate-x-[calc((var(--sidebar-open)-1)*100%)] md:static md:ml-[calc((var(--sidebar-open)-1)*var(--list-width))] md:w-(--list-width) md:pl-(--desk-inset) md:pr-0 md:pt-6 md:shadow-none ${sidebarCollapsed ? "invisible" : ""}`}
           >
             <div className="flex h-11 items-center gap-2 pl-1.5 md:h-10 md:pl-0">
               <Logo className="size-8.5" />

@@ -53,7 +53,7 @@ export default function PageListItem({ id }: { id: string }) {
     // From md up the open page is a paper tab: same colour as the sheet, and
     // square on the right, where the two touch.
     <li
-      className={`group flex items-center rounded-lg md:rounded-r-none ${
+      className={`group flex items-center rounded-lg transition-colors md:rounded-r-none ${
         active ? "bg-sheet text-ink" : "text-ink-muted hover:text-ink"
       }`}
     >
@@ -72,7 +72,7 @@ export default function PageListItem({ id }: { id: string }) {
         type="button"
         // On the other rows it appears on hover or focus. Phones have no hover,
         // so there it always shows.
-        className={`flex h-9 shrink-0 items-center justify-center rounded-lg -outline-offset-2 disabled:cursor-not-allowed disabled:text-ink-muted/40 ${
+        className={`flex h-9 shrink-0 items-center justify-center rounded-lg -outline-offset-2 transition-[color,background-color,opacity] disabled:cursor-not-allowed disabled:text-ink-muted/40 ${
           confirming
             ? "mr-1 bg-danger px-3 text-sm font-semibold text-on-danger"
             : "w-11 text-ink-muted hover:text-ink md:w-9"

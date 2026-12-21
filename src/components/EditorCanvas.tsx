@@ -25,7 +25,6 @@ export default function EditorCanvas() {
   );
   const aiAfterId = useAppSelector((s) => s.ui.aiAfterId);
   const canEdit = useAppSelector(selectCanEdit);
-  const sidebarCollapsed = useAppSelector((s) => s.ui.sidebarCollapsed);
   const blocks = useAppSelector(selectActivePageBlocks);
   const activePage = useAppSelector((state) =>
     state.pages.list.find((p) => p.id === state.pages.activePageId),
@@ -100,48 +99,48 @@ export default function EditorCanvas() {
     <>
       {/* The whole desk beside the page list scrolls, so the wheel works next to
           the sheet too. The padding keeps room for the sidebar button on the left
-          and, from xl up, for PageActions on the right. */}
-      <div
-        className={`flex-1 overflow-auto bg-sheet md:bg-transparent ${
-          sidebarCollapsed ? "md:px-20 xl:px-48" : "md:pr-6 xl:pr-48"
-        }`}
-      >
+          and, from xl up, for PageActions on the right. With the page list
+          closed, the left padding centres the sheet (56rem wide): `margin: auto`
+          can't be animated. */}
+      <div className="flex-1 overflow-auto bg-sheet md:bg-transparent md:pl-[calc((1-var(--sidebar-open))*max(5rem,(100vw-56rem)/2))] md:pr-[calc(5rem-var(--sidebar-open)*3.5rem)] xl:pr-48">
         {/* The sheet of paper. It must stay a direct child of the scrolling div:
             the slash menu measures against both. The ::before is the margin line;
             the drag handles sit between it and the text, so keep that gap. */}
         <div
           data-editor-column
-          className={`relative min-h-full max-w-4xl bg-sheet pb-24 pl-12 pr-5 pt-16 before:absolute before:bottom-0 before:top-13 before:left-[34px] before:w-px before:bg-margin-line md:mt-7 md:min-h-[calc(100%-1.75rem)] md:rounded-t-md md:pl-20 md:pr-10 md:shadow-sheet md:before:left-9 md:before:top-0 lg:pl-26 lg:pr-22 lg:before:left-15 ${
-            sidebarCollapsed ? "mx-auto" : ""
-          }`}
+          className="relative min-h-full max-w-4xl bg-sheet pb-24 pl-12 pr-5 pt-16 before:absolute before:bottom-0 before:top-13 before:left-[34px] before:w-px before:bg-margin-line md:mt-7 md:min-h-[calc(100%-1.75rem)] md:rounded-t-md md:pl-20 md:pr-10 md:shadow-sheet md:before:left-9 md:before:top-0 lg:pl-26 lg:pr-22 lg:before:left-15"
         >
           <PageActions />
-          <div className="mb-5">
-            <PageTitle />
-          </div>
+          {/* The key makes a new element for each page, which replays the fade.
+              The sheet itself stays, so only the writing changes. */}
+          <div key={activePage.id} className="page-enter">
+            <div className="mb-5">
+              <PageTitle />
+            </div>
 
-          {/* Block list */}
-          <DragDropProvider
-            onDragEnd={handleOnDragEnd}
-            onDragStart={() => dispatch(closeSlashMenu())}
-          >
-            {blocks.map((block, index) => (
-              // The loader comes and goes inside the keyed group, so React keeps
-              // every block's element, and the caret in it, as they are.
-              <Fragment key={block.id}>
-                <SortableBlock
-                  index={index}
-                  block={block}
-                  focusAfterDeleteId={getFocusAfterDelete(blocks, index)}
-                  isOnlyBlock={blocks.length === 1}
-                />
-                {aiLoadingHere && block.id === aiAfterId && (
-                  <AILoadingIndicator />
-                )}
-              </Fragment>
-            ))}
-          </DragDropProvider>
-          {aiLoadingHere && !askingBlockExists && <AILoadingIndicator />}
+            {/* Block list */}
+            <DragDropProvider
+              onDragEnd={handleOnDragEnd}
+              onDragStart={() => dispatch(closeSlashMenu())}
+            >
+              {blocks.map((block, index) => (
+                // The loader comes and goes inside the keyed group, so React keeps
+                // every block's element, and the caret in it, as they are.
+                <Fragment key={block.id}>
+                  <SortableBlock
+                    index={index}
+                    block={block}
+                    focusAfterDeleteId={getFocusAfterDelete(blocks, index)}
+                    isOnlyBlock={blocks.length === 1}
+                  />
+                  {aiLoadingHere && block.id === aiAfterId && (
+                    <AILoadingIndicator />
+                  )}
+                </Fragment>
+              ))}
+            </DragDropProvider>
+            {aiLoadingHere && !askingBlockExists && <AILoadingIndicator />}
+          </div>
           {/* Always rendered: screen readers announce a change inside a status
               region, but often miss one that appears with its text already in it */}
           <p role="status" className="sr-only">

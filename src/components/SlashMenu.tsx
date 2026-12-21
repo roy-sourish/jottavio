@@ -73,8 +73,8 @@ export default function SlashMenu() {
         left: position.left,
         maxHeight: position.maxHeight,
       }}
-      className={`absolute z-20 w-72 overflow-y-auto rounded-[10px] border border-line bg-raised p-1.5 shadow-raised ${
-        position.above ? "-translate-y-full" : ""
+      className={`menu-enter absolute z-20 w-72 overflow-y-auto rounded-[10px] border border-line bg-raised p-1.5 shadow-raised ${
+        position.above ? "origin-bottom-left -translate-y-full" : "origin-top-left"
       }`}
       aria-label="Block type commands"
       role="listbox"

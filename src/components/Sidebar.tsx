@@ -27,7 +27,7 @@ export default function Sidebar() {
         type="button"
         disabled={!canEdit}
         onClick={handleCreate}
-        className="mt-2.5 flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-accent hover:bg-desk-hover disabled:cursor-not-allowed disabled:opacity-40 md:min-h-10"
+        className="mt-2.5 flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-accent transition-colors hover:bg-desk-hover disabled:cursor-not-allowed disabled:opacity-40 md:min-h-10"
       >
         <PlusIcon />
         New page

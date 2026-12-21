@@ -6,7 +6,7 @@ import { downloadTextFile } from "../utils/download";
 import { CopyIcon, DownloadIcon } from "./Icons";
 
 const BUTTON =
-  "flex size-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium text-ink-muted hover:bg-tint hover:text-ink md:size-10 xl:w-auto xl:justify-start xl:px-3 xl:hover:bg-desk-hover";
+  "flex size-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium text-ink-muted transition-colors hover:bg-tint hover:text-ink md:size-10 xl:w-auto xl:justify-start xl:px-3 xl:hover:bg-desk-hover";
 
 /**
  * Page-level actions: download or copy the page as Markdown.

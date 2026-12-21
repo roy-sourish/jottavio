@@ -7,6 +7,32 @@
 @import "@fontsource-variable/literata/wght-italic.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 
+/* 1 while the page list is open, 0 while it is closed. Registered as a number so
+   the browser can animate it. Everything that moves with the list is calculated
+   from it, so the parts stay in step. The positions themselves have no
+   transition: some depend on the window's width and would lag behind a resize. */
+@property --sidebar-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Typing, the caret and the slash menu's highlight never animate: a delay there
+   feels like lag. */
+:root {
+  --motion-fast: 180ms; /* hover */
+  --motion-medium: 280ms; /* menu, page change */
+  --motion-slow: 360ms; /* page list, theme */
+  --motion-ease: cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0s;
+    --motion-medium: 0s;
+    --motion-slow: 0s;
+  }
+}
+
 /* Colours are named by their job, not their shade. A theme only changes the
    values here, so components never need to know which theme is on. */
 :root {
@@ -74,6 +100,10 @@
   --shadow-sheet: var(--sheet-shadow);
   --shadow-raised: var(--raised-shadow);
 
+  /* What transition-colors and the other transition utilities use */
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--motion-ease);
+
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Literata Variable", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", Consolas, monospace;
@@ -117,6 +147,44 @@
 .Toastify .Toastify__close-button {
   color: var(--ink-muted);
   opacity: 1;
+}
+
+/* Not `none`: Toastify waits for the animation to end before removing a toast */
+@media (prefers-reduced-motion: reduce) {
+  .Toastify .Toastify--animate {
+    animation-duration: 1ms;
+  }
+}
+
+/* Only a fade: moving the text would make the slash menu measure it wrongly */
+.page-enter {
+  animation: fade-in var(--motion-medium) var(--motion-ease);
+}
+/* scale, not transform: `translate` already places the menu above the line */
+.menu-enter {
+  animation: menu-in var(--motion-medium) var(--motion-ease);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* The theme change: a picture of the old screen fades into the new one. See
+   applyTheme in utils/theme.ts. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-slow);
+}
+/* The pictures lie on top of the page and would swallow clicks */
+::view-transition {
+  pointer-events: none;
 }
 
 /* The AI loader. Each part rests in its finished state (line drawn, pen at the
