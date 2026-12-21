@@ -1,0 +1,35 @@
+name: CI
+
+# Pull requests are tested as merged with main. The run on main checks the
+# result of the merge itself.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The job only reads the code, so its token can't push or change anything.
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the older run. Runs on main finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:run
+      - run: npm run build

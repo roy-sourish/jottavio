@@ -1,5 +1,7 @@
 # Kiroku 記録
 
+[![CI](https://github.com/roy-sourish/kiroku/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/roy-sourish/kiroku/actions/workflows/ci.yml)
+
 A local-first, block-based note editor that runs in your browser.
 
 Your notes live in IndexedDB on your own machine. There are no accounts and no sync. The only thing that ever leaves the browser is an AI prompt, and only when you ask for one.
@@ -30,12 +32,13 @@ Your notes live in IndexedDB on your own machine. There are no accounts and no s
 | Drag & drop | `@dnd-kit/react` |
 | AI | Gemini, called from a Vercel serverless function (raw `fetch`, JSON mode + response schema) |
 | Testing | Vitest |
+| CI | GitHub Actions — lint, tests and build on every pull request |
 | Hosting | Vercel |
 | IDs | nanoid |
 
 ## Getting Started
 
-**Prerequisites:** Node.js and the [Vercel CLI](https://vercel.com/docs/cli) (`npm i -g vercel`).
+**Prerequisites:** Node.js 24 and the [Vercel CLI](https://vercel.com/docs/cli) (`npm i -g vercel`).
 
 ```bash
 npm install
@@ -109,9 +112,12 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 | 6 | AI integration — serverless proxy, validation, retry | ✅ Done |
 | 7 | Drag-and-drop reordering | ✅ Done |
 | 8 | Markdown export | ✅ Done |
-| — | Defect pass — persistence safety ✅, editor, AI hardening, UI, pre-deploy (see [`docs/BACKLOG.md`](docs/BACKLOG.md)) | In progress |
-| 9 | Polish — dedicated todo/code blocks, keyboard block moves, performance | Next |
-| 10 | Testing & deployment | Planned |
+| — | Defect pass — persistence safety, editor, AI hardening, UI, housekeeping (see [`docs/BACKLOG.md`](docs/BACKLOG.md)) | ✅ Done |
+| — | CI — lint, tests and build on every pull request | ✅ Done |
+| — | UI redesign | Next |
+| 9 | Polish — dedicated todo/code blocks, keyboard block moves, performance | Planned |
+| 10 | More tests, including end-to-end | Planned |
+| — | Pre-deploy safety (rate limit), then deployment | Planned |
 | V2 | Markdown import | Planned |
 
 ## Known Limitations
@@ -119,7 +125,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Todo and code blocks render as plain text for now.** There is no checkbox yet and code has no syntax highlighting; dedicated components are planned for Phase 9.
 - **Export is one-way for now.** Markdown import is planned for V2.
 - **Some formatting doesn't survive export:** empty blocks are skipped, and line breaks inside a heading become spaces (a Markdown heading is a single line).
-- **Test coverage is partial.** Tests cover the Markdown export pipeline and the browser side of AI generation; the other reducers, the server and end-to-end tests come in Phase 10.
+- **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, and part of the reducers and editor logic. The rest, and end-to-end tests, come in Phase 10.
 - **After a mouse drag, click the block to resume typing.** Text is preserved; the caret is not restored.
 - **Single-device only.** There is no sync, by design.
 - **One editing tab at a time.** If Kiroku is already open, a second tab opens read-only so the two can't overwrite each other.
