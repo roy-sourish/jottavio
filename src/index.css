@@ -1,5 +1,90 @@
 @import "tailwindcss";
 
+/* Self-hosted, so opening the app never contacts a font server.
+   opsz: Literata's version that adapts its letter shapes to the text size. */
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/literata/opsz.css";
+@import "@fontsource-variable/literata/wght-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* Colours are named by their job, not their shade. A theme only changes the
+   values here, so components never need to know which theme is on. */
+:root {
+  --desk: #e9e2d3; /* behind the sheet */
+  --desk-hover: #ded5c3;
+  --sheet: #fbf8f1; /* the page being written on */
+  --raised: #fffdf8; /* menus and toasts */
+  --tint: #f1ebdd; /* code blocks, hovered controls on the sheet */
+  --ink: #2b2622;
+  --ink-muted: #6b6258;
+  --line: #ddd4c3;
+  --margin-line: #c9d6cc; /* the notebook margin beside the text */
+  --accent: #2f5d50;
+  --accent-soft: #dce6dc; /* highlighted item */
+  --on-accent: #fbf8f1; /* text on an accent background */
+  --danger: #9b2c2c;
+  --on-danger: #fbf8f1;
+  --warning: #f3dfae;
+  --on-warning: #553c05;
+  --sheet-shadow:
+    0 1px 2px rgb(70 50 20 / 0.1), 0 12px 32px rgb(70 50 20 / 0.08);
+  --raised-shadow:
+    0 2px 6px rgb(70 50 20 / 0.12), 0 16px 40px rgb(70 50 20 / 0.18);
+}
+
+:root[data-theme="dark"] {
+  --desk: #191614;
+  --desk-hover: #2a2623;
+  --sheet: #23201d;
+  --raised: #2d2926;
+  --tint: #2c2824;
+  --ink: #ede6da;
+  --ink-muted: #ada396;
+  --line: #3a3530;
+  --margin-line: #35443d;
+  --accent: #8dbfa9;
+  --accent-soft: #2c3b35;
+  --on-accent: #191614;
+  --danger: #eba196;
+  --on-danger: #23201d;
+  --warning: #3d3118;
+  --on-warning: #f0d595;
+  --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.25);
+  --raised-shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.45);
+}
+
+/* Turns each name into Tailwind utilities: bg-desk, text-ink, border-line... */
+@theme inline {
+  --color-desk: var(--desk);
+  --color-desk-hover: var(--desk-hover);
+  --color-sheet: var(--sheet);
+  --color-raised: var(--raised);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-margin-line: var(--margin-line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --shadow-sheet: var(--sheet-shadow);
+  --shadow-raised: var(--raised-shadow);
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-desk text-ink;
+  }
+}
+
 [data-block-id]:empty:focus::before {
   content: attr(data-placeholder);
   color: #9ca3af;
