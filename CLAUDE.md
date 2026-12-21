@@ -8,7 +8,7 @@ Guidance for Claude Code in this repository. Detailed per-area notes live in `.c
 
 **Stack:** React 19 · TypeScript (strict) · Redux Toolkit · Tailwind 4 · Vite · `idb` · `nanoid` · `react-toastify` · `@dnd-kit/react` 0.5 · Vitest · Vercel
 
-**Environment:** Windows, PowerShell, solo developer. Remote: `github.com/roy-sourish/kiroku`.
+**Environment:** Windows, PowerShell, solo developer. Remote: `github.com/roy-sourish/jottavio`.
 
 ## Working with Roy
 

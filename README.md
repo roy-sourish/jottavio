@@ -1,6 +1,6 @@
 # Jottavio
 
-[![CI](https://github.com/roy-sourish/kiroku/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/roy-sourish/kiroku/actions/workflows/ci.yml)
+[![CI](https://github.com/roy-sourish/jottavio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/roy-sourish/jottavio/actions/workflows/ci.yml)
 
 A local-first, block-based note editor that runs in your browser.
 
