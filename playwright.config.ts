@@ -7,6 +7,8 @@ export default defineConfig({
   // Not .test.ts: Vitest would pick those up too.
   testMatch: "**/*.e2e.ts",
   reporter: "list",
+  // Every test has its own browser profile, so tests in one file can't clash.
+  fullyParallel: true,
 
   // A stray test.only would skip every other test and still pass.
   forbidOnly: Boolean(process.env.CI),
