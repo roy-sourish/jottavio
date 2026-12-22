@@ -2,9 +2,38 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The SVG is last, because browsers that can show both prefer the later one.
+         The PNGs are drawn by scripts/make-images.mjs. -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jottavio</title>
+    <meta
+      name="description"
+      content="A block editor for notes that stay in your browser."
+    />
+    <!-- The card shown when someone shares the link. Sites that build it don't run
+         our JavaScript, so it has to be here, and they need full addresses. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jottavio.vercel.app/" />
+    <meta property="og:title" content="Jottavio" />
+    <meta
+      property="og:description"
+      content="A block editor for notes that stay in your browser."
+    />
+    <meta
+      property="og:image"
+      content="https://jottavio.vercel.app/preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The Jottavio logo beside a note with a short to-do list."
+    />
+    <!-- X reads the tags above, but shows a small card without this one -->
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       // Sets the theme before the first paint, so dark mode never flashes white.
       // Same key and rule as src/utils/theme.ts: change both together.
