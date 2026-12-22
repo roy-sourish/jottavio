@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { memo, type KeyboardEvent } from "react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import type { Block as BlockData, BlockType } from "../types";
 import Block from "./Block";
@@ -30,7 +30,7 @@ interface SortableBlockProps {
   isOnlyBlock: boolean;
 }
 
-export default function SortableBlock({
+function SortableBlock({
   block,
   index,
   focusAfterDeleteId,
@@ -111,3 +111,8 @@ export default function SortableBlock({
     </div>
   );
 }
+
+// Typing changes one block, but the whole list re-renders with it. Every prop is
+// an id, a number, a boolean, or a block that keeps its reference until it
+// changes, so the default comparison skips all the others.
+export default memo(SortableBlock);
