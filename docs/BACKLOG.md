@@ -6,7 +6,7 @@
 2. ~~CI~~ ✅ (branch `ci/github-actions`): lint, tests and build on every pull request and on `main`, moved up from Phase 10 so it checks everything after it
 3. ~~UI redesign~~ ✅ (merged to `main`), before the polish and the E2E tests so neither is done twice
 4. ~~Phase 9: polish~~ ✅ (merged to `main`), then ~~Enter in to-dos and code blocks~~ ✅ (merged to `main`), before the E2E tests so they don't lock in the old behaviour
-5. Phase 10: tests (in progress)
+5. ~~Phase 10: tests~~ ✅ (merged to `main`)
 6. Group 6, which **blocks the deploy**: C1 is harmless only while the API isn't public
 7. Deploy, then the README GIF and live link
 
@@ -57,9 +57,9 @@ One PR each. The scenarios are listed in `.claude/rules/testing.md`.
 2. ~~Playwright setup: one test (type, reload, the text is still there) and its own CI job~~ ✅ (merged to `main`)
 3. ~~Persistence safety: C2, C3 and C4 can't come back unnoticed~~ ✅ (merged to `main`)
 4. The other browser scenarios, in three PRs:
-   - ~~Typing: slash menu, spaces, clearing a block, Enter in to-dos and code~~ ✅ (branch `test/browser-typing`)
-   - Content in and out: `/ai` with a fake reply, paste, export
-   - Moving blocks: mouse and keyboard drag, Alt+Up/Down, plus to-do tick, code language and long title
+   - ~~Typing: slash menu, spaces, clearing a block, Enter in to-dos and code~~ ✅ (merged to `main`)
+   - ~~Content in and out: `/ai` with a fake reply, paste, export~~ ✅ (merged to `main`)
+   - ~~Moving blocks: mouse and keyboard drag, Alt+Up/Down, plus to-do tick, code language and long title~~ ✅ (merged to `main`)
 
 ## Accessibility
 

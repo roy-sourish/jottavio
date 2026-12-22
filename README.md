@@ -127,7 +127,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Code blocks have no syntax highlighting yet.** Their language can be chosen and is written into the Markdown export.
 - **Export is one-way for now.** Markdown import is planned for V2.
 - **Some formatting doesn't survive export:** empty blocks are skipped, and line breaks inside a heading become spaces (a Markdown heading is a single line).
-- **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, the reducers and part of the editor logic. End-to-end tests cover saving (reloads, failed loads and saves, two open tabs) and typing (the slash menu, spaces, Enter). Dragging, pasting, `/ai` and export have no browser tests yet and come next in Phase 10.
+- **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, the reducers and part of the editor logic. End-to-end tests cover saving (reloads, failed loads and saves, two open tabs), typing (the slash menu, spaces, Enter), pasting, moving blocks with the mouse and the keyboard, export, and `/ai` with a fake reply, including that only the prompt leaves the browser. They run in Chromium only, and touch dragging and screen readers are checked by hand.
 - **Undo works inside one block.** Ctrl+Z reverses typing, but not a split, merge, move or delete. App-level undo is planned for V2.
 - **Single-device only.** There is no sync, by design.
 - **One editing tab at a time.** If Jottavio is already open, a second tab opens read-only so the two can't overwrite each other.

@@ -31,40 +31,45 @@ paths:
 - `note.ts` holds the helpers. `expectBlocks(page, [["todo [x]", "buy milk"]])` checks the type and exact text of every block, on disk **and** on the screen: the browser owns the text while typing, so a bug can change one and not the other.
 - `toHaveText()` ignores extra spaces. Compare `innerText` when spaces matter (`expectBlocks` does).
 - Tests run in parallel, also within one file, so a test must never rely on another one.
+- **During a drag, wait for the order on the screen to change** before the next step (`expectOnScreen` in `moving.e2e.ts`). It skips the empty copy the library puts in the block's place (`[data-dnd-placeholder]`).
+- **No test calls Gemini.** `holdReply` in `ai.e2e.ts` answers `/api/generate` in the page, and waits until the test says so, which leaves time to look at the loading state. The server has its own unit tests.
+- **The clipboard is private only without a window.** Headless Chromium keeps its own clipboard, but `--headed` or `--debug` uses the real one, so the paste and copy tests would replace what is on it. Copied text can come back with `\r\n` on Windows.
 - To prove one can fail, run the throwaway copy on another port (change it in `playwright.config.ts`).
 
-## Still to write (Phase 10 plan)
+## Scenarios (Phase 10 plan, all written)
 
 Unit and integration tests are done. `isProviderName` has no test of its own: the `/api/generate` route test already fails if it accepts anything.
 
 **E2E (Playwright)**
 1. ~~Type → reload → content persists.~~ ✅ `persistence.e2e.ts`
 2. ~~`/` → heading → block transforms.~~ ✅ `slashMenu.e2e.ts`
-3. `/ai` → loading → blocks appear after the trigger.
-4. Drag → order survives reload; Escape mid-drag changes nothing.
-5. Keyboard drag: Tab → Space → Arrow → Space.
-6. Export file content.
+3. ~~`/ai` → loading → blocks appear after the trigger; only the prompt is sent; a failure gives the prompt back.~~ ✅ `ai.e2e.ts`
+4. ~~Drag → order survives reload; Escape mid-drag changes nothing.~~ ✅ `moving.e2e.ts`
+5. ~~Keyboard drag: Tab → Space → Arrow → Space.~~ ✅ `moving.e2e.ts`
+6. ~~Export: file name and content, and the copy button.~~ ✅ `export.e2e.ts`
 7. ~~**Persistence safety:** a second tab is read-only and never writes; a save failure shows the banner and recovers; a load failure never overwrites stored notes.~~ ✅ `persistence.e2e.ts`
 8. ~~**Slash menu and whitespace**~~ ✅ `slashMenu.e2e.ts`, `typing.e2e.ts`:
    - `/h1` + Enter before, inside and after text, with and without a trailing space → the text is intact;
    - a mouse resting over the menu doesn't change the highlight while typing;
    - double and trailing spaces survive reload → edit → reload;
    - clearing a block brings the placeholder back, and undo/redo still work.
-9. **Paste** (checked by hand in Dec 2026; needs a real browser and clipboard):
-   - rich HTML pasted or dropped → only text, and the block's `innerText` equals the saved content;
+9. ~~**Paste**~~ ✅ `paste.e2e.ts` (dropping rich text with the mouse is still checked by hand):
+   - rich HTML pasted → only text, and the block's `innerText` equals the saved content;
    - `/h1` opens the menu after a rich multi-line paste;
    - text ending in a newline → no extra blank lines; pasted `<b>x</b>` shows literally;
-   - paste over a selection, undo, redo, reload.
+   - paste over a selection, undo, redo.
 
-10. **Phase 9** (checked by hand-run Playwright in Dec 2026):
+10. ~~**Phase 9**~~ ✅ `details.e2e.ts`, `moving.e2e.ts`:
    - a checked to-do and a code language survive reload;
    - Alt+Up/Down keeps the caret, stops at both ends, and follows the block on a long page;
-   - the caret returns after a drop, an Escape and a drop in place, with and without reduced motion;
-   - a touch drag reorders blocks; a long title wraps and refuses line breaks.
+   - the caret returns after a drop and after an Escape;
+   - a long title wraps and refuses line breaks.
 11. ~~**Enter in to-dos and code**~~ ✅ `typing.e2e.ts`, `slashMenu.e2e.ts` (undo and redo of lines in code are still checked by hand):
    - Enter at the start, middle and end of a checked to-do; on an empty one it becomes a paragraph;
    - in code: Enter adds a line, `/ai cats` + Enter sends nothing, `cd /` + Enter keeps the `/`;
    - Ctrl+Enter from the middle of code leaves it whole; `/h2` in an empty code block changes its type.
+
+**Still checked by hand:** a touch drag, dropping rich text with the mouse, a drop in place, a drag with reduced motion, undo of lines in code, a real input method (IME) and a screen reader.
 
 **CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Playwright has its own job, `Browser tests`, because it's slower. It blocks a merge only once it is in the ruleset too.
 

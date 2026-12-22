@@ -251,3 +251,17 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** While someone types, the browser owns the text and Redux keeps a copy. A bug can change one of them and not the other, and the unit tests only see the copy.
 - **Choice:** After real key presses, each test compares every block's type and exact text in IndexedDB, and the text on the screen as well. To prove the tests work, I broke the app in 16 ways, one copy each, and every break made a test fail. One needed two changes: Chromium keeps extra spaces in `plaintext-only` elements by itself, so removing our `pre-wrap` alone did nothing. Cost: the tests find blocks by `data-block-id`, because blocks have no accessible name yet.
 - **Rejected:** Playwright's `toHaveText`, because it ignores extra spaces, which is the very bug to catch. Repeating every rule here, because the unit tests already cover the rules, and faster.
+
+## Phase 10: Fake the AI's reply, watch everything that is sent
+
+- **Problem:** The app promises that only the `/ai` prompt leaves the browser, and nothing checked that. Paste and export were only checked by hand.
+- **Cause:** The unit tests replace `fetch`, so they see the one request they expect. They can't notice a second one, or data added by another part of the app.
+- **Choice:** The test answers `/api/generate` itself, and records every request that carries data or goes to another site. There must be exactly one, holding the prompt and the provider's name. Paste goes through the browser's real clipboard with Ctrl+V, and export reads the downloaded file. 15 breaks on purpose were all caught. Cost: a change in our server's reply format wouldn't be noticed here, only by the types both sides share.
+- **Rejected:** Calling Gemini for real, because it costs money, gives a different answer each time and needs the key on CI. Sending a made-up paste event, because the browser doesn't insert anything for one, so it would only test our own handler.
+
+## Phase 10: Drag for real, one visible step at a time
+
+- **Problem:** Dragging, Alt+Up/Down and small things like a to-do's tick were only checked by hand. If a drop isn't passed on to the store, the screen looks right until the next reload.
+- **Cause:** During a drag the library moves the real elements, and Redux only hears about it at the end. The screen and the saved note agree only if our code passes it on, and a unit test can't see the screen.
+- **Choice:** Move the mouse and press the keys for real, and wait until the new order shows on the screen before the next step. Then compare the disk, reload and compare again. Of 14 breaks on purpose, 13 were caught. The last one does no lasting harm: the library gives focus back to the handle by itself. One test had to be turned around, because with Alt+Up the caret already scrolls the page, so it passed without our scrolling. Cost: the test knows the library's attribute for the empty copy it leaves in the block's place.
+- **Rejected:** Fixed pauses between the steps, because they are slow and still fail on a busy machine. Calling the drop handler directly, because the mistakes happen between the library and our code.
