@@ -39,7 +39,7 @@ See **Done** below. Still to check by hand: the slash menu with a real screen re
 | C1 | 🔴 | The prompt cap is merged, and the rate limit rule is live in Vercel's firewall. **Still to do:** check it on the first deploy: the 21st request within 10 minutes gets a 429, also through variants of the URL such as a trailing slash, and the toast is readable. The rule is written down in `.claude/rules/ai.md` |
 | — | 🟡 | The length of Gemini's reply has no token limit, and with billing on, output costs more than input. Before turning billing on: set a reply limit, and a monthly spend cap in AI Studio |
 | — | | Link preview: the tags and the image are in. **Still to do:** after the first deploy, share the real link once and look at the card. It uses `jottavio.vercel.app`, which is on the Vercel project but has no deployment yet |
-| — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
+| — | | First deploy: the production key is set, and merging to `main` deploys. **Still to do:** check the live site, logged out: it opens, `/ai` works, and the checks for C1 and the link preview |
 | — | | README: live link + demo GIF |
 
 ## UI redesign ✅ (merged to `main`)
