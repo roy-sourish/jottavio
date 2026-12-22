@@ -223,3 +223,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** The menu opens on a `/` after a space, which is common in code, and Enter then picks its first item. The bug was there before, but Enter is now the normal key in code.
 - **Choice:** In code the menu opens only when `/` is the only text, and `/ai` never runs, so code is never sent to Gemini by accident. This changes the locked slash menu contract. Cost: `/` can't insert a block from inside code that has text.
 - **Rejected:** Never opening it in code, because an empty code block that is alone on its page could then not be changed into anything else.
+
+## Phase 10: Find the gaps by breaking the code
+
+- **Problem:** 417 tests passed, but nobody knew what they protected. `debounce` could stop saving anything, or C2 could come back, and CI stayed green.
+- **Cause:** Tests were written along with each fix, so older code was skipped. A passing suite only speaks for the code it checks.
+- **Choice:** Break the code on purpose, one change at a time, and see whether a test fails (mutation testing, done by hand). The unit gaps are closed first. Saving, reloading and tab locks will be tested in a real browser with Playwright. Cost: those tests are slower and need their own CI job, and the breaks were picked by hand, so others may still go unnoticed.
+- **Rejected:** Trusting a coverage number, because it counts lines that ran, not results that were checked. A fake IndexedDB and fake locks in Vitest, because they show the code works with our imitation of a browser, and C2 happened between the parts, not inside one.

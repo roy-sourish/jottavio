@@ -117,7 +117,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 | — | CI — lint, tests and build on every pull request | ✅ Done |
 | — | UI redesign — "pen & paper" look, dark mode, motion | ✅ Done |
 | 9 | Polish — to-do checkboxes, code languages, keyboard block moves, performance | ✅ Done |
-| 10 | More tests, including end-to-end | Next |
+| 10 | More tests, including end-to-end | In progress |
 | — | Pre-deploy safety (rate limit), then deployment | Planned |
 | V2 | Markdown import | Planned |
 
@@ -126,7 +126,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Code blocks have no syntax highlighting yet.** Their language can be chosen and is written into the Markdown export.
 - **Export is one-way for now.** Markdown import is planned for V2.
 - **Some formatting doesn't survive export:** empty blocks are skipped, and line breaks inside a heading become spaces (a Markdown heading is a single line).
-- **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, and part of the reducers and editor logic. The rest, and end-to-end tests, come in Phase 10.
+- **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, the reducers and part of the editor logic. The browser side (saving, reloading, dragging, pasting) has no automated tests yet; end-to-end tests come next in Phase 10.
 - **Undo works inside one block.** Ctrl+Z reverses typing, but not a split, merge, move or delete. App-level undo is planned for V2.
 - **Single-device only.** There is no sync, by design.
 - **One editing tab at a time.** If Jottavio is already open, a second tab opens read-only so the two can't overwrite each other.
