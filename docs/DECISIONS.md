@@ -230,3 +230,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** Tests were written along with each fix, so older code was skipped. A passing suite only speaks for the code it checks.
 - **Choice:** Break the code on purpose, one change at a time, and see whether a test fails (mutation testing, done by hand). The unit gaps are closed first. Saving, reloading and tab locks will be tested in a real browser with Playwright. Cost: those tests are slower and need their own CI job, and the breaks were picked by hand, so others may still go unnoticed.
 - **Rejected:** Trusting a coverage number, because it counts lines that ran, not results that were checked. A fake IndexedDB and fake locks in Vitest, because they show the code works with our imitation of a browser, and C2 happened between the parts, not inside one.
+
+## Phase 10: One browser test, set up properly
+
+- **Problem:** Nothing checked that a note survives a reload. The unit tests run in Node, which has no IndexedDB, tab lock or `contentEditable`.
+- **Cause:** Saving and loading only meet in a real browser. C2 lost notes between those two parts, so testing each one alone can't catch it.
+- **Choice:** Playwright runs the built app in its own pinned Chromium. The test types, waits until the text is in IndexedDB, reloads, and looks for the text. Breaking saving or loading on purpose makes it fail. Cost: the test knows the database's name and key, and Firefox and Safari aren't covered.
+- **Rejected:** A fixed pause before the reload, because it is slow and still fails on a busy machine. Reloading at once, because it races the 500 ms save delay. Automatic retries, because they hide timing bugs. The dev server, because it isn't what ships.

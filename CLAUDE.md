@@ -6,7 +6,7 @@ Guidance for Claude Code in this repository. Detailed per-area notes live in `.c
 
 **Jottavio** (called Kiroku until Dec 2026) is a local-first, Notion-style block editor and Roy's portfolio project for an AI-frontend role. Notes live in IndexedDB and never leave the browser. The one exception is `/ai`: the prompt (only the prompt) goes through a Vercel serverless proxy to **Gemini 3.5 Flash-Lite**. The codebase does not use the Claude API.
 
-**Stack:** React 19 · TypeScript (strict) · Redux Toolkit · Tailwind 4 · Vite · `idb` · `nanoid` · `react-toastify` · `@dnd-kit/react` 0.5 · Vitest · Vercel
+**Stack:** React 19 · TypeScript (strict) · Redux Toolkit · Tailwind 4 · Vite · `idb` · `nanoid` · `react-toastify` · `@dnd-kit/react` 0.5 · Vitest · Playwright · Vercel
 
 **Environment:** Windows, PowerShell, solo developer. Remote: `github.com/roy-sourish/jottavio`.
 
@@ -40,10 +40,11 @@ Small fixes: skip the quiz and keep the record to one line.
 ```bash
 npm run dev       # Vite only, :5173. /api routes 404 here: UI work only
 vercel dev        # UI + /api together on :3000. Use for anything AI-related
-npm run build     # tsc -b over 3 TS projects, then vite build
+npm run build     # tsc -b over 4 TS projects, then vite build
 npm run lint      # ESLint with type info (must be 0 problems)
 npm test          # Vitest watch
 npm run test:run  # Vitest once. Run before every commit
+npm run test:e2e  # Playwright: builds the app, serves it on :4173, tests it in Chromium
 ```
 
 `GEMINI_API_KEY` lives in Vercel's env store (`vercel env add`), never in a committed file, never in a `VITE_` variable, never under `src/`. Restart `vercel dev` after changing env vars. (Vercel doesn't allow *sensitive* vars in Development, so the key is a regular var there.) Never log the key (it has leaked twice): log presence only.
@@ -65,7 +66,7 @@ npm run test:run  # Vitest once. Run before every commit
 | `server/` | Vercel | logic the routes import; holds the key |
 | `shared/` | both | types/constants both sides need |
 
-Three TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `tsconfig.node.json` (Vite config). Root `tsconfig.json` only lists references. **Never add `"node"` types to the app config**: it would hide the `process`-in-browser error that guards the boundary. The server config has no `"DOM"` lib for the same reason.
+Four TS projects: `tsconfig.app.json` (DOM), `tsconfig.server.json` (Node), `tsconfig.node.json` (Vite config), `tsconfig.e2e.json` (browser tests: Node and DOM). Root `tsconfig.json` only lists references. **Never add `"node"` types to the app config**: it would hide the `process`-in-browser error that guards the boundary. The server config has no `"DOM"` lib for the same reason.
 
 **Browser layers:** UI (`components/`, `hooks/`) → Redux (`store/`) → Services (`services/`, `utils/`) → IndexedDB (`StorageService`) → `POST /api/generate`.
 
@@ -120,7 +121,7 @@ Each one has a reason; see the matching rule file for detail.
 
 - **Phases 1–9 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish.
 - **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 waits until just before the deploy.
-- **Phase 10 (tests), in progress:** the unit gaps are on `test/unit-gaps`. Still to do, one PR each: Playwright setup, persistence safety, the other browser scenarios.
+- **Phase 10 (tests), in progress:** the unit gaps are merged to `main`; the Playwright setup is on `test/playwright-setup`. Still to do, one PR each: persistence safety, the other browser scenarios.
 - **Next:** the rest of Phase 10 → group 6 (blocks the deploy) → deploy → V2 (Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 

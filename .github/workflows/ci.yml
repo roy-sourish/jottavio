@@ -33,3 +33,29 @@ jobs:
       - run: npm run lint
       - run: npm run test:run
       - run: npm run build
+
+  # Its own job, so the slower browser tests don't hold up the checks above.
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      # --with-deps adds the system libraries Chromium needs on Linux.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      # The trace shows each step of a failed test.
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: playwright-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
