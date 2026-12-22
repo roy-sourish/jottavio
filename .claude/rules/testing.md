@@ -11,7 +11,7 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 466 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `enterKey`, `blockMove`, `codeLanguages`, `debounce`, `BlockEngine`, `pageSlice` (`addBlock`, `moveBlock`, `insertAIBlocks`, `deletePage`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session, `/ai` prompt rules, `filterCommands`), `GeminiProvider` (model check, error kinds), `AIService` (retries, time limits, with a fake provider), `blockValidator`, the `/api/generate` route, `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Current suite: 466 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `displayTitle`, `menuPlacement`, `theme`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `enterKey`, `blockMove`, `codeLanguages`, `debounce`, `BlockEngine`, `pageSlice` (`addBlock`, `moveBlock`, `insertAIBlocks`, `deletePage`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session, `/ai` prompt rules, `filterCommands`), `GeminiProvider` (model check, error kinds), `AIService` (retries, time limits, with a fake provider), `blockValidator`, the `/api/generate` route, `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
 - Route tests live in `server/` (`generateRoute.test.ts`), not `api/`: every file in `api/` becomes a public URL.
 - Fake timers don't control `AbortSignal.timeout`: pass tiny real limits instead (see `AIService.test.ts`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
@@ -68,9 +68,10 @@ Unit and integration tests are done. `isProviderName` has no test of its own: th
    - Enter at the start, middle and end of a checked to-do; on an empty one it becomes a paragraph;
    - in code: Enter adds a line, `/ai cats` + Enter sends nothing, `cd /` + Enter keeps the `/`;
    - Ctrl+Enter from the middle of code leaves it whole; `/h2` in an empty code block changes its type.
+12. ~~**Icons and link preview:** every image named in `index.html` exists, at the size the page states.~~ ✅ `pageHead.e2e.ts`
 
-**Still checked by hand:** the firewall's rate limit (only exists on a deployment), a touch drag, dropping rich text with the mouse, a drop in place, a drag with reduced motion, undo of lines in code, a real input method (IME) and a screen reader.
+**Still checked by hand:** the firewall's rate limit and the real link preview card (both need a deployment), a touch drag, dropping rich text with the mouse, a drop in place, a drag with reduced motion, undo of lines in code, a real input method (IME) and a screen reader.
 
-**CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Playwright has its own job, `Browser tests`, because it's slower. It blocks a merge only once it is in the ruleset too.
+**CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Playwright has its own job, `Browser tests`, because it's slower. The ruleset requires it by that name too.
 
 **Targets:** >80% coverage on services, >60% overall; 0 ESLint errors; 0 TS errors.

@@ -272,3 +272,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** The route only checked that the prompt wasn't empty. It also can't count requests by itself: serverless functions come and go and share no memory.
 - **Choice:** Prompts stop at 2,000 characters. The server's check is the guard, and the browser's keeps a note pasted by mistake from being sent. A Vercel firewall rule allows 20 requests per 10 minutes per IP and answers before our code runs. Cost: the rule lives in Vercel and not in git, counts per region, and can only be tested on a deployment.
 - **Rejected:** Upstash Redis with a daily limit per visitor. The free Gemini quota is about 15 to 20 requests a day for everyone together, so a limit would share it out but not make it bigger. In V2 users bring their own key or use OpenCode. Until then one visitor can use up the day's quota. Vercel's rate limit SDK, because it still needs a rule in the firewall and adds a package.
+
+## Link preview: Tags in `index.html`, images in git
+
+- **Problem:** A shared link would show only an address, with no card. Browsers that can't show an SVG icon, and the iPhone home screen, had no icon of ours.
+- **Cause:** `index.html` had no description or Open Graph tags, and the only icon was an SVG. Many sites that build a card don't run JavaScript, so they would only see "Opening your notes…".
+- **Choice:** The tags are in `index.html`, with full addresses because another site reads them. A script draws the card and two PNG icons from the favicon and the app's colours. It's run by hand and the images are committed. A browser test checks that each one exists at the stated size. Cost: a new domain means editing the tags, and a changed card needs the script run again. The real card can only be checked after the deploy.
+- **Rejected:** Setting the tags from React, because those sites would never see them. A screenshot of the app, because its text is too small to read in a card. An image made per request, because every link shows the same card. Drawing the images on every build, because each system draws text a little differently, so the files would keep changing.

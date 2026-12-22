@@ -80,6 +80,6 @@ This is Git Bash quoting: Windows PowerShell 5.1 strips the inner quotes. The Ho
 
 | ID | Problem |
 |---|---|
-| C1 | The prompt cap is done. The firewall rule is staged but not published, and can only be tested once the app is deployed. |
+| C1 | The prompt cap and the firewall rule are live, but the rule can only be tested once the app is deployed. |
 
 Use `vercel dev` (:3000) for any work here.

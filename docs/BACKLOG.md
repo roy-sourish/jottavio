@@ -22,7 +22,7 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 ## 3. AI pipeline hardening ✅ (merged to `main`)
 
-See **Done** below. C1 (rate limit and prompt length cap) is in group 6: its firewall rule must be published and checked with the first deploy.
+See **Done** below. C1 (rate limit and prompt length cap) is in group 6: its rate limit still has to be checked on the first deploy.
 
 ## 4. UI fixes ✅ (merged to `main`)
 
@@ -36,9 +36,9 @@ See **Done** below. Still to check by hand: the slash menu with a real screen re
 
 | ID | Sev | Item |
 |---|---|---|
-| C1 | 🔴 | The prompt cap is done, and the rate limit rule is staged in Vercel's firewall (branch `fix/ai-rate-limit`). **Still to do:** publish it with `vercel firewall publish`, then check it on the first deploy: the 21st request within 10 minutes gets a 429, also through variants of the URL such as a trailing slash, and the toast is readable. The rule is written down in `.claude/rules/ai.md` |
+| C1 | 🔴 | The prompt cap is merged, and the rate limit rule is live in Vercel's firewall. **Still to do:** check it on the first deploy: the 21st request within 10 minutes gets a 429, also through variants of the URL such as a trailing slash, and the toast is readable. The rule is written down in `.claude/rules/ai.md` |
 | — | 🟡 | The length of Gemini's reply has no token limit, and with billing on, output costs more than input. Before turning billing on: set a reply limit, and a monthly spend cap in AI Studio |
-| — | | No meta/Open Graph tags. The favicon is SVG only: add a PNG fallback for older Safari and an iPhone home-screen icon |
+| — | | Link preview: the tags and the image are in. **Still to do:** after the first deploy, share the real link once and look at the card. It uses `jottavio.vercel.app`, which is on the Vercel project but has no deployment yet |
 | — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
 | — | | README: live link + demo GIF |
 
@@ -135,4 +135,5 @@ V2 let users bring their own API key, or use OpenCode, for `/ai`. Today every vi
 | — | The slash menu opens in code only when `/` is the only text. Before: Enter after `cd /` deleted the `/` and added a block | `fix(editor): keep the slash menu out of code` |
 | — | Unit tests for moving blocks, late AI replies, deleting pages, `debounce`, the slash search and new blocks. Before: `debounce` could stop saving anything and all tests still passed | `test(store): cover moves, AI inserts and page deletes`, `test(utils): cover debounce`, `test(services): cover new blocks and the slash search` |
 | C1 (part) | `/ai` prompts over 2,000 characters are refused, by the browser before sending and by the server. Before: a 4,000,000-character prompt went to Gemini | `fix(ai): cap the prompt length` |
+| — | A shared link shows a card with the logo, a line about the app and a small note. PNG icons for browsers without SVG icons and for the iPhone home screen | `feat(ui): add a link preview card and PNG icons` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
