@@ -121,7 +121,7 @@ Each one has a reason; see the matching rule file for detail.
 
 - **Phases 1–9 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish.
 - **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 waits until just before the deploy.
-- **Phase 10 (tests), in progress:** the unit gaps are merged to `main`; the Playwright setup is on `test/playwright-setup`. Still to do, one PR each: persistence safety, the other browser scenarios.
+- **Phase 10 (tests), in progress:** the unit gaps and the Playwright setup are merged to `main`; the persistence safety tests are on `test/persistence-safety`. Still to do: the other browser scenarios.
 - **Next:** the rest of Phase 10 → group 6 (blocks the deploy) → deploy → V2 (Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 

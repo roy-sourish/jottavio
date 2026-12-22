@@ -237,3 +237,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** Saving and loading only meet in a real browser. C2 lost notes between those two parts, so testing each one alone can't catch it.
 - **Choice:** Playwright runs the built app in its own pinned Chromium. The test types, waits until the text is in IndexedDB, reloads, and looks for the text. Breaking saving or loading on purpose makes it fail. Cost: the test knows the database's name and key, and Firefox and Safari aren't covered.
 - **Rejected:** A fixed pause before the reload, because it is slow and still fails on a busy machine. Reloading at once, because it races the 500 ms save delay. Automatic retries, because they hide timing bugs. The dev server, because it isn't what ships.
+
+## Phase 10: Prove that notes can't be lost again
+
+- **Problem:** C2, C3 and C4 could each lose notes. They were fixed, but only hand checks covered the full behaviour in a browser, so a later change could bring one back.
+- **Cause:** Each bug needs something that rarely happens: a failed load, a failed save or a second tab. Normal use, and the reload test, never reach them.
+- **Choice:** One browser test per bug. The test makes the browser's own IndexedDB calls throw. To show nothing was saved, it moves the page's clock past the 500 ms save delay and then reads the disk. Putting each old bug back makes its test fail. Cost: the error is faked, so a disk that is really full isn't tested.
+- **Rejected:** A "fail now" switch in the app, because test code would ship to users. Checking the disk straight away, because the save hasn't had time to happen, so the test would pass even with the bug.
