@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MAX_PROMPT_LENGTH } from "../../shared/prompt";
 import { generateBlocks } from "./AIClient";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -28,6 +29,21 @@ describe("generateBlocks (browser client)", () => {
       Response.json({ error: "prompt is required" }, { status: 400 }),
     );
     await expect(call()).rejects.toThrow(/^prompt is required$/);
+  });
+
+  // C1: a long prompt is probably a pasted note, so it must stay in the browser
+  it("never sends a prompt that is too long", async () => {
+    const tooLong = "x".repeat(MAX_PROMPT_LENGTH + 1);
+    await expect(generateBlocks(tooLong, "gemini")).rejects.toThrow(
+      "That prompt is too long for the AI. The limit is 2000 characters.",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sends a prompt of exactly the limit", async () => {
+    fetchMock.mockResolvedValue(Response.json({ blocks: [] }));
+    await generateBlocks("x".repeat(MAX_PROMPT_LENGTH), "gemini");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   // M2: none of these bodies is our { error } shape, so the user must get a

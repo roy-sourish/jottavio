@@ -1,3 +1,4 @@
+import { isPromptTooLong, PROMPT_TOO_LONG_MESSAGE } from "../../shared/prompt";
 import type { ProviderName } from "../../shared/providers";
 import type { BlockIntent } from "../../shared/types";
 
@@ -18,6 +19,9 @@ export async function generateBlocks(
   prompt: string,
   provider: ProviderName,
 ): Promise<BlockIntent[]> {
+  // Checked before anything is sent: it may be a private note pasted by mistake
+  if (isPromptTooLong(prompt)) throw new Error(PROMPT_TOO_LONG_MESSAGE);
+
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   let response: Response;
   try {
