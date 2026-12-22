@@ -7,13 +7,16 @@ import type { BlockIntent } from "../../shared/types";
 // never answers.
 const TIMEOUT_MS = 35_000;
 const TIMEOUT_MESSAGE = "The AI took too long to answer. Please try again.";
+const TOO_MANY_MESSAGE =
+  "Too many AI requests. Please wait a few minutes and try again.";
 
 /**
  * Asks our own /api/generate route for blocks.
  *
  * Every error thrown here ends up in a toast, so every message must make sense
  * to a user. Our route always replies with JSON, but it isn't the only thing that
- * can answer: on a timeout or a bad URL the hosting platform sends its own page.
+ * can answer: on a timeout, a bad URL or too many requests the hosting platform
+ * sends its own page.
  */
 export async function generateBlocks(
   prompt: string,
@@ -45,10 +48,12 @@ export async function generateBlocks(
   if (signal.aborted && !("blocks" in data)) throw new Error(TIMEOUT_MESSAGE);
 
   if (!response.ok) {
+    if (typeof data.error === "string") throw new Error(data.error);
+    // Our route always explains its own 429 (Gemini's limit), so this one came
+    // from the rate limit in Vercel's firewall, which answers before our code.
+    if (response.status === 429) throw new Error(TOO_MANY_MESSAGE);
     throw new Error(
-      typeof data.error === "string"
-        ? data.error
-        : `The AI service failed (${response.status}). Please try again.`,
+      `The AI service failed (${response.status}). Please try again.`,
     );
   }
 

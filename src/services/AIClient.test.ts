@@ -31,6 +31,13 @@ describe("generateBlocks (browser client)", () => {
     await expect(call()).rejects.toThrow(/^prompt is required$/);
   });
 
+  it("keeps our route's own 429 message: Gemini's limit isn't the firewall's", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ error: "The AI has reached its usage limit." }, { status: 429 }),
+    );
+    await expect(call()).rejects.toThrow(/^The AI has reached its usage limit\.$/);
+  });
+
   // C1: a long prompt is probably a pasted note, so it must stay in the browser
   it("never sends a prompt that is too long", async () => {
     const tooLong = "x".repeat(MAX_PROMPT_LENGTH + 1);
@@ -54,6 +61,10 @@ describe("generateBlocks (browser client)", () => {
     ["empty 500", () => new Response(null, { status: 500 }), "The AI service failed (500). Please try again."],
     ["JSON null 502", () => Response.json(null, { status: 502 }), "The AI service failed (502). Please try again."],
     ["non-string error 502", () => Response.json({ error: { code: 1 } }, { status: 502 }), "The AI service failed (502). Please try again."],
+    // C1: the firewall answers instead of our route, in a format we don't control
+    ["HTML 429", () => html(429), "Too many AI requests. Please wait a few minutes and try again."],
+    ["empty 429", () => new Response(null, { status: 429 }), "Too many AI requests. Please wait a few minutes and try again."],
+    ["non-string error 429", () => Response.json({ error: { code: "429" } }, { status: 429 }), "Too many AI requests. Please wait a few minutes and try again."],
     ["HTML 200", () => html(200), "The AI service sent an unexpected response. Please try again."],
     ["200 without blocks", () => Response.json({}), "The AI service sent an unexpected response. Please try again."],
   ])("%s → readable message", async (_name, response, message) => {
