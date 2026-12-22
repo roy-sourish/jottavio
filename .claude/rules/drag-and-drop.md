@@ -36,7 +36,7 @@ The action is intent-shaped, so the reducer doesn't depend on the drag library. 
 ## Gotchas and limits
 
 - Type the handler with `DragEndEvent` (`import type`). An untyped `event` is implicit `any` and fails the build.
-- **The caret:** pressing the handle takes focus before the drag starts, so `EditorCanvas` reads the caret on `pointerdown` and restores it when `manager.dragOperation.status.idle`. `onDragEnd` is too early, and `isDropping` is skipped for a cancelled drag with reduced motion. A keyboard drag keeps focus on the handle.
+- **The caret:** pressing the handle takes focus before the drag starts, so `EditorCanvas` reads the caret on `pointerdown` and restores it when `manager.dragOperation.status.idle`. `onDragEnd` is too early, and `isDropping` is skipped for a cancelled drag with reduced motion. A keyboard drag keeps focus on the handle: the library also puts it back there itself, so no test notices if our check for it breaks.
 - On touch, a drag starts after holding the handle for 250 ms (the library's default), so a swipe still scrolls.
 - `useSortable({ disabled })` doesn't set the HTML `disabled` attribute; set it on the button yourself.
 - **Accepted limitations:**

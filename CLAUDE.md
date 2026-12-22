@@ -119,10 +119,10 @@ Each one has a reason; see the matching rule file for detail.
 
 ## Status (Dec 2026)
 
-- **Phases 1–9 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish.
+- **Phases 1–10 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish, tests.
 - **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 waits until just before the deploy.
-- **Phase 10 (tests), in progress:** the unit gaps, the Playwright setup and the persistence safety tests are merged to `main`; the typing tests are on `test/browser-typing`, and those for `/ai`, paste and export on `test/browser-content`. Still to do: the browser tests for moving blocks.
-- **Next:** the rest of Phase 10 → group 6 (blocks the deploy) → deploy → V2 (Markdown import, app-level undo/redo).
+- **Phase 10 (tests):** the unit gaps, the Playwright setup and the persistence safety tests are merged to `main`. The other browser tests are on three stacked branches, to merge in this order: `test/browser-typing`, `test/browser-content`, `test/browser-moving`.
+- **Next:** group 6 (blocks the deploy) → deploy → V2 (Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest
