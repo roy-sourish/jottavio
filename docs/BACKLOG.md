@@ -47,7 +47,7 @@ See **Done** below.
 
 ## Phase 9: Polish (after the redesign)
 
-Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (`language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · drag handles on touch screens (they only appear on hover) · app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · wrap long page titles (the title is a one-line `<input>`, so a long one is cut off at the edge of the sheet) · virtualise the block list for 100+ blocks.
+Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (`language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · drag handles on touch screens (they only appear on hover) · wrap long page titles (the title is a one-line `<input>`, so a long one is cut off at the edge of the sheet) · virtualise the block list for 100+ blocks.
 
 ## Phase 10: Tests
 
@@ -55,7 +55,7 @@ See `.claude/rules/testing.md`.
 
 ## Later
 
-V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow keys between blocks (today the caret stops at a block's edge, since each block is its own `contentEditable`; plan: Left/Right at the ends of the text, Up/Down on the first/last *visible* line keeping the horizontal position, dividers selected on the way) · streaming + cancellation · LLM eval harness · Next.js App Router + Vercel AI SDK · local RAG (Transformers.js + IndexedDB) · cloud sync (notes are tied to one browser today) · desktop app (Tauri) idea.
+V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow keys between blocks (today the caret stops at a block's edge, since each block is its own `contentEditable`; plan: Left/Right at the ends of the text, Up/Down on the first/last *visible* line keeping the horizontal position, dividers selected on the way) · V2 app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · streaming + cancellation · LLM eval harness · Next.js App Router + Vercel AI SDK · local RAG (Transformers.js + IndexedDB) · cloud sync (notes are tied to one browser today) · desktop app (Tauri) idea.
 
 ## Known, accepted
 
