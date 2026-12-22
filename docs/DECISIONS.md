@@ -209,3 +209,17 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** A keystroke changes one block, but the block list re-rendered all of them. Almost all the time was script, not layout.
 - **Choice:** `React.memo` on `SortableBlock`. It works without extra code because every prop is an id, a number, a boolean, or a block that keeps its reference until it changes (Redux Toolkit's Immer does that). Measured on a production build with the CPU slowed 4×, from key press to painted frame: 54 → 19 ms at 100 blocks, 114 → 27 ms at 300, 405 → 67 ms at 1000. Cost: a new prop that is created on every render, such as an inline function, would silently undo it.
 - **Rejected:** Virtualisation for now. Blocks off screen would leave the page, which breaks Ctrl+F and puts the caret and dragging at risk, and 300 blocks no longer need it.
+
+## Enter: It depends on the block
+
+- **Problem:** Enter in a to-do started a plain paragraph, so every item of a list had to be made by hand. Enter in a code block jumped out of the code.
+- **Cause:** One rule served every type: split here, and the rest becomes a paragraph. That suits a heading, but a to-do is one item of a list, and a code block is a small document of its own.
+- **Choice:** A pure function (`utils/enterKey.ts`) decides, and `TextBlock` carries it out. A to-do starts another one, always unchecked because the new half is new work, and Enter on an empty one leaves the list. In code the browser adds the line break: that is an edit inside one block, which it does well and can undo. A new to-do changes our data, which the browser knows nothing about. Ctrl/Cmd+Enter leaves a code block. Cost: that key is hidden, and Chrome may undo several quickly typed lines at once.
+- **Rejected:** Leaving code by pressing Enter on blank lines at the end, because blank lines are normal in code and we would be guessing. Inserting the line break ourselves, because it is more code for the same result.
+
+## Slash menu: Only an empty code block opens it
+
+- **Problem:** Enter after `cd /` in a code block deleted the `/` and added a block below.
+- **Cause:** The menu opens on a `/` after a space, which is common in code, and Enter then picks its first item. The bug was there before, but Enter is now the normal key in code.
+- **Choice:** In code the menu opens only when `/` is the only text, and `/ai` never runs, so code is never sent to Gemini by accident. This changes the locked slash menu contract. Cost: `/` can't insert a block from inside code that has text.
+- **Rejected:** Never opening it in code, because an empty code block that is alone on its page could then not be changed into anything else.

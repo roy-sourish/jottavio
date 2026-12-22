@@ -42,7 +42,9 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 ## Keyboard
 
 - **Keys during IME composition are ignored** (`isComposing`, or `keyCode === 229` for Safari). Keep that check first in `handleKeyDown`, and add it to any new text block.
-- **Enter** (no Shift): split at the caret. The text after it moves to a new **paragraph** (whatever this block's type), and selected text is dropped. At the start of the text, an empty paragraph goes *above* instead, so this block keeps its type. If the text before the caret is `/ai <query>` and AI isn't loading, it triggers generation instead, and the text after the caret stays in the block.
+- **Enter** (no Shift): split at the caret. The text after it moves to a new block, and selected text is dropped. The new block is a **paragraph**, except after a to-do, which starts another to-do (always unchecked). At the start of the text, an empty one goes *above* instead, so this block keeps its type and its tick. The rules are in `utils/enterKey.ts`. If the text before the caret is `/ai <query>` and AI isn't loading, it triggers generation instead, and the text after the caret stays in the block.
+- **Enter on an empty to-do** turns it into a paragraph: the way out of the list.
+- **Enter in code** adds a line break. It's left to the browser (no `preventDefault`), so undo works. **Ctrl/Cmd+Enter** leaves the code whole and adds a paragraph below: without it, there's no way out when code is the last block. `/ai` never runs in code.
 - **Backspace** on an empty block (unless it's the only block): delete it, then focus the block above, or the one below if there's none (`getFocusAfterDelete` in `utils/blockFocus.ts`).
 - **Backspace at the start of a block with text:** join it with the block above (`mergeWithPrevious`). The *lower* block survives and takes the upper one's text, type and properties, because its component can then update its own DOM. An empty block above is just removed; a divider above is selected.
 - Ctrl+Z doesn't reverse a split or merge: the browser's undo only covers edits inside one block.
@@ -53,7 +55,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 
 ## Slash menu contract (locked)
 
-- A typed `/` opens it at the start of a block or after whitespace (including a soft line break), never mid-word. What follows the caret doesn't matter.
+- A typed `/` opens it at the start of a block or after whitespace (including a soft line break), never mid-word. What follows the caret doesn't matter. **In code it opens only when `/` is the only text**; otherwise Enter after `cd /` would run a command and delete the `/`.
 - The query is the text between the `/` and the caret. It's stored as `ui.slashMenuQuery` because Redux can't see the caret.
 - Opening, tracking and closing happen in `handleInput`, not `keydown`: keydown runs before the character is inserted.
 - Space closes it, text stays. Escape closes it, text stays. Backspace past `/` closes it. Click outside closes it, text stays. Tab closes it, text stays. Enter on "No results" closes it and then acts as a normal Enter.
