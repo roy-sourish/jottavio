@@ -6,6 +6,7 @@ import reducer, {
   addBlock,
   createPage,
   deleteBlock,
+  deletePage,
   insertAIBlocks,
   mergeWithPrevious,
   moveBlock,
@@ -37,6 +38,65 @@ describe("addBlock", () => {
       addBlock({ ...position, block: added }),
     );
     expect(contents(next)).toEqual(expected);
+  });
+});
+
+describe("moveBlock", () => {
+  const c = createBlock("paragraph", "c");
+
+  it.each([
+    ["up to the start", c.id, a.id, ["c", "a", "b"]],
+    ["down to the end", a.id, c.id, ["b", "c", "a"]],
+    // The end hides an index that is too high, because splice clamps it
+    ["down by one, into the middle", a.id, b.id, ["b", "a", "c"]],
+  ])("must change: %s", (_name, activeId, overId, expected) => {
+    const next = reducer(stateWith([a, b, c]), moveBlock({ activeId, overId }));
+    expect(contents(next)).toEqual(expected);
+  });
+
+  // Same reference, not just equal: the middleware saves when it changes
+  it.each([
+    ["dropped on itself", b.id, b.id],
+    ["an unknown block", "gone", b.id],
+    ["an unknown target", b.id, "gone"],
+  ])("must NOT change: %s", (_name, activeId, overId) => {
+    const before = stateWith([a, b, c]);
+    expect(reducer(before, moveBlock({ activeId, overId }))).toBe(before);
+  });
+});
+
+describe("insertAIBlocks", () => {
+  const reply = [createBlock("heading_1", "x"), createBlock("paragraph", "y")];
+
+  it.each([
+    ["below the block that asked, in order", a.id, ["a", "x", "y", "b"]],
+    ["at the end for afterId null", null, ["a", "b", "x", "y"]],
+    ["at the end if the block was deleted", "gone", ["a", "b", "x", "y"]],
+  ])("must change: %s", (_name, afterId, expected) => {
+    const before = stateWith([a, b]);
+    const pageId = before.list[0]?.id ?? "";
+    const next = reducer(
+      before,
+      insertAIBlocks({ pageId, afterId, blocks: reply }),
+    );
+    expect(contents(next)).toEqual(expected);
+  });
+
+  it("must NOT change anything if the page was deleted", () => {
+    const before = stateWith([a, b]);
+    const action = insertAIBlocks({
+      pageId: "gone",
+      afterId: a.id,
+      blocks: reply,
+    });
+    expect(reducer(before, action)).toBe(before);
+  });
+
+  it("must NOT change anything for an empty reply", () => {
+    const before = stateWith([a, b]);
+    const pageId = before.list[0]?.id ?? "";
+    const action = insertAIBlocks({ pageId, afterId: a.id, blocks: [] });
+    expect(reducer(before, action)).toBe(before);
   });
 });
 
@@ -144,6 +204,27 @@ describe("createPage", () => {
     const before = stateWith([a]);
     const action = createPage();
     expect(reducer(before, action)).toEqual(reducer(before, action));
+  });
+});
+
+describe("deletePage", () => {
+  const pages = (...ids: string[]) =>
+    ids.map((id) => ({ ...createBlankPage(), id }));
+
+  it.each([
+    ["opens the next page", ["1", "2", "3"], "2", "2", "3"],
+    ["opens the previous page when the last one goes", ["1", "2"], "2", "2", "1"],
+    ["opens nothing when no page is left", ["1"], "1", "1", null],
+    ["keeps the open page when another one goes", ["1", "2", "3"], "3", "1", "3"],
+  ])("%s", (_name, ids, activePageId, deleted, expected) => {
+    const next = reducer(
+      { list: pages(...ids), activePageId },
+      deletePage(deleted),
+    );
+    expect(next.list.map((p) => p.id)).toEqual(
+      ids.filter((id) => id !== deleted),
+    );
+    expect(next.activePageId).toBe(expected);
   });
 });
 
