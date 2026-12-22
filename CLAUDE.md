@@ -118,9 +118,10 @@ Each one has a reason; see the matching rule file for detail.
 
 ## Status (Dec 2026)
 
-- **Phases 1–9 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish. Enter in to-dos and code blocks is on `feat/enter-by-block-type`, waiting for its PR.
-- **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI and the UI redesign ("pen & paper", dark mode, motion) are merged to `main`. Group 6 waits until just before the deploy.
-- **Next:** merge the Enter change → Phase 10 (tests) → group 6 (blocks the deploy) → deploy → V2 (Markdown import, app-level undo/redo).
+- **Phases 1–9 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish.
+- **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 waits until just before the deploy.
+- **Phase 10 (tests), in progress:** the unit gaps are on `test/unit-gaps`. Still to do, one PR each: Playwright setup, persistence safety, the other browser scenarios.
+- **Next:** the rest of Phase 10 → group 6 (blocks the deploy) → deploy → V2 (Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest

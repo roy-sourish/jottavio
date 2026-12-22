@@ -9,29 +9,17 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 417 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `enterKey`, `blockMove`, `codeLanguages`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session and `/ai` prompt rules), `GeminiProvider` (model check, error kinds), `AIService` (retries, time limits, with a fake provider), `blockValidator`, the `/api/generate` route, `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Current suite: 458 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `enterKey`, `blockMove`, `codeLanguages`, `debounce`, `BlockEngine`, `pageSlice` (`addBlock`, `moveBlock`, `insertAIBlocks`, `deletePage`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session, `/ai` prompt rules, `filterCommands`), `GeminiProvider` (model check, error kinds), `AIService` (retries, time limits, with a fake provider), `blockValidator`, the `/api/generate` route, `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
 - Route tests live in `server/` (`generateRoute.test.ts`), not `api/`: every file in `api/` becomes a public URL.
 - Fake timers don't control `AbortSignal.timeout`: pass tiny real limits instead (see `AIService.test.ts`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
+- `debounce` calls `window.setTimeout`, and Node has no `window`: use `vi.stubGlobal("window", globalThis)` with fake timers (see `debounce.test.ts`).
+- **Prove a new test can fail.** Break the code on purpose in a throwaway copy, not in the repo (a running dev server would load it into real notes), and check that the test notices.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
 ## Still to write (Phase 10 plan)
 
-**Unit**
-- `BlockEngine` (every type, `defaultPropertiesFor`)
-- `SlashParser`: `filterCommands` (the rest is done)
-- `debounce` (trailing fire, `flush`, `cancel`)
-- `isProviderName`
-
-**Integration**
-- `pageSlice.moveBlock`:
-  - down to the end
-  - up to the start
-  - **down by one into the middle**
-  - same id → no-op
-  - unknown id → no-op
-  - `updatedAt` bumped
-- `insertAIBlocks`: appends when `afterId` is null or unknown.
+Unit and integration tests are done. `isProviderName` has no test of its own: the `/api/generate` route test already fails if it accepts anything.
 
 **E2E (Playwright)**
 1. Type → reload → content persists.

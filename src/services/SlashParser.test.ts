@@ -145,6 +145,27 @@ describe("splitAIPrompt", () => {
 
 // The menu shows each shortcut, and Enter runs the first match. A new command
 // placed earlier in the list could take over someone else's shortcut.
+describe("filterCommands", () => {
+  const ids = (query: string) => filterCommands(query).map((c) => c.id);
+  const HEADINGS = ["heading_1", "heading_2", "heading_3"];
+
+  it("lists every command for an empty query", () => {
+    expect(filterCommands("")).toEqual(SLASH_COMMANDS);
+  });
+
+  it.each([
+    ["part of a label", "eadin", HEADINGS],
+    ["a label in capitals", "HEADING", HEADINGS],
+    ["a label with a space", "Heading 2", ["heading_2"]],
+    ["an alias", "blockq", ["quote"]],
+    ["an alias in capitals", "H1", ["heading_1"]],
+    ["a symbol", "[]", ["todo"]],
+    ["nothing", "zzz", []],
+  ])("matches %s", (_name, query, expected) => {
+    expect(ids(query)).toEqual(expected);
+  });
+});
+
 describe("shortcuts shown in the menu", () => {
   it.each(SLASH_COMMANDS.map((c) => [c.shortcut, c.id]))(
     "/%s highlights %s",

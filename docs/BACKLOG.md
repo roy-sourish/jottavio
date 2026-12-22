@@ -5,8 +5,8 @@
 1. ~~`npm audit` fixes~~ ✅ (branch `chore/dependency-updates`)
 2. ~~CI~~ ✅ (branch `ci/github-actions`): lint, tests and build on every pull request and on `main`, moved up from Phase 10 so it checks everything after it
 3. ~~UI redesign~~ ✅ (merged to `main`), before the polish and the E2E tests so neither is done twice
-4. ~~Phase 9: polish~~ ✅ (merged to `main`), then ~~Enter in to-dos and code blocks~~ ✅ (branch `feat/enter-by-block-type`), before the E2E tests so they don't lock in the old behaviour
-5. Phase 10: tests
+4. ~~Phase 9: polish~~ ✅ (merged to `main`), then ~~Enter in to-dos and code blocks~~ ✅ (merged to `main`), before the E2E tests so they don't lock in the old behaviour
+5. Phase 10: tests (in progress)
 6. Group 6, which **blocks the deploy**: C1 is harmless only while the API isn't public
 7. Deploy, then the README GIF and live link
 
@@ -51,7 +51,12 @@ See **Done** below.
 
 ## Phase 10: Tests
 
-See `.claude/rules/testing.md`.
+One PR each. The scenarios are listed in `.claude/rules/testing.md`.
+
+1. ~~Unit gaps~~ ✅ (branch `test/unit-gaps`)
+2. Playwright setup: one test (type, reload, the text is still there) and its own CI job
+3. Persistence safety: C2, C3 and C4 can't come back unnoticed
+4. The other browser scenarios: slash menu, paste, drag, Enter, `/ai` with a fake reply, export
 
 ## Later
 
@@ -118,4 +123,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | — | Enter in a to-do starts another one, and on an empty to-do it leaves the list. Before: it always started a paragraph | `feat(editor): continue a to-do list on Enter` |
 | — | Enter in a code block adds a line, and Ctrl/Cmd+Enter leaves the block. `/ai` no longer runs in code | `feat(editor): keep Enter inside code blocks` |
 | — | The slash menu opens in code only when `/` is the only text. Before: Enter after `cd /` deleted the `/` and added a block | `fix(editor): keep the slash menu out of code` |
+| — | Unit tests for moving blocks, late AI replies, deleting pages, `debounce`, the slash search and new blocks. Before: `debounce` could stop saving anything and all tests still passed | `test(store): cover moves, AI inserts and page deletes`, `test(utils): cover debounce`, `test(services): cover new blocks and the slash search` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
