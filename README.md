@@ -6,6 +6,10 @@ A local-first, block-based note editor that runs in your browser.
 
 **Try it: [jottavio.vercel.app](https://jottavio.vercel.app/)**
 
+![A note is written with /ai: a pen writes while the reply loads, then a heading, a line of text and three to-dos appear. One to-do is dragged to the top and ticked, and the app switches to dark mode.](docs/demo.gif)
+
+*The app is real; the AI reply in this recording was prepared, so it can be recorded again without calling Gemini.*
+
 Your notes live in IndexedDB on your own machine. There are no accounts and no sync. The only thing that ever leaves the browser is an AI prompt, and only when you ask for one.
 
 ---

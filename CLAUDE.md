@@ -46,6 +46,7 @@ npm test          # Vitest watch
 npm run test:run  # Vitest once. Run before every commit
 npm run test:e2e  # Playwright: builds the app, serves it on :4173, tests it in Chromium
 node scripts/make-images.mjs  # Redraws the PNGs in public/. After changing the logo, colours or card
+node scripts/record-demo.mjs  # Records docs/demo.gif for the README. After a visible change
 ```
 
 `GEMINI_API_KEY` lives in Vercel's env store (`vercel env add`), never in a committed file, never in a `VITE_` variable, never under `src/`. Restart `vercel dev` after changing env vars. (Vercel doesn't allow *sensitive* vars in Development, so the key is a regular var there.) Never log the key (it has leaked twice): log presence only.
@@ -125,7 +126,7 @@ Each one has a reason; see the matching rule file for detail.
 - **Phases 1–10 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish, tests.
 - **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 (prompt cap, rate limit, link preview, icons, deploy flow) is done, and the app is live at `https://jottavio.vercel.app/` since 22 Dec 2026.
 - **Phase 10 (tests):** the unit gaps, the Playwright setup, the persistence safety tests and the other browser tests are merged to `main`.
-- **Next:** README GIF → V2 (own API key or OpenCode for `/ai`, Markdown import, app-level undo/redo).
+- **Next:** V2 (own API key or OpenCode for `/ai`, Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest
