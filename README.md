@@ -119,8 +119,8 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 | — | UI redesign — "pen & paper" look, dark mode, motion | ✅ Done |
 | 9 | Polish — to-do checkboxes, code languages, keyboard block moves, performance | ✅ Done |
 | 10 | More tests, including end-to-end | In progress |
-| — | Pre-deploy safety (rate limit), then deployment | Planned |
-| V2 | Markdown import | Planned |
+| — | Pre-deploy safety (prompt cap, rate limit), then deployment | In progress |
+| V2 | Markdown import, your own API key for `/ai` | Planned |
 
 ## Known Limitations
 
@@ -129,6 +129,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Some formatting doesn't survive export:** empty blocks are skipped, and line breaks inside a heading become spaces (a Markdown heading is a single line).
 - **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, the reducers and part of the editor logic. End-to-end tests cover saving (reloads, failed loads and saves, two open tabs), typing (the slash menu, spaces, Enter), pasting, moving blocks with the mouse and the keyboard, export, and `/ai` with a fake reply, including that only the prompt leaves the browser. They run in Chromium only, and touch dragging and screen readers are checked by hand.
 - **Undo works inside one block.** Ctrl+Z reverses typing, but not a split, merge, move or delete. App-level undo is planned for V2.
+- **AI requests are limited.** A prompt can have up to 2,000 characters, and all visitors share one free Gemini quota, so `/ai` can run out for the day. The rest of the app keeps working. Using your own API key is planned for V2.
 - **Single-device only.** There is no sync, by design.
 - **One editing tab at a time.** If Jottavio is already open, a second tab opens read-only so the two can't overwrite each other.
 

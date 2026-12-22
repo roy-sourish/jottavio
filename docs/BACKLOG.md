@@ -22,7 +22,7 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 ## 3. AI pipeline hardening ✅ (merged to `main`)
 
-See **Done** below. C1 (rate limit and prompt length cap) is in group 6 and is still required before deploying.
+See **Done** below. C1 (rate limit and prompt length cap) is in group 6: its firewall rule must be published and checked with the first deploy.
 
 ## 4. UI fixes ✅ (merged to `main`)
 
@@ -36,7 +36,8 @@ See **Done** below. Still to check by hand: the slash menu with a real screen re
 
 | ID | Sev | Item |
 |---|---|---|
-| C1 | 🔴 | Rate limit (per IP, needs shared storage such as Upstash/Vercel KV, since functions are stateless) + prompt length cap on `/api/generate` |
+| C1 | 🔴 | The prompt cap is done, and the rate limit rule is staged in Vercel's firewall (branch `fix/ai-rate-limit`). **Still to do:** publish it with `vercel firewall publish`, then check it on the first deploy: the 21st request within 10 minutes gets a 429, also through variants of the URL such as a trailing slash, and the toast is readable. The rule is written down in `.claude/rules/ai.md` |
+| — | 🟡 | The length of Gemini's reply has no token limit, and with billing on, output costs more than input. Before turning billing on: set a reply limit, and a monthly spend cap in AI Studio |
 | — | | No meta/Open Graph tags. The favicon is SVG only: add a PNG fallback for older Safari and an iPhone home-screen icon |
 | — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
 | — | | README: live link + demo GIF |
@@ -69,7 +70,7 @@ One PR each. The scenarios are listed in `.claude/rules/testing.md`.
 
 ## Later
 
-V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow keys between blocks (today the caret stops at a block's edge, since each block is its own `contentEditable`; plan: Left/Right at the ends of the text, Up/Down on the first/last *visible* line keeping the horizontal position, dividers selected on the way) · V2 virtualised block list (not needed yet: see "Performance" in `DECISIONS.md`) · V2 app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · streaming + cancellation · LLM eval harness · Next.js App Router + Vercel AI SDK · local RAG (Transformers.js + IndexedDB) · cloud sync (notes are tied to one browser today) · desktop app (Tauri) idea.
+V2 let users bring their own API key, or use OpenCode, for `/ai`. Today every visitor shares one free Gemini quota of about 15 to 20 requests a day, which is why there is no daily limit per visitor. To decide: where the key is kept, and whether requests still go through our server · V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow keys between blocks (today the caret stops at a block's edge, since each block is its own `contentEditable`; plan: Left/Right at the ends of the text, Up/Down on the first/last *visible* line keeping the horizontal position, dividers selected on the way) · V2 virtualised block list (not needed yet: see "Performance" in `DECISIONS.md`) · V2 app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · streaming + cancellation · LLM eval harness · Next.js App Router + Vercel AI SDK · local RAG (Transformers.js + IndexedDB) · cloud sync (notes are tied to one browser today) · desktop app (Tauri) idea.
 
 ## Known, accepted
 
@@ -133,4 +134,5 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | — | Enter in a code block adds a line, and Ctrl/Cmd+Enter leaves the block. `/ai` no longer runs in code | `feat(editor): keep Enter inside code blocks` |
 | — | The slash menu opens in code only when `/` is the only text. Before: Enter after `cd /` deleted the `/` and added a block | `fix(editor): keep the slash menu out of code` |
 | — | Unit tests for moving blocks, late AI replies, deleting pages, `debounce`, the slash search and new blocks. Before: `debounce` could stop saving anything and all tests still passed | `test(store): cover moves, AI inserts and page deletes`, `test(utils): cover debounce`, `test(services): cover new blocks and the slash search` |
+| C1 (part) | `/ai` prompts over 2,000 characters are refused, by the browser before sending and by the server. Before: a 4,000,000-character prompt went to Gemini | `fix(ai): cap the prompt length` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |
