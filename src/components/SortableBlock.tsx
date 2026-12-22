@@ -89,6 +89,7 @@ export default function SortableBlock({
       onKeyDown={handleKeyDown}
       className={`group relative scroll-my-6 ${LAYOUT[block.type].space} ${isDragging ? "opacity-50" : ""}`}
     >
+      {/* Without a mouse there is no hover to reveal it, so there it always shows */}
       <button
         ref={handleRef}
         type="button"
@@ -96,8 +97,8 @@ export default function SortableBlock({
         disabled={dragDisabled}
         className={`absolute -left-8 ${LAYOUT[block.type].handle} flex h-7 w-6 items-center justify-center rounded-md text-ink-muted transition-[background-color,opacity] ${
           dragDisabled
-            ? "cursor-not-allowed opacity-0 group-hover:opacity-30"
-            : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tint"
+            ? "cursor-not-allowed opacity-0 group-hover:opacity-30 [@media(hover:none)]:opacity-30"
+            : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tint [@media(hover:none)]:opacity-75"
         }`}
       >
         <GripIcon />
