@@ -152,7 +152,7 @@ export default function EditorCanvas() {
             className="page-enter"
             onPointerDownCapture={rememberCaret}
           >
-            <div className="mb-5">
+            <div className="mb-3.5">
               <PageTitle />
             </div>
 
