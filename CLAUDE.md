@@ -122,7 +122,7 @@ Each one has a reason; see the matching rule file for detail.
 - **Phases 1–10 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish, tests.
 - **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 waits until just before the deploy.
 - **Phase 10 (tests):** the unit gaps, the Playwright setup, the persistence safety tests and the other browser tests are merged to `main`.
-- **Next:** group 6 (blocks the deploy; C1's firewall rule still has to be published and checked) → deploy → V2 (own API key or OpenCode for `/ai`, Markdown import, app-level undo/redo).
+- **Next:** group 6 (blocks the deploy; C1's rate limit still has to be checked on the first deploy) → deploy → V2 (own API key or OpenCode for `/ai`, Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest
