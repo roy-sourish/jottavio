@@ -31,6 +31,8 @@ paths:
 - `note.ts` holds the helpers. `expectBlocks(page, [["todo [x]", "buy milk"]])` checks the type and exact text of every block, on disk **and** on the screen: the browser owns the text while typing, so a bug can change one and not the other.
 - `toHaveText()` ignores extra spaces. Compare `innerText` when spaces matter (`expectBlocks` does).
 - Tests run in parallel, also within one file, so a test must never rely on another one.
+- **No test calls Gemini.** `holdReply` in `ai.e2e.ts` answers `/api/generate` in the page, and waits until the test says so, which leaves time to look at the loading state. The server has its own unit tests.
+- **The clipboard is private only without a window.** Headless Chromium keeps its own clipboard, but `--headed` or `--debug` uses the real one, so the paste and copy tests would replace what is on it. Copied text can come back with `\r\n` on Windows.
 - To prove one can fail, run the throwaway copy on another port (change it in `playwright.config.ts`).
 
 ## Still to write (Phase 10 plan)
@@ -40,21 +42,21 @@ Unit and integration tests are done. `isProviderName` has no test of its own: th
 **E2E (Playwright)**
 1. ~~Type → reload → content persists.~~ ✅ `persistence.e2e.ts`
 2. ~~`/` → heading → block transforms.~~ ✅ `slashMenu.e2e.ts`
-3. `/ai` → loading → blocks appear after the trigger.
+3. ~~`/ai` → loading → blocks appear after the trigger; only the prompt is sent; a failure gives the prompt back.~~ ✅ `ai.e2e.ts`
 4. Drag → order survives reload; Escape mid-drag changes nothing.
 5. Keyboard drag: Tab → Space → Arrow → Space.
-6. Export file content.
+6. ~~Export: file name and content, and the copy button.~~ ✅ `export.e2e.ts`
 7. ~~**Persistence safety:** a second tab is read-only and never writes; a save failure shows the banner and recovers; a load failure never overwrites stored notes.~~ ✅ `persistence.e2e.ts`
 8. ~~**Slash menu and whitespace**~~ ✅ `slashMenu.e2e.ts`, `typing.e2e.ts`:
    - `/h1` + Enter before, inside and after text, with and without a trailing space → the text is intact;
    - a mouse resting over the menu doesn't change the highlight while typing;
    - double and trailing spaces survive reload → edit → reload;
    - clearing a block brings the placeholder back, and undo/redo still work.
-9. **Paste** (checked by hand in Dec 2026; needs a real browser and clipboard):
-   - rich HTML pasted or dropped → only text, and the block's `innerText` equals the saved content;
+9. ~~**Paste**~~ ✅ `paste.e2e.ts` (dropping rich text with the mouse is still checked by hand):
+   - rich HTML pasted → only text, and the block's `innerText` equals the saved content;
    - `/h1` opens the menu after a rich multi-line paste;
    - text ending in a newline → no extra blank lines; pasted `<b>x</b>` shows literally;
-   - paste over a selection, undo, redo, reload.
+   - paste over a selection, undo, redo.
 
 10. **Phase 9** (checked by hand-run Playwright in Dec 2026):
    - a checked to-do and a code language survive reload;
