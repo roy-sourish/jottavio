@@ -14,7 +14,7 @@ const LAYOUT: Record<BlockType, { space: string; handle: string }> = {
   heading_3: { space: "mt-3", handle: "top-0.5" },
   todo: { space: "", handle: "top-1" },
   quote: { space: "my-2", handle: "top-[3px]" },
-  code: { space: "my-3", handle: "top-3.5" },
+  code: { space: "my-3", handle: "top-[38px]" },
   divider: { space: "my-1", handle: "top-0" },
 };
 

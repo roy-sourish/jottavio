@@ -53,6 +53,7 @@ import { getCaretOffset, getSelectionOffsets } from "../../utils/caret";
 import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 import { placeMenu, type MenuPlacement } from "../../utils/menuPlacement";
 import { SLASH_MENU_ID, slashOptionId } from "../../utils/slashMenuIds";
+import CodeLanguage from "./CodeLanguage";
 import TodoCheckbox from "./TodoCheckbox";
 
 const TEXT = "py-1 text-[17px] leading-[1.65]";
@@ -66,7 +67,8 @@ const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   heading_3: `${HEADING} text-xl`,
   quote:
     "border-l-2 border-accent py-0.5 pl-5.5 font-serif text-[19px] italic leading-[1.6]",
-  code: "rounded-lg bg-tint px-4.5 py-4 font-mono text-sm leading-[1.7]",
+  // The space at the top holds the language picker
+  code: "rounded-lg bg-tint px-4.5 pb-4 pt-10 font-mono text-sm leading-[1.7]",
 };
 
 const DONE = `${TEXT} text-ink-muted line-through`;
@@ -428,7 +430,7 @@ export default function TextBlock({
   // plaintext-only: content is a plain string, so formatting from a paste or
   // Ctrl+B would be shown but never saved, and its elements would break the 1:1.
   return (
-    <div className="flex">
+    <div className="relative flex">
       {block.type === "todo" && <TodoCheckbox block={block} />}
       <div
         ref={divRef}
@@ -447,6 +449,7 @@ export default function TextBlock({
         data-block-id={block.id}
         data-placeholder="Type something, or press '/' for commands..."
       />
+      {block.type === "code" && <CodeLanguage block={block} />}
     </div>
   );
 }
