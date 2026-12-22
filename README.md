@@ -18,7 +18,7 @@ Your notes live in IndexedDB on your own machine. There are no accounts and no s
 - **Drag-and-drop reordering** — grab the handle in the left margin; works with mouse, touch, and keyboard (Tab to the handle, Space to lift, arrows to move, Space to drop)
 - **Markdown export** — download any page as a `.md` file, or copy it to the clipboard. Title and icon are kept in front matter, and text that merely *looks* like Markdown (a paragraph starting with `#`, say) is escaped so it stays plain text
 - **Light and dark themes** — follows your system by default, or pick one. Fonts are self-hosted, so opening the app contacts no font server
-- **Keyboard-first** — Enter splits a block at the caret, Backspace at the start merges it with the one above
+- **Keyboard-first** — Enter splits a block at the caret, Backspace at the start merges it with the one above, Alt+↑/↓ moves it
 
 ## Tech Stack
 
@@ -116,18 +116,18 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 | — | Defect pass — persistence safety, editor, AI hardening, UI, housekeeping (see [`docs/BACKLOG.md`](docs/BACKLOG.md)) | ✅ Done |
 | — | CI — lint, tests and build on every pull request | ✅ Done |
 | — | UI redesign — "pen & paper" look, dark mode, motion | ✅ Done |
-| 9 | Polish — dedicated todo/code blocks, keyboard block moves, performance | Next |
-| 10 | More tests, including end-to-end | Planned |
+| 9 | Polish — to-do checkboxes, code languages, keyboard block moves, performance | ✅ Done |
+| 10 | More tests, including end-to-end | Next |
 | — | Pre-deploy safety (rate limit), then deployment | Planned |
 | V2 | Markdown import | Planned |
 
 ## Known Limitations
 
-- **Todo and code blocks render as plain text for now.** There is no checkbox yet and code has no syntax highlighting; dedicated components are planned for Phase 9.
+- **Code blocks have no syntax highlighting yet.** Their language can be chosen and is written into the Markdown export.
 - **Export is one-way for now.** Markdown import is planned for V2.
 - **Some formatting doesn't survive export:** empty blocks are skipped, and line breaks inside a heading become spaces (a Markdown heading is a single line).
 - **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, and part of the reducers and editor logic. The rest, and end-to-end tests, come in Phase 10.
-- **After a mouse drag, click the block to resume typing.** Text is preserved; the caret is not restored.
+- **Undo works inside one block.** Ctrl+Z reverses typing, but not a split, merge, move or delete. App-level undo is planned for V2.
 - **Single-device only.** There is no sync, by design.
 - **One editing tab at a time.** If Jottavio is already open, a second tab opens read-only so the two can't overwrite each other.
 

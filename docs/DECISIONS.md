@@ -167,3 +167,45 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** Everything changed in a single frame. Putting a transition on each position would fix that, but some positions depend on the window's width, so the layout would also lag behind every resize.
 - **Choice:** One registered CSS variable, `--sidebar-open`, moves between 0 and 1, and every position is calculated from it. The theme uses a view transition instead, which fades the whole screen at once. Cost: the browser redoes the layout on each frame. On a note with 152 blocks (dev build), most frames took 5 to 15 ms, after one of 50 to 80 ms at the start.
 - **Rejected:** Colour transitions on every element for the theme, because buttons also have their own hover fades and parts would finish at different times. Animating typing or the slash menu's highlight, because a delay there feels like lag.
+
+## To-do and code blocks: Extras beside one text component
+
+- **Problem:** To-dos had no checkbox and code blocks showed no language, although both were already stored and exported.
+- **Cause:** Every text type renders through `TextBlock`, which only drew the text.
+- **Choice:** `TextBlock` stays the one component, and draws a checkbox or a language picker next to the text. Both are native controls, so keyboard and screen reader support come built in. Cost: `TextBlock` knows about two block types.
+- **Rejected:** Separate `TodoBlock` and `CodeBlock` components, as first planned. A block changes type while the caret is in it (slash menu, Backspace merge). React would see a different component, replace the element, and the caret would be lost with it.
+
+## Alt+Up/Down: One handler around every block
+
+- **Problem:** Blocks could only be moved by dragging, or with the keyboard after first reaching the handle.
+- **Cause:** There was no shortcut. Moving an element in the page can also take away its focus and caret.
+- **Choice:** One key handler on `SortableBlock`, the wrapper every type shares. It reads the caret, moves the block, puts the caret back and scrolls to follow. It ignores keys the slash menu already used, and the language picker, where Alt+Down opens the list. Cost: a text selection becomes a plain caret after a move.
+- **Rejected:** A handler in each block component, because a new type could forget it.
+
+## Drag: Restore the caret when the library is done
+
+- **Problem:** After a drag the caret was gone, so the next key did nothing.
+- **Cause:** Pressing the handle takes focus from the text before the drag even starts. After `onDragEnd`, the library still animates the block and moves its element, which removes focus a second time.
+- **Choice:** Read the caret on `pointerdown`, and restore it once the library's status is `idle`, checked once per frame. Cost: it depends on a status field of a library that is still before version 1.0.
+- **Rejected:** Restoring in `onDragEnd`, because it was too early (tried: the dragged block lost focus again). Watching `isDropping`, because with reduced motion a cancelled drag never enters that phase (tried too).
+
+## Page title: A textarea that grows
+
+- **Problem:** A long title was cut off at the edge of the sheet.
+- **Cause:** It was an `<input>`, which is always one line.
+- **Choice:** A `<textarea>` in the same grid cell as a hidden copy of the text. The copy makes the cell as tall as the text needs, without measuring in JavaScript. Line breaks are refused, because the sidebar, the filename and the export expect one line. Cost: pasting a line break into the middle of a title moves the caret to the end.
+- **Rejected:** `contentEditable`, because it needs all the care the blocks need. `field-sizing: content`, because not every browser we support has it.
+
+## Loading and empty states: Only the two that were missing
+
+- **Problem:** A slow start showed a blank screen, and an empty page showed nothing once it lost focus.
+- **Cause:** React renders only after the notes are read, and the placeholder needed focus.
+- **Choice:** "Opening your notes…" is plain HTML in `index.html`, hidden for the first half second so a normal start doesn't flash. The only block on an empty page always shows its hint. Cost: a few styles live in `index.html`, because `index.css` may load later.
+- **Rejected:** A React loading screen, because React itself is part of what we wait for.
+
+## Performance: `React.memo` yes, virtualisation no
+
+- **Problem:** Typing got slower as the page got longer.
+- **Cause:** A keystroke changes one block, but the block list re-rendered all of them. Almost all the time was script, not layout.
+- **Choice:** `React.memo` on `SortableBlock`. It works without extra code because every prop is an id, a number, a boolean, or a block that keeps its reference until it changes (Redux Toolkit's Immer does that). Measured on a production build with the CPU slowed 4×, from key press to painted frame: 54 → 19 ms at 100 blocks, 114 → 27 ms at 300, 405 → 67 ms at 1000. Cost: a new prop that is created on every render, such as an inline function, would silently undo it.
+- **Rejected:** Virtualisation for now. Blocks off screen would leave the page, which breaks Ctrl+F and puts the caret and dragging at risk, and 300 blocks no longer need it.

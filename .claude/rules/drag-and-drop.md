@@ -31,14 +31,15 @@ const overId = blocks[index]?.id;                    // read from the PRE-move o
 dispatch(moveBlock({ activeId, overId }));
 ```
 
-The action is intent-shaped, so the reducer doesn't depend on the drag library. The trade-off: keyboard move up/down (Phase 9) has no `overId`, so the component must look up the neighbour's id.
+The action is intent-shaped, so the reducer doesn't depend on the drag library. Alt+Up/Down uses the same action; it has no `overId`, so `getMoveTarget` looks up the neighbour's id.
 
 ## Gotchas and limits
 
 - Type the handler with `DragEndEvent` (`import type`). An untyped `event` is implicit `any` and fails the build.
+- **The caret:** pressing the handle takes focus before the drag starts, so `EditorCanvas` reads the caret on `pointerdown` and restores it when `manager.dragOperation.status.idle`. `onDragEnd` is too early, and `isDropping` is skipped for a cancelled drag with reduced motion. A keyboard drag keeps focus on the handle.
+- On touch, a drag starts after holding the handle for 250 ms (the library's default), so a swipe still scrolls.
 - `useSortable({ disabled })` doesn't set the HTML `disabled` attribute; set it on the button yourself.
 - **Accepted limitations:**
-  - The caret is lost after a pointer drop. Text is kept.
   - No `DragOverlay`: a second `TextBlock` with the same id means two `contentEditable`s. If you need a preview, use a static snapshot.
 - Pre-1.0: `^0.5.0` admits patches only, and the lockfile pins the version. All drag code is in these two files.
-- Re-renders during a drag are acceptable at about 50 blocks. `React.memo` comes in Phase 9 if long pages feel slow.
+- Re-renders during a drag are acceptable at about 50 blocks. `SortableBlock` is memoised.

@@ -1,9 +1,14 @@
+import { memo, type KeyboardEvent } from "react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import type { Block as BlockData, BlockType } from "../types";
 import Block from "./Block";
 import { GripIcon } from "./Icons";
-import { useAppSelector } from "../store/hooks";
+import { useAppDispatch, useAppSelector, useAppStore } from "../store/hooks";
+import { focusBlockAt } from "../store/editorSlice";
+import { moveBlock, selectActivePageBlocks } from "../store/pageSlice";
 import { selectCanEdit } from "../store/uiSlice";
+import { getMoveTarget, readMoveKey } from "../utils/blockMove";
+import { getCaretOffset } from "../utils/caret";
 
 // The space around each type of block, and where its handle goes to line up with
 // the middle of the first line.
@@ -14,7 +19,7 @@ const LAYOUT: Record<BlockType, { space: string; handle: string }> = {
   heading_3: { space: "mt-3", handle: "top-0.5" },
   todo: { space: "", handle: "top-1" },
   quote: { space: "my-2", handle: "top-[3px]" },
-  code: { space: "my-3", handle: "top-3.5" },
+  code: { space: "my-3", handle: "top-[38px]" },
   divider: { space: "my-1", handle: "top-0" },
 };
 
@@ -25,7 +30,7 @@ interface SortableBlockProps {
   isOnlyBlock: boolean;
 }
 
-export default function SortableBlock({
+function SortableBlock({
   block,
   index,
   focusAfterDeleteId,
@@ -44,11 +49,47 @@ export default function SortableBlock({
     disabled: dragDisabled,
   });
 
+  const dispatch = useAppDispatch();
+  const store = useAppStore();
+
+  // Alt+Up/Down moves the block. Handled here, where the key arrives after the
+  // block has seen it, so every type of block gets it, dividers included.
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const direction = readMoveKey(e);
+    if (!direction || dragDisabled || isDragging) return;
+    // Already used by the slash menu, or by an input method composing text
+    if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+    // Alt+Down opens a dropdown
+    if (e.target instanceof HTMLSelectElement) return;
+
+    e.preventDefault();
+    const blocks = selectActivePageBlocks(store.getState());
+    const overId = getMoveTarget(blocks, block.id, direction);
+    if (!overId) return;
+
+    // Moving the element can take focus and the caret away, so put them back.
+    // Only for the block itself: a focused checkbox or handle isn't the text.
+    const target = e.target as HTMLElement;
+    const caretOffset =
+      target.dataset.blockId === block.id ? (getCaretOffset(target) ?? 0) : null;
+
+    dispatch(moveBlock({ activeId: block.id, overId }));
+    if (caretOffset !== null) {
+      dispatch(focusBlockAt({ id: block.id, caretOffset }));
+    }
+
+    // Follow the block. Next frame: React hasn't moved the element yet.
+    const row = e.currentTarget;
+    requestAnimationFrame(() => row.scrollIntoView({ block: "nearest" }));
+  };
+
   return (
     <div
       ref={ref}
-      className={`group relative ${LAYOUT[block.type].space} ${isDragging ? "opacity-50" : ""}`}
+      onKeyDown={handleKeyDown}
+      className={`group relative scroll-my-6 ${LAYOUT[block.type].space} ${isDragging ? "opacity-50" : ""}`}
     >
+      {/* Without a mouse there is no hover to reveal it, so there it always shows */}
       <button
         ref={handleRef}
         type="button"
@@ -56,8 +97,8 @@ export default function SortableBlock({
         disabled={dragDisabled}
         className={`absolute -left-8 ${LAYOUT[block.type].handle} flex h-7 w-6 items-center justify-center rounded-md text-ink-muted transition-[background-color,opacity] ${
           dragDisabled
-            ? "cursor-not-allowed opacity-0 group-hover:opacity-30"
-            : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tint"
+            ? "cursor-not-allowed opacity-0 group-hover:opacity-30 [@media(hover:none)]:opacity-30"
+            : "cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-tint [@media(hover:none)]:opacity-75"
         }`}
       >
         <GripIcon />
@@ -70,3 +111,8 @@ export default function SortableBlock({
     </div>
   );
 }
+
+// Typing changes one block, but the whole list re-renders with it. Every prop is
+// an id, a number, a boolean, or a block that keeps its reference until it
+// changes, so the default comparison skips all the others.
+export default memo(SortableBlock);

@@ -121,7 +121,8 @@
   }
 }
 
-[data-block-id]:empty:focus::before {
+[data-block-id]:empty:focus::before,
+[data-show-placeholder]:empty::before {
   content: attr(data-placeholder);
   color: var(--ink-muted);
   pointer-events: none;

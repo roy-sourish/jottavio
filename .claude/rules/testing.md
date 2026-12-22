@@ -9,7 +9,7 @@ paths:
 
 - **Vitest**, files next to the code, Node environment. Unit-test **pure functions**. Thin browser wrappers (download, clipboard, IndexedDB) are tested by hand or end to end.
 - Table-driven `it.each`, with rows that **must change** and rows that **must NOT change** (the second kind catches over-eager logic).
-- Current suite: 352 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session and `/ai` prompt rules), `GeminiProvider` (model check, error kinds), `AIService` (retries, time limits, with a fake provider), `blockValidator`, the `/api/generate` route, `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
+- Current suite: 394 tests in `escape`, `ExportService`, `frontMatter`, `filename`, `storageStatus`, `errorMessage`, `pasteText`, `blockFocus`, `blockText`, `blockMove`, `codeLanguages`, `pageSlice` (`addBlock`, `mergeWithPrevious`, `restorePrompt`, `createPage`, timestamps), `SlashParser` (slash session and `/ai` prompt rules), `GeminiProvider` (model check, error kinds), `AIService` (retries, time limits, with a fake provider), `blockValidator`, the `/api/generate` route, `uiSlice` (slash query and highlight), `aiThunks` and `AIClient` (with a stubbed `fetch`).
 - Route tests live in `server/` (`generateRoute.test.ts`), not `api/`: every file in `api/` becomes a public URL.
 - Fake timers don't control `AbortSignal.timeout`: pass tiny real limits instead (see `AIService.test.ts`).
 - To test a thunk, build a small store from the reducers (see `aiThunks.test.ts`). Don't import `store/index.ts`: its persistence middleware needs a browser.
@@ -56,6 +56,12 @@ paths:
    - `/h1` opens the menu after a rich multi-line paste;
    - text ending in a newline → no extra blank lines; pasted `<b>x</b>` shows literally;
    - paste over a selection, undo, redo, reload.
+
+10. **Phase 9** (checked by hand-run Playwright in Dec 2026):
+   - a checked to-do and a code language survive reload;
+   - Alt+Up/Down keeps the caret, stops at both ends, and follows the block on a long page;
+   - the caret returns after a drop, an Escape and a drop in place, with and without reduced motion;
+   - a touch drag reorders blocks; a long title wraps and refuses line breaks.
 
 **CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Give Playwright its own job, because it's slow.
 

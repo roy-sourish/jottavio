@@ -53,6 +53,8 @@ import { getCaretOffset, getSelectionOffsets } from "../../utils/caret";
 import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 import { placeMenu, type MenuPlacement } from "../../utils/menuPlacement";
 import { SLASH_MENU_ID, slashOptionId } from "../../utils/slashMenuIds";
+import CodeLanguage from "./CodeLanguage";
+import TodoCheckbox from "./TodoCheckbox";
 
 const TEXT = "py-1 text-[17px] leading-[1.65]";
 const HEADING = "py-1 font-serif font-semibold tracking-[-0.01em] leading-[1.28]";
@@ -65,8 +67,11 @@ const TYPE_CLASSNAMES: Partial<Record<BlockType, string>> = {
   heading_3: `${HEADING} text-xl`,
   quote:
     "border-l-2 border-accent py-0.5 pl-5.5 font-serif text-[19px] italic leading-[1.6]",
-  code: "rounded-lg bg-tint px-4.5 py-4 font-mono text-sm leading-[1.7]",
+  // The space at the top holds the language picker
+  code: "rounded-lg bg-tint px-4.5 pb-4 pt-10 font-mono text-sm leading-[1.7]",
 };
+
+const DONE = `${TEXT} text-ink-muted line-through`;
 
 interface TextBlockProps {
   block: Block;
@@ -411,6 +416,13 @@ export default function TextBlock({
     ? filterCommands(slashMenuQuery)[slashSelectedIndex]
     : undefined;
 
+  const isDone = block.type === "todo" && block.properties?.checked === true;
+  const typeClassName = isDone ? DONE : (TYPE_CLASSNAMES[block.type] ?? TEXT);
+
+  // One component for every text type, with the extras beside the text. A block
+  // changes type while the caret is in it (slash menu, Backspace); a component
+  // per type would replace the element, and the caret would go with it.
+  //
   // whitespace-pre-wrap: by default the browser collapses runs of spaces and
   // trailing spaces, so innerText can be shorter than the saved content. Keeping
   // them 1:1 stops spaces being lost and lets caret offsets index into content.
@@ -418,22 +430,28 @@ export default function TextBlock({
   // plaintext-only: content is a plain string, so formatting from a paste or
   // Ctrl+B would be shown but never saved, and its elements would break the 1:1.
   return (
-    <div
-      ref={divRef}
-      contentEditable={canEdit ? "plaintext-only" : false}
-      suppressContentEditableWarning
-      role="combobox"
-      aria-expanded={isMyMenu}
-      aria-haspopup="listbox"
-      aria-autocomplete="list"
-      aria-controls={isMyMenu ? SLASH_MENU_ID : undefined}
-      aria-activedescendant={highlighted && slashOptionId(highlighted.id)}
-      onInput={handleInput}
-      onPaste={handlePaste}
-      onKeyDown={handleKeyDown}
-      className={`min-h-6 w-full whitespace-pre-wrap text-ink caret-accent outline-none ${TYPE_CLASSNAMES[block.type] ?? TEXT}`}
-      data-block-id={block.id}
-      data-placeholder="Type something, or press '/' for commands..."
-    />
+    <div className="relative flex">
+      {block.type === "todo" && <TodoCheckbox block={block} />}
+      <div
+        ref={divRef}
+        contentEditable={canEdit ? "plaintext-only" : false}
+        suppressContentEditableWarning
+        role="combobox"
+        aria-expanded={isMyMenu}
+        aria-haspopup="listbox"
+        aria-autocomplete="list"
+        aria-controls={isMyMenu ? SLASH_MENU_ID : undefined}
+        aria-activedescendant={highlighted && slashOptionId(highlighted.id)}
+        onInput={handleInput}
+        onPaste={handlePaste}
+        onKeyDown={handleKeyDown}
+        className={`min-h-6 min-w-0 flex-1 whitespace-pre-wrap caret-accent outline-none ${typeClassName}`}
+        data-block-id={block.id}
+        // An empty page has nothing else on it, so its hint shows without focus too
+        data-show-placeholder={isOnlyBlock && canEdit ? "" : undefined}
+        data-placeholder="Type something, or press '/' for commands..."
+      />
+      {block.type === "code" && <CodeLanguage block={block} />}
+    </div>
   );
 }
