@@ -3,6 +3,8 @@ paths:
   - "**/*.test.ts"
   - "**/*.test.tsx"
   - "vite.config.ts"
+  - "e2e/**"
+  - "playwright.config.ts"
 ---
 
 # Testing
@@ -17,12 +19,21 @@ paths:
 - **Prove a new test can fail.** Break the code on purpose in a throwaway copy, not in the repo (a running dev server would load it into real notes), and check that the test notices.
 - Roy is new to automated testing. When adding tests, explain what each one protects against.
 
+## Browser tests (Playwright)
+
+- They live in `e2e/` and end in `.e2e.ts`, so Vitest doesn't pick them up. First time on a machine: `npx playwright install chromium`.
+- `npm run test:e2e` builds the app and serves it on :4173. It never reuses a running server, which could serve an old build. Each test gets an empty browser profile, so no real notes are involved.
+- **Never wait a fixed time.** To wait for a save, poll `savedNotes(page)` until the text is there. Reloading earlier races the 500 ms save delay.
+- Retries are off on purpose: a test that passes on the second try is hiding a timing bug. A failed test leaves a trace in `test-results/` (on CI, in the `playwright-traces` artifact); open it with `npx playwright show-trace <trace.zip>`.
+- Find elements by role and name. A block is a `combobox` inside `main`, but so is the code language picker.
+- To prove one can fail, run the throwaway copy on another port (change it in `playwright.config.ts`).
+
 ## Still to write (Phase 10 plan)
 
 Unit and integration tests are done. `isProviderName` has no test of its own: the `/api/generate` route test already fails if it accepts anything.
 
 **E2E (Playwright)**
-1. Type → reload → content persists.
+1. ~~Type → reload → content persists.~~ ✅ `persistence.e2e.ts`
 2. `/` → heading → block transforms.
 3. `/ai` → loading → blocks appear after the trigger.
 4. Drag → order survives reload; Escape mid-drag changes nothing.
@@ -55,6 +66,6 @@ Unit and integration tests are done. `isProviderName` has no test of its own: th
    - in code: Enter on an empty block, undo/redo, `/ai cats` + Enter sends nothing, `cd /` + Enter keeps the `/`;
    - Ctrl+Enter from the middle of code leaves it whole; `/h2` in an empty code block changes its type.
 
-**CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Give Playwright its own job, because it's slow.
+**CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Playwright has its own job, `Browser tests`, because it's slower. It blocks a merge only once it is in the ruleset too.
 
 **Targets:** >80% coverage on services, >60% overall; 0 ESLint errors; 0 TS errors.

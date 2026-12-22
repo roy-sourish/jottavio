@@ -66,11 +66,12 @@ Get a Gemini API key from [Google AI Studio](https://aistudio.google.com/). Rest
 **Other scripts:**
 
 ```bash
-npm run build     # type-check all three TS projects (tsc -b), then bundle
+npm run build     # type-check all four TS projects (tsc -b), then bundle
 npm run preview   # serve the production build
 npm run lint      # ESLint
 npm test          # Vitest in watch mode
 npm run test:run  # Vitest once (run before committing)
+npm run test:e2e  # Playwright (first time: npx playwright install chromium)
 ```
 
 ## Architecture
@@ -126,7 +127,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 - **Code blocks have no syntax highlighting yet.** Their language can be chosen and is written into the Markdown export.
 - **Export is one-way for now.** Markdown import is planned for V2.
 - **Some formatting doesn't survive export:** empty blocks are skipped, and line breaks inside a heading become spaces (a Markdown heading is a single line).
-- **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, the reducers and part of the editor logic. The browser side (saving, reloading, dragging, pasting) has no automated tests yet; end-to-end tests come next in Phase 10.
+- **Test coverage is partial.** Unit tests cover the Markdown export pipeline, AI generation on both the browser and the server, the reducers and part of the editor logic. One end-to-end test checks that text survives a reload; the rest of the browser side (dragging, pasting, two tabs) has no automated tests yet and comes next in Phase 10.
 - **Undo works inside one block.** Ctrl+Z reverses typing, but not a split, merge, move or delete. App-level undo is planned for V2.
 - **Single-device only.** There is no sync, by design.
 - **One editing tab at a time.** If Jottavio is already open, a second tab opens read-only so the two can't overwrite each other.
