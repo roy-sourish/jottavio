@@ -4,8 +4,8 @@
 
 1. ~~`npm audit` fixes~~ ✅ (branch `chore/dependency-updates`)
 2. ~~CI~~ ✅ (branch `ci/github-actions`): lint, tests and build on every pull request and on `main`, moved up from Phase 10 so it checks everything after it
-3. ~~UI redesign~~ ✅ (branch `feat/ui-redesign`), before the polish and the E2E tests so neither is done twice
-4. Phase 9: polish
+3. ~~UI redesign~~ ✅ (merged to `main`), before the polish and the E2E tests so neither is done twice
+4. ~~Phase 9: polish~~ ✅ (branch `feat/polish`)
 5. Phase 10: tests
 6. Group 6, which **blocks the deploy**: C1 is harmless only while the API isn't public
 7. Deploy, then the README GIF and live link
@@ -41,13 +41,13 @@ See **Done** below. Still to check by hand: the slash menu with a real screen re
 | — | | `GEMINI_API_KEY` only in Vercel **Development**: add to Production. `vercel.json` disables git deploys: decide the deploy flow |
 | — | | README: live link + demo GIF |
 
-## UI redesign ✅ (branch `feat/ui-redesign`)
+## UI redesign ✅ (merged to `main`)
 
 See **Done** below.
 
-## Phase 9: Polish (after the redesign)
+## Phase 9: Polish ✅ (branch `feat/polish`)
 
-Dedicated `TodoBlock` (checkbox toggles `checked`) and `CodeBlock` (`language`) · keyboard block move (Alt+↑/↓) · `React.memo` on block rows (measure first) · loading/empty states · optional caret restore after drag · drag handles on touch screens (they only appear on hover) · wrap long page titles (the title is a one-line `<input>`, so a long one is cut off at the edge of the sheet) · virtualise the block list for 100+ blocks.
+See **Done** below.
 
 ## Phase 10: Tests
 
@@ -55,12 +55,11 @@ See `.claude/rules/testing.md`.
 
 ## Later
 
-V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow keys between blocks (today the caret stops at a block's edge, since each block is its own `contentEditable`; plan: Left/Right at the ends of the text, Up/Down on the first/last *visible* line keeping the horizontal position, dividers selected on the way) · V2 app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · streaming + cancellation · LLM eval harness · Next.js App Router + Vercel AI SDK · local RAG (Transformers.js + IndexedDB) · cloud sync (notes are tied to one browser today) · desktop app (Tauri) idea.
+V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow keys between blocks (today the caret stops at a block's edge, since each block is its own `contentEditable`; plan: Left/Right at the ends of the text, Up/Down on the first/last *visible* line keeping the horizontal position, dividers selected on the way) · V2 virtualised block list (not needed yet: see "Performance" in `DECISIONS.md`) · V2 app-level undo/redo (Ctrl+Z can't reverse a split, merge, delete or move: the browser only records edits inside one block) · streaming + cancellation · LLM eval harness · Next.js App Router + Vercel AI SDK · local RAG (Transformers.js + IndexedDB) · cloud sync (notes are tied to one browser today) · desktop app (Tauri) idea.
 
 ## Known, accepted
 
 - Out-of-order save results can show a stale `save-failed` banner (self-heals on the next edit).
-- The caret is lost after a pointer drag.
 - A read-only (`other-tab`) tab needs a manual Reload after the writer closes.
 
 ## Done
@@ -108,4 +107,12 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | — | The AI loader is a pen that writes where the reply will land. Before: a cat at the bottom of the page | `feat(ai): replace the loading cat with a pen below the block that asked` |
 | — | The page list, slash menu, page change and theme move smoothly, and stay still with reduced motion | `feat(ui): add motion to the page list, menu, page change and theme` |
 | — | `/favicon.svg` exists again: the J on a green tile | `feat(ui): add a favicon with the J on a green tile` |
+| — | To-dos have a checkbox | `feat(editor): add a checkbox to to-do blocks` |
+| — | Code blocks show their language, and it can be changed | `feat(editor): show and choose the language of a code block` |
+| — | Alt+Up/Down moves a block and keeps the caret | `feat(editor): move blocks with Alt+Up and Alt+Down` |
+| — | The caret comes back after a drag | `feat(editor): put the caret back after a drag` |
+| — | Drag handles show on touch screens. Before: they needed hover, so blocks couldn't be reordered there | `fix(editor): show drag handles on touch screens` |
+| — | Long page titles wrap | `fix(ui): wrap long page titles` |
+| — | A message while notes load slowly, and a hint on an empty page without focus | `feat(ui): add a loading message and a hint on empty pages` |
+| — | Typing re-renders only the block that changed: about 4 times faster at 300 blocks | `perf(editor): skip re-rendering blocks that didn't change` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

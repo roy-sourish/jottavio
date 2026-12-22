@@ -18,9 +18,11 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
              → AILoadingIndicator (below the block that asked), SlashMenu (absolute, inside the sheet, rendered once)
 ```
 
-- `Block.tsx` is a type router with a `never` exhaustiveness check. `paragraph`, `heading_1-3`, `quote`, `todo` and `code` all render through **one `TextBlock`**. `divider` renders through `DividerBlock`. `todo` has no checkbox yet and `code` ignores `language` (planned for Phase 9: `TodoBlock`, `CodeBlock`).
+- `Block.tsx` is a type router with a `never` exhaustiveness check. `paragraph`, `heading_1-3`, `quote`, `todo` and `code` all render through **one `TextBlock`**. `divider` renders through `DividerBlock`. `TextBlock` draws `TodoCheckbox` or `CodeLanguage` beside the text. **Don't split it into a component per type:** a block changes type while the caret is in it, and React would replace the element holding the caret.
 - Every block is wrapped in `SortableBlock`. New block types inherit dragging; never put drag code in block components.
 - The space around each block type and its drag handle's position live together in `LAYOUT` in `SortableBlock.tsx`. Text styles go in `TYPE_CLASSNAMES` in `TextBlock.tsx`; a margin there would push the text away from its handle.
+- `updateBlock({ properties })` replaces all of them, so spread the old ones (`{ ...block.properties, checked }`) or `aiGenerated` is lost.
+- `SortableBlock` is memoised: typing must re-render one block, not the page. Give it only ids, primitives and store objects; an inline function or object as a prop undoes it.
 - `createBlock(type, content?, properties?)` stamps `defaultPropertiesFor(type)` (todo → `{checked:false}`, code → `{language:"plaintext"}`).
 
 ## contentEditable rules
@@ -44,6 +46,7 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - **Backspace** on an empty block (unless it's the only block): delete it, then focus the block above, or the one below if there's none (`getFocusAfterDelete` in `utils/blockFocus.ts`).
 - **Backspace at the start of a block with text:** join it with the block above (`mergeWithPrevious`). The *lower* block survives and takes the upper one's text, type and properties, because its component can then update its own DOM. An empty block above is just removed; a divider above is selected.
 - Ctrl+Z doesn't reverse a split or merge: the browser's undo only covers edits inside one block.
+- **Alt+Up/Down** moves the block, whatever its type (`SortableBlock`, `utils/blockMove.ts`). It skips keys the slash menu already used (`defaultPrevented`) and `<select>`, where Alt+Down opens the list, and it is off whenever dragging is.
 - **Arrow keys** don't move between blocks yet: the caret stops at the block's edge (planned for V2, see the backlog).
 - **On a selected divider:** Backspace/Delete removes it, Enter adds a paragraph below. If it's the only block it becomes an empty paragraph, so a page always has somewhere to type. A held key (`e.repeat`) doesn't delete it, so clearing text by holding Backspace stops there.
 - **Every block type must be able to take focus** (call `useBlockFocus`). Focus handed to a block that can't is lost.
@@ -73,6 +76,9 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - `sidebarCollapsed` is the only sidebar state. From `md` (768px) the sidebar sits beside the editor; below it, it slides over the editor and closes on picking a page, tapping outside or Escape.
 - `main.tsx` sets it before the first render and again whenever the window crosses the breakpoint. `utils/wideScreen.ts` must match Tailwind's `md:`.
 - The sheet's left padding must keep room for the drag handle, which sits 32px left of the text, beside the margin line.
+- Drag handles appear on hover, and always show where there is no hover (`[@media(hover:none)]`).
+- `PageTitle` is a textarea sized by a hidden copy in the same grid cell; both need the same classes (`TITLE`). A title never contains a line break.
+- "Opening your notes…" lives in `index.html`, inside `#root`, and React replaces it.
 - Show page titles with `displayTitle()`. A blank title is valid data: never save the "Untitled" fallback over it.
 
 ## Colours, fonts and theme

@@ -118,9 +118,9 @@ Each one has a reason; see the matching rule file for detail.
 
 ## Status (Dec 2026)
 
-- **Phases 1–8 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export.
-- **Now: the defect pass** (`docs/BACKLOG.md`). Group 1 (persistence safety: C2, C4, M8, C3) is done and merged to `main`. Group 2 (editor correctness) is done and merged too. Group 3 (AI pipeline hardening) is done and merged too. Group 4 (UI fixes) is done and merged too. Group 5 (housekeeping) is done and merged too. The `npm audit` fixes and CI are done. The UI redesign ("pen & paper", dark mode, motion) is done on `feat/ui-redesign`, waiting for its PR. Group 6 waits until just before the deploy.
-- **Next:** merge the redesign → Phase 9 (Polish) → Phase 10 (tests) → group 6 (blocks the deploy) → deploy → V2 (Markdown import).
+- **Phases 1–9 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish. Phase 9 is on `feat/polish`, waiting for its PR.
+- **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI and the UI redesign ("pen & paper", dark mode, motion) are merged to `main`. Group 6 waits until just before the deploy.
+- **Next:** merge Phase 9 → Phase 10 (tests) → group 6 (blocks the deploy) → deploy → V2 (Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest
