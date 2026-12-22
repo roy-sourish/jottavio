@@ -4,8 +4,9 @@
     "target": "ES2023",
     /* No "DOM": window and document don't exist here, so using them must not compile */
     "lib": ["ES2023"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    /* Same rules as Node on Vercel: a relative import without .js doesn't compile.
+       "bundler" accepts it, and then the function crashes on the live site (C5) */
+    "module": "nodenext",
     "types": ["node"],
     "verbatimModuleSyntax": true,
     "noEmit": true,

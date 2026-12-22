@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_BLOCKS, validateBlocks } from "./blockValidator";
+import { MAX_BLOCKS, validateBlocks } from "./blockValidator.js";
 
 const block = (over: object = {}) => ({
   type: "paragraph",

@@ -1,7 +1,7 @@
-import type { BlockIntent } from "../shared/types";
-import { MAX_BLOCKS, validateBlocks } from "./llm/blockValidator";
-import { LLMError } from "./llm/LLMError";
-import type { LLMProvider } from "./llm/LLMProvider";
+import type { BlockIntent } from "../shared/types.js";
+import { MAX_BLOCKS, validateBlocks } from "./llm/blockValidator.js";
+import { LLMError } from "./llm/LLMError.js";
+import type { LLMProvider } from "./llm/LLMProvider.js";
 
 export const BLOCK_ARRAY_SCHEMA = {
   type: "array",
