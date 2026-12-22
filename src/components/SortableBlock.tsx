@@ -1,9 +1,14 @@
+import type { KeyboardEvent } from "react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import type { Block as BlockData, BlockType } from "../types";
 import Block from "./Block";
 import { GripIcon } from "./Icons";
-import { useAppSelector } from "../store/hooks";
+import { useAppDispatch, useAppSelector, useAppStore } from "../store/hooks";
+import { focusBlockAt } from "../store/editorSlice";
+import { moveBlock, selectActivePageBlocks } from "../store/pageSlice";
 import { selectCanEdit } from "../store/uiSlice";
+import { getMoveTarget, readMoveKey } from "../utils/blockMove";
+import { getCaretOffset } from "../utils/caret";
 
 // The space around each type of block, and where its handle goes to line up with
 // the middle of the first line.
@@ -44,10 +49,45 @@ export default function SortableBlock({
     disabled: dragDisabled,
   });
 
+  const dispatch = useAppDispatch();
+  const store = useAppStore();
+
+  // Alt+Up/Down moves the block. Handled here, where the key arrives after the
+  // block has seen it, so every type of block gets it, dividers included.
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const direction = readMoveKey(e);
+    if (!direction || dragDisabled || isDragging) return;
+    // Already used by the slash menu, or by an input method composing text
+    if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+    // Alt+Down opens a dropdown
+    if (e.target instanceof HTMLSelectElement) return;
+
+    e.preventDefault();
+    const blocks = selectActivePageBlocks(store.getState());
+    const overId = getMoveTarget(blocks, block.id, direction);
+    if (!overId) return;
+
+    // Moving the element can take focus and the caret away, so put them back.
+    // Only for the block itself: a focused checkbox or handle isn't the text.
+    const target = e.target as HTMLElement;
+    const caretOffset =
+      target.dataset.blockId === block.id ? (getCaretOffset(target) ?? 0) : null;
+
+    dispatch(moveBlock({ activeId: block.id, overId }));
+    if (caretOffset !== null) {
+      dispatch(focusBlockAt({ id: block.id, caretOffset }));
+    }
+
+    // Follow the block. Next frame: React hasn't moved the element yet.
+    const row = e.currentTarget;
+    requestAnimationFrame(() => row.scrollIntoView({ block: "nearest" }));
+  };
+
   return (
     <div
       ref={ref}
-      className={`group relative ${LAYOUT[block.type].space} ${isDragging ? "opacity-50" : ""}`}
+      onKeyDown={handleKeyDown}
+      className={`group relative scroll-my-6 ${LAYOUT[block.type].space} ${isDragging ? "opacity-50" : ""}`}
     >
       <button
         ref={handleRef}
