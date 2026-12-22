@@ -128,9 +128,18 @@ export function filterCommands(query: string): SlashCommand[] {
 // All positions are indexes into block.content. `caret` is the number of
 // characters before the caret; `startIndex` is where the "/" sits.
 
-/** Was a "/" just typed at the start of the text, or after whitespace? */
-export function shouldOpenSlashMenu(content: string, caret: number): boolean {
+/**
+ * Was a "/" just typed at the start of the text, or after whitespace?
+ * Code is full of those ("cd /", "a / b"), so there the "/" must be the only
+ * text: enough to change an empty code block into something else.
+ */
+export function shouldOpenSlashMenu(
+  content: string,
+  caret: number,
+  blockType: BlockType,
+): boolean {
   if (content[caret - 1] !== "/") return false;
+  if (blockType === "code") return content === "/";
 
   const beforeSlash = content[caret - 2];
   return beforeSlash === undefined || /\s/.test(beforeSlash);

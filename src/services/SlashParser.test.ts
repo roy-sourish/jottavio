@@ -30,7 +30,7 @@ describe("shouldOpenSlashMenu", () => {
       "one\n/|",
     ]),
   )("opens: %j", (marked) => {
-    expect(shouldOpenSlashMenu(...at(marked))).toBe(true);
+    expect(shouldOpenSlashMenu(...at(marked), "paragraph")).toBe(true);
   });
 
   it.each(
@@ -44,8 +44,20 @@ describe("shouldOpenSlashMenu", () => {
       "|/hello",
     ]),
   )("does not open: %j", (marked) => {
-    expect(shouldOpenSlashMenu(...at(marked))).toBe(false);
+    expect(shouldOpenSlashMenu(...at(marked), "paragraph")).toBe(false);
   });
+
+  // Otherwise Enter after "cd /" would run a command and delete the "/"
+  it("opens in code only when the / is all there is", () => {
+    expect(shouldOpenSlashMenu(...at("/|"), "code")).toBe(true);
+  });
+
+  it.each(["cd /|", "a /| b", "/|usr/bin", "one\n/|", "/|\ntwo"])(
+    "does not open in code: %j",
+    (marked) => {
+      expect(shouldOpenSlashMenu(...at(marked), "code")).toBe(false);
+    },
+  );
 });
 
 describe("readSlashQuery", () => {

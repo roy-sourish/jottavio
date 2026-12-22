@@ -207,7 +207,7 @@ export default function TextBlock({
     if (
       e.nativeEvent.data === "/" &&
       caret !== null &&
-      shouldOpenSlashMenu(normalized, caret)
+      shouldOpenSlashMenu(normalized, caret, block.type)
     ) {
       const position = divRef.current && measureMenuPlacement(divRef.current);
       if (!position) return;
