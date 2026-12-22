@@ -112,6 +112,7 @@ Each one has a reason; see the matching rule file for detail.
 ## Git workflow
 
 - Branch per piece of work (`fix/…`, `feat/…`); `main` stays releasable. Merge with a PR: a GitHub ruleset blocks direct pushes to `main` and any merge until CI (`.github/workflows/ci.yml`) passes. CI only starts once a PR is open; use a draft PR for early checks.
+- **Merging to `main` deploys to production** (`jottavio.vercel.app`). Other branches don't deploy: `vercel.json` turns them off with `**`, because `*` doesn't match a name with a slash. To undo a bad deploy, run `vercel rollback <deployment>` (the Hobby plan only allows the previous one), then revert the PR. After a rollback, new merges don't go live until you run `vercel promote`.
 - **Atomic commits** in Conventional Commits style (`fix(storage): …`, `feat(export): …`). Feature code first; docs in a separate commit.
 - Commit messages: subject, blank line, body explaining **why**. On Windows/PowerShell, don't pass multi-line messages with repeated `-m`. Quoting breaks and swallows them into the subject (it happened twice). Use `git commit` with an editor (`core.editor "code --wait"`) or `git commit -F <file>`.
 - Line endings are LF, enforced by `.gitattributes` (`* text=auto eol=lf`). VS Code: `"files.eol": "\n"`.
