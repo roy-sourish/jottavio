@@ -58,7 +58,7 @@ One PR each. The scenarios are listed in `.claude/rules/testing.md`.
 3. ~~Persistence safety: C2, C3 and C4 can't come back unnoticed~~ ✅ (merged to `main`)
 4. The other browser scenarios, in three PRs:
    - ~~Typing: slash menu, spaces, clearing a block, Enter in to-dos and code~~ ✅ (branch `test/browser-typing`)
-   - Content in and out: `/ai` with a fake reply, paste, export
+   - ~~Content in and out: `/ai` with a fake reply, paste, export~~ ✅ (branch `test/browser-content`)
    - Moving blocks: mouse and keyboard drag, Alt+Up/Down, plus to-do tick, code language and long title
 
 ## Accessibility

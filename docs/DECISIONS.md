@@ -251,3 +251,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** While someone types, the browser owns the text and Redux keeps a copy. A bug can change one of them and not the other, and the unit tests only see the copy.
 - **Choice:** After real key presses, each test compares every block's type and exact text in IndexedDB, and the text on the screen as well. To prove the tests work, I broke the app in 16 ways, one copy each, and every break made a test fail. One needed two changes: Chromium keeps extra spaces in `plaintext-only` elements by itself, so removing our `pre-wrap` alone did nothing. Cost: the tests find blocks by `data-block-id`, because blocks have no accessible name yet.
 - **Rejected:** Playwright's `toHaveText`, because it ignores extra spaces, which is the very bug to catch. Repeating every rule here, because the unit tests already cover the rules, and faster.
+
+## Phase 10: Fake the AI's reply, watch everything that is sent
+
+- **Problem:** The app promises that only the `/ai` prompt leaves the browser, and nothing checked that. Paste and export were only checked by hand.
+- **Cause:** The unit tests replace `fetch`, so they see the one request they expect. They can't notice a second one, or data added by another part of the app.
+- **Choice:** The test answers `/api/generate` itself, and records every request that carries data or goes to another site. There must be exactly one, holding the prompt and the provider's name. Paste goes through the browser's real clipboard with Ctrl+V, and export reads the downloaded file. 15 breaks on purpose were all caught. Cost: a change in our server's reply format wouldn't be noticed here, only by the types both sides share.
+- **Rejected:** Calling Gemini for real, because it costs money, gives a different answer each time and needs the key on CI. Sending a made-up paste event, because the browser doesn't insert anything for one, so it would only test our own handler.
