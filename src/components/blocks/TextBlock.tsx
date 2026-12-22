@@ -336,7 +336,20 @@ export default function TextBlock({
 
     // ---- Normal block handling ------------------------------------------------
     if (e.key === "Enter" && !e.shiftKey) {
+      const action = getEnterAction(block, e.ctrlKey || e.metaKey);
+
+      // Left to the browser, which adds the line break and can undo it too.
+      // Checked before /ai: in code that is just text, and must not be sent.
+      if (action === "newline") return;
+
       e.preventDefault();
+
+      if (action === "exit") {
+        const below = createBlock("paragraph");
+        dispatch(addBlock({ afterId: block.id, block: below }));
+        dispatch(setFocusedBlockId(below.id));
+        return;
+      }
 
       // AI Trigger ----------------
       // The end of the selection, so select-all + Enter runs the whole prompt
@@ -396,7 +409,7 @@ export default function TextBlock({
         return;
       }
 
-      if (getEnterAction(block) === "to-paragraph") {
+      if (action === "to-paragraph") {
         // {} and not undefined, which updateBlock reads as "leave them alone"
         dispatch(
           updateBlock({ id: block.id, type: "paragraph", properties: {} }),
