@@ -5,7 +5,7 @@
 1. ~~`npm audit` fixes~~ ✅ (branch `chore/dependency-updates`)
 2. ~~CI~~ ✅ (branch `ci/github-actions`): lint, tests and build on every pull request and on `main`, moved up from Phase 10 so it checks everything after it
 3. ~~UI redesign~~ ✅ (merged to `main`), before the polish and the E2E tests so neither is done twice
-4. ~~Phase 9: polish~~ ✅ (branch `feat/polish`)
+4. ~~Phase 9: polish~~ ✅ (merged to `main`), then ~~Enter in to-dos and code blocks~~ ✅ (branch `feat/enter-by-block-type`), before the E2E tests so they don't lock in the old behaviour
 5. Phase 10: tests
 6. Group 6, which **blocks the deploy**: C1 is harmless only while the API isn't public
 7. Deploy, then the README GIF and live link
@@ -45,7 +45,7 @@ See **Done** below. Still to check by hand: the slash menu with a real screen re
 
 See **Done** below.
 
-## Phase 9: Polish ✅ (branch `feat/polish`)
+## Phase 9: Polish ✅ (merged to `main`)
 
 See **Done** below.
 
@@ -115,4 +115,7 @@ V2 Markdown import (design in `.claude/rules/markdown-export.md`) · V2 arrow ke
 | — | Long page titles wrap | `fix(ui): wrap long page titles` |
 | — | A message while notes load slowly, and a hint on an empty page without focus | `feat(ui): add a loading message and a hint on empty pages` |
 | — | Typing re-renders only the block that changed: about 4 times faster at 300 blocks | `perf(editor): skip re-rendering blocks that didn't change` |
+| — | Enter in a to-do starts another one, and on an empty to-do it leaves the list. Before: it always started a paragraph | `feat(editor): continue a to-do list on Enter` |
+| — | Enter in a code block adds a line, and Ctrl/Cmd+Enter leaves the block. `/ai` no longer runs in code | `feat(editor): keep Enter inside code blocks` |
+| — | The slash menu opens in code only when `/` is the only text. Before: Enter after `cd /` deleted the `/` and added a block | `fix(editor): keep the slash menu out of code` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

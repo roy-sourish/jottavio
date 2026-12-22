@@ -18,7 +18,7 @@ Your notes live in IndexedDB on your own machine. There are no accounts and no s
 - **Drag-and-drop reordering** — grab the handle in the left margin; works with mouse, touch, and keyboard (Tab to the handle, Space to lift, arrows to move, Space to drop)
 - **Markdown export** — download any page as a `.md` file, or copy it to the clipboard. Title and icon are kept in front matter, and text that merely *looks* like Markdown (a paragraph starting with `#`, say) is escaped so it stays plain text
 - **Light and dark themes** — follows your system by default, or pick one. Fonts are self-hosted, so opening the app contacts no font server
-- **Keyboard-first** — Enter splits a block at the caret, Backspace at the start merges it with the one above, Alt+↑/↓ moves it
+- **Keyboard-first** — Enter splits a block at the caret (or starts the next to-do, or a new line in code; Ctrl/Cmd+Enter leaves a code block), Backspace at the start merges it with the one above, Alt+↑/↓ moves it
 
 ## Tech Stack
 
