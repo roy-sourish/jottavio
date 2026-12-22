@@ -4,6 +4,8 @@
 
 A local-first, block-based note editor that runs in your browser.
 
+**Try it: [jottavio.vercel.app](https://jottavio.vercel.app/)**
+
 Your notes live in IndexedDB on your own machine. There are no accounts and no sync. The only thing that ever leaves the browser is an AI prompt, and only when you ask for one.
 
 ---
@@ -119,7 +121,8 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 | — | UI redesign — "pen & paper" look, dark mode, motion | ✅ Done |
 | 9 | Polish — to-do checkboxes, code languages, keyboard block moves, performance | ✅ Done |
 | 10 | More tests, including end-to-end | ✅ Done |
-| — | Before the deploy (prompt cap, rate limit, link preview, icons), then deployment | In progress |
+| — | Before the deploy — prompt cap, rate limit, link preview, icons | ✅ Done |
+| — | Deployment — live at [jottavio.vercel.app](https://jottavio.vercel.app/) | ✅ Done |
 | V2 | Markdown import, your own API key for `/ai` | Planned |
 
 ## Known Limitations
