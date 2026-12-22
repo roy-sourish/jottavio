@@ -1,11 +1,11 @@
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   createPage,
   moveBlock,
   selectActivePageBlocks,
 } from "../store/pageSlice";
-import { setFocusedBlockId } from "../store/editorSlice";
+import { focusBlockAt, setFocusedBlockId } from "../store/editorSlice";
 import SlashMenu from "./SlashMenu";
 import PageTitle from "./PageTitle";
 import PageActions from "./PageActions";
@@ -14,8 +14,9 @@ import Logo from "./Logo";
 import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
 import SortableBlock from "./SortableBlock";
-import type { DragEndEvent } from "@dnd-kit/react";
+import type { DragDropManager, DragEndEvent } from "@dnd-kit/react";
 import { getFocusAfterDelete } from "../utils/blockFocus";
+import { getCaretOffset } from "../utils/caret";
 import { closeSlashMenu, selectCanEdit } from "../store/uiSlice";
 
 export default function EditorCanvas() {
@@ -52,7 +53,40 @@ export default function EditorCanvas() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage?.id]);
 
-  const handleOnDragEnd = (event: DragEndEvent) => {
+  // Pressing the drag handle takes focus from the text before the drag starts,
+  // so the caret has to be read on the way in.
+  const caretBeforeDrag = useRef<{ id: string; caretOffset: number } | null>(
+    null,
+  );
+
+  const rememberCaret = () => {
+    const el = document.activeElement;
+    const id = el instanceof HTMLElement ? el.dataset.blockId : undefined;
+    caretBeforeDrag.current =
+      el instanceof HTMLElement && id
+        ? { id, caretOffset: getCaretOffset(el) ?? 0 }
+        : null;
+  };
+
+  // onDragEnd is too early: the library still animates the block into place and
+  // moves its element after that, which would lose the caret again.
+  const restoreCaretWhenLanded = (manager: DragDropManager) => {
+    const caret = caretBeforeDrag.current;
+    if (!caret) return;
+
+    const check = () => {
+      if (manager.dragOperation.status.idle) dispatch(focusBlockAt(caret));
+      else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  };
+
+  const handleOnDragEnd = (event: DragEndEvent, manager: DragDropManager) => {
+    // A keyboard drag keeps focus on the handle, ready for the next one
+    if (event.operation.activatorEvent instanceof PointerEvent) {
+      restoreCaretWhenLanded(manager);
+    }
+
     if (event.canceled) return;
     const { source } = event.operation;
 
@@ -113,7 +147,11 @@ export default function EditorCanvas() {
           <PageActions />
           {/* The key makes a new element for each page, which replays the fade.
               The sheet itself stays, so only the writing changes. */}
-          <div key={activePage.id} className="page-enter">
+          <div
+            key={activePage.id}
+            className="page-enter"
+            onPointerDownCapture={rememberCaret}
+          >
             <div className="mb-5">
               <PageTitle />
             </div>
