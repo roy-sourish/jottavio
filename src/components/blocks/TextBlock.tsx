@@ -49,6 +49,7 @@ import { generateAIBlocks } from "../../store/aiThunks";
 import { toast } from "react-toastify";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { splitText } from "../../utils/blockText";
+import { getEnterAction, typeAfterSplit } from "../../utils/enterKey";
 import { getCaretOffset, getSelectionOffsets } from "../../utils/caret";
 import { escapeHtml, normalizePastedText } from "../../utils/pasteText";
 import { placeMenu, type MenuPlacement } from "../../utils/menuPlacement";
@@ -250,11 +251,15 @@ export default function TextBlock({
       selection.end,
     );
 
-    // Nothing before the caret: add the empty paragraph above instead, so this
-    // block keeps its type along with its text.
+    // createBlock starts a to-do unchecked, even when a checked one is split:
+    // the new half is new work.
+    const newType = typeAfterSplit(block.type);
+
+    // Nothing before the caret: add the empty block above instead, so this
+    // block keeps its type (and its tick) along with its text.
     if (before === "" && after !== "") {
       dispatch(
-        addBlock({ beforeId: block.id, block: createBlock("paragraph") }),
+        addBlock({ beforeId: block.id, block: createBlock(newType) }),
       );
       if (after !== block.content) replaceText(after);
       dispatch(focusBlockAt({ id: block.id, caretOffset: 0 }));
@@ -262,7 +267,7 @@ export default function TextBlock({
     }
 
     if (before !== block.content) replaceText(before);
-    const newBlock = createBlock("paragraph", after);
+    const newBlock = createBlock(newType, after);
     dispatch(addBlock({ afterId: block.id, block: newBlock }));
     dispatch(focusBlockAt({ id: newBlock.id, caretOffset: 0 }));
   };
@@ -388,6 +393,14 @@ export default function TextBlock({
           toast.error(getErrorMessage(error, "Failed to generate blocks"));
         }
 
+        return;
+      }
+
+      if (getEnterAction(block) === "to-paragraph") {
+        // {} and not undefined, which updateBlock reads as "leave them alone"
+        dispatch(
+          updateBlock({ id: block.id, type: "paragraph", properties: {} }),
+        );
         return;
       }
 
