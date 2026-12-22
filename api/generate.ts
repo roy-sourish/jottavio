@@ -1,6 +1,7 @@
 import { generateBlocks } from "../server/AIService";
 import { LLMError } from "../server/llm/LLMError";
 import { getProvider } from "../server/llm/getProvider";
+import { isPromptTooLong, PROMPT_TOO_LONG_MESSAGE } from "../shared/prompt";
 import { isProviderName } from "../shared/providers";
 
 /*-----------------------------------------------------
@@ -45,6 +46,9 @@ export async function POST(request: Request): Promise<Response> {
   const prompt = (body as Record<string, unknown>).prompt;
   if (typeof prompt !== "string" || prompt.trim().length === 0) {
     return Response.json({ error: "prompt is required" }, { status: 400 });
+  }
+  if (isPromptTooLong(prompt)) {
+    return Response.json({ error: PROMPT_TOO_LONG_MESSAGE }, { status: 400 });
   }
 
   // Get "AI-provider" out of request body

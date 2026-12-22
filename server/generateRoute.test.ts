@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "../api/generate";
+import { MAX_PROMPT_LENGTH } from "../shared/prompt";
 import { generateBlocks } from "./AIService";
 import { LLMError } from "./llm/LLMError";
 
@@ -8,6 +9,8 @@ vi.mock("./AIService", () => ({ generateBlocks: vi.fn() }));
 
 const post = (body: string) =>
   POST(new Request("http://test/api/generate", { method: "POST", body }));
+const prompt = (length: number) =>
+  JSON.stringify({ prompt: "x".repeat(length), provider: "gemini" });
 const VALID = JSON.stringify({ prompt: "cats", provider: "gemini" });
 
 describe("POST /api/generate", () => {
@@ -30,6 +33,22 @@ describe("POST /api/generate", () => {
   ])("400 for %s, without calling the AI", async (_name, body) => {
     expect((await post(body)).status).toBe(400);
     expect(generateBlocks).not.toHaveBeenCalled();
+  });
+
+  // C1: the browser checks too, but a script calls this URL without it
+  it("400 for a prompt that is too long, without calling the AI", async () => {
+    const response = await post(prompt(MAX_PROMPT_LENGTH + 1));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "That prompt is too long for the AI. The limit is 2000 characters.",
+    });
+    expect(generateBlocks).not.toHaveBeenCalled();
+  });
+
+  it("accepts a prompt of exactly the limit", async () => {
+    vi.mocked(generateBlocks).mockResolvedValue([]);
+    expect((await post(prompt(MAX_PROMPT_LENGTH))).status).toBe(200);
+    expect(generateBlocks).toHaveBeenCalledTimes(1);
   });
 
   it("200 with the blocks", async () => {

@@ -265,3 +265,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** During a drag the library moves the real elements, and Redux only hears about it at the end. The screen and the saved note agree only if our code passes it on, and a unit test can't see the screen.
 - **Choice:** Move the mouse and press the keys for real, and wait until the new order shows on the screen before the next step. Then compare the disk, reload and compare again. Of 14 breaks on purpose, 13 were caught. The last one does no lasting harm: the library gives focus back to the handle by itself. One test had to be turned around, because with Alt+Up the caret already scrolls the page, so it passed without our scrolling. Cost: the test knows the library's attribute for the empty copy it leaves in the block's place.
 - **Rejected:** Fixed pauses between the steps, because they are slow and still fail on a busy machine. Calling the drop handler directly, because the mistakes happen between the library and our code.
+
+## C1: Cap the prompt, and let the firewall count requests
+
+- **Problem:** `/api/generate` is a public URL that spends our Gemini key. In a test with a fake Gemini, 200 requests from one IP all got through, and so did a prompt of 4,000,000 characters.
+- **Cause:** The route only checked that the prompt wasn't empty. It also can't count requests by itself: serverless functions come and go and share no memory.
+- **Choice:** Prompts stop at 2,000 characters. The server's check is the guard, and the browser's keeps a note pasted by mistake from being sent. A Vercel firewall rule allows 20 requests per 10 minutes per IP and answers before our code runs. Cost: the rule lives in Vercel and not in git, counts per region, and can only be tested on a deployment.
+- **Rejected:** Upstash Redis with a daily limit per visitor. The free Gemini quota is about 15 to 20 requests a day for everyone together, so a limit would share it out but not make it bigger. In V2 users bring their own key or use OpenCode. Until then one visitor can use up the day's quota. Vercel's rate limit SDK, because it still needs a rule in the firewall and adds a package.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MAX_PROMPT_LENGTH } from "../shared/prompt.ts";
 import type { BlockIntent } from "../shared/types.ts";
 import { blocksIn, expectBlocks, moveCaretTo, openEmptyNote } from "./note.ts";
 
@@ -112,4 +113,21 @@ test("a failed /ai request says why and gives the prompt back", async ({
   // The caret is back at the end of it, ready to try again
   await page.keyboard.type(" and dogs");
   await expectBlocks(page, [["paragraph", "/ai cats and dogs"]]);
+});
+
+// C1: a long note pasted after /ai by mistake must not leave the browser.
+test("a prompt that is too long is never sent, and comes back", async ({
+  page,
+}) => {
+  await openEmptyNote(page);
+  const sent = watchSentData(page);
+  const command = `/ai ${"x".repeat(MAX_PROMPT_LENGTH + 1)}`;
+  await page.keyboard.type("/ai ");
+  await page.keyboard.insertText(command.slice("/ai ".length));
+
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("alert")).toContainText("too long");
+  await expectBlocks(page, [["paragraph", command]]);
+  expect(sent).toEqual([]);
 });
