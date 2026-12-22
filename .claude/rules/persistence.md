@@ -66,4 +66,4 @@ Two tabs writing the one `"all-pages"` key would overwrite each other. The tab t
 
 - Fault-inject with a temporary throw and remove it before committing. Check with `git diff` for leftovers.
 - Never reproduce a data-loss bug on notes you care about: export first, or use a separate browser profile.
-- Unit tests: `src/store/storageStatus.test.ts` (status rules).
+- Unit tests: `src/store/storageStatus.test.ts` (status rules). Browser tests: `e2e/persistence.e2e.ts` (C2, C3, C4).

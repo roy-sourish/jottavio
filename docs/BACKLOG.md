@@ -54,8 +54,8 @@ See **Done** below.
 One PR each. The scenarios are listed in `.claude/rules/testing.md`.
 
 1. ~~Unit gaps~~ ✅ (merged to `main`)
-2. ~~Playwright setup: one test (type, reload, the text is still there) and its own CI job~~ ✅ (branch `test/playwright-setup`)
-3. Persistence safety: C2, C3 and C4 can't come back unnoticed
+2. ~~Playwright setup: one test (type, reload, the text is still there) and its own CI job~~ ✅ (merged to `main`)
+3. ~~Persistence safety: C2, C3 and C4 can't come back unnoticed~~ ✅ (branch `test/persistence-safety`)
 4. The other browser scenarios: slash menu, paste, drag, Enter, `/ai` with a fake reply, export
 
 ## Later

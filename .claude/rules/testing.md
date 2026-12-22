@@ -24,6 +24,8 @@ paths:
 - They live in `e2e/` and end in `.e2e.ts`, so Vitest doesn't pick them up. First time on a machine: `npx playwright install chromium`.
 - `npm run test:e2e` builds the app and serves it on :4173. It never reuses a running server, which could serve an old build. Each test gets an empty browser profile, so no real notes are involved.
 - **Never wait a fixed time.** To wait for a save, poll `savedNotes(page)` until the text is there. Reloading earlier races the 500 ms save delay.
+- **To prove nothing was saved, move the clock.** Call `page.clock.install()` before the page loads, then `fastForward(1000)` past the save delay and read the disk. Checking earlier passes even when the bug is back.
+- `breakStorage.ts` makes the browser's own IndexedDB calls throw, so the app needs no test-only switch. `savedNotes` uses `getAll` because `breakLoading` breaks `get`.
 - Retries are off on purpose: a test that passes on the second try is hiding a timing bug. A failed test leaves a trace in `test-results/` (on CI, in the `playwright-traces` artifact); open it with `npx playwright show-trace <trace.zip>`.
 - Find elements by role and name. A block is a `combobox` inside `main`, but so is the code language picker.
 - To prove one can fail, run the throwaway copy on another port (change it in `playwright.config.ts`).
@@ -39,12 +41,7 @@ Unit and integration tests are done. `isProviderName` has no test of its own: th
 4. Drag → order survives reload; Escape mid-drag changes nothing.
 5. Keyboard drag: Tab → Space → Arrow → Space.
 6. Export file content.
-7. **Persistence safety:**
-   - a second tab is read-only and never writes;
-   - a save failure shows the banner and recovers;
-   - a load failure never overwrites stored notes.
-
-   This scenario was verified by hand-run Playwright in Dec 2026. Port it into the suite.
+7. ~~**Persistence safety:** a second tab is read-only and never writes; a save failure shows the banner and recovers; a load failure never overwrites stored notes.~~ ✅ `persistence.e2e.ts`
 8. **Slash menu and whitespace** (checked by hand in Dec 2026; these need a real browser):
    - `/h1` + Enter before, inside and after text, with and without a trailing space → the text is intact;
    - a mouse resting over the menu doesn't change the highlight while typing;
