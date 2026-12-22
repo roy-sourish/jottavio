@@ -7,8 +7,8 @@
 3. ~~UI redesign~~ ✅ (merged to `main`), before the polish and the E2E tests so neither is done twice
 4. ~~Phase 9: polish~~ ✅ (merged to `main`), then ~~Enter in to-dos and code blocks~~ ✅ (merged to `main`), before the E2E tests so they don't lock in the old behaviour
 5. ~~Phase 10: tests~~ ✅ (merged to `main`)
-6. Group 6, which **blocks the deploy**: C1 is harmless only while the API isn't public
-7. Deploy, then the README GIF and live link
+6. ~~Group 6: what had to be ready before the API was public~~ ✅ (merged to `main`)
+7. ~~Deploy~~ ✅ (live at https://jottavio.vercel.app/ since 22 Dec 2026), then the README GIF
 
 One group per branch. Move finished items to **Done** with the commit or branch. IDs come from the Oct 2026 code audit (H6, M9 and L8 were added in Dec 2026); severity: 🔴 data loss / money, 🟠 visibly broken, 🟡 medium, ⚪ low.
 
@@ -22,7 +22,7 @@ See **Done** below. Lesson for the next groups: reproduce each defect in a brows
 
 ## 3. AI pipeline hardening ✅ (merged to `main`)
 
-See **Done** below. C1 (rate limit and prompt length cap) is in group 6: its rate limit still has to be checked on the first deploy.
+See **Done** below. C1 (rate limit and prompt length cap) was done in group 6.
 
 ## 4. UI fixes ✅ (merged to `main`)
 
@@ -32,15 +32,12 @@ See **Done** below.
 
 See **Done** below. Still to check by hand: the slash menu with a real screen reader (Narrator), and the app with Windows' "Animation effects" off.
 
-## 6. Before deploying
+## 6. Deploy
 
 | ID | Sev | Item |
 |---|---|---|
-| C1 | 🔴 | The prompt cap is merged, and the rate limit rule is live in Vercel's firewall. **Still to do:** check it on the first deploy: the 21st request within 10 minutes gets a 429, also through variants of the URL such as a trailing slash, and the toast is readable. The rule is written down in `.claude/rules/ai.md` |
 | — | 🟡 | The length of Gemini's reply has no token limit, and with billing on, output costs more than input. Before turning billing on: set a reply limit, and a monthly spend cap in AI Studio |
-| — | | Link preview: the tags and the image are in. **Still to do:** after the first deploy, share the real link once and look at the card. It uses `jottavio.vercel.app`, which is on the Vercel project but has no deployment yet |
-| — | | First deploy: the production key is set, and merging to `main` deploys. **Still to do:** check the live site, logged out: it opens, `/ai` works, and the checks for C1 and the link preview |
-| — | | README: live link + demo GIF |
+| — | | README: demo GIF |
 
 ## UI redesign ✅ (merged to `main`)
 
@@ -134,6 +131,9 @@ V2 let users bring their own API key, or use OpenCode, for `/ai`. Today every vi
 | — | Enter in a code block adds a line, and Ctrl/Cmd+Enter leaves the block. `/ai` no longer runs in code | `feat(editor): keep Enter inside code blocks` |
 | — | The slash menu opens in code only when `/` is the only text. Before: Enter after `cd /` deleted the `/` and added a block | `fix(editor): keep the slash menu out of code` |
 | — | Unit tests for moving blocks, late AI replies, deleting pages, `debounce`, the slash search and new blocks. Before: `debounce` could stop saving anything and all tests still passed | `test(store): cover moves, AI inserts and page deletes`, `test(utils): cover debounce`, `test(services): cover new blocks and the slash search` |
-| C1 (part) | `/ai` prompts over 2,000 characters are refused, by the browser before sending and by the server. Before: a 4,000,000-character prompt went to Gemini | `fix(ai): cap the prompt length` |
-| — | A shared link shows a card with the logo, a line about the app and a small note. PNG icons for browsers without SVG icons and for the iPhone home screen | `feat(ui): add a link preview card and PNG icons` |
+| C1 | `/ai` prompts over 2,000 characters are refused, by the browser before sending and by the server. Before: a 4,000,000-character prompt went to Gemini | `fix(ai): cap the prompt length` |
+| C1 | At most 20 `/api/` requests per 10 minutes per IP. Checked on the live site: the 21st got a 429, also with a trailing slash, capitals, an encoded letter or a query, and the toast says to wait a few minutes | Vercel firewall rule (`.claude/rules/ai.md`), `fix(ai): explain a 429 from the firewall` |
+| — | Merging to `main` deploys to production; other branches don't deploy | `feat(deploy): deploy when a pull request is merged to main` |
+| C5 | `/ai` works on Vercel. Before: every request on the live site got a 500, because Node couldn't find the server's imports without `.js`. The build now fails if one is missing | `fix(ai): make the server's imports work on Vercel` |
+| — | A shared link shows a card with the logo, a line about the app and a small note. PNG icons for browsers without SVG icons and for the iPhone home screen. The real card was checked in WhatsApp | `feat(ui): add a link preview card and PNG icons` |
 | — | Line endings normalised to LF | `chore: normalize line endings to LF via .gitattributes` |

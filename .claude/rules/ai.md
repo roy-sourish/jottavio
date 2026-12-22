@@ -63,7 +63,7 @@ vercel firewall rules add "Rate limit AI" --condition '{"type":"path","op":"pre"
 vercel firewall publish   # until then it's only a draft
 ```
 
-This is Git Bash quoting: Windows PowerShell 5.1 strips the inner quotes. The Hobby plan allows one rate limit rule per project and a window of at most 10 minutes, and it counts per region. The firewall doesn't run under `vercel dev`.
+This is Git Bash quoting: Windows PowerShell 5.1 strips the inner quotes. The Hobby plan allows one rate limit rule per project and a window of at most 10 minutes, and it counts per region. The firewall doesn't run under `vercel dev`. Test it on the live site with invalid requests (`{}` as the body): they count, but never reach Gemini. Checked on 22 Dec 2026, also with a trailing slash, capitals, an encoded letter and a query.
 
 ## Deferred on purpose
 
@@ -76,10 +76,9 @@ This is Git Bash quoting: Windows PowerShell 5.1 strips the inner quotes. The Ho
 - **Exponential backoff + jitter.** Also deferred.
 - **Vercel AI Gateway.** A `GatewayProvider` could slot in behind `LLMProvider`.
 
-## Open defects here (see docs/BACKLOG.md)
+## Production differs from `vercel dev`
 
-| ID | Problem |
-|---|---|
-| C1 | The prompt cap and the firewall rule are live, but the rule can only be tested once the app is deployed. |
+- **Relative imports need `.js`.** Vercel compiles each server file separately, and Node doesn't guess extensions. Every `/ai` request failed on the first deploy because of this (C5), while `vercel dev` and the tests worked. `tsconfig.server.json` uses `nodenext`, so the build now catches it.
+- **"Ready" doesn't mean the function works.** Vercel prints type errors in server code and deploys anyway. After changing `api/` or `server/`, send `{}` to the live `/api/generate`: a 400 with "prompt is required" means it starts, and it costs no Gemini request. If not, read `vercel logs`.
 
 Use `vercel dev` (:3000) for any work here.

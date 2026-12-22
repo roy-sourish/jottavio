@@ -70,7 +70,7 @@ Unit and integration tests are done. `isProviderName` has no test of its own: th
    - Ctrl+Enter from the middle of code leaves it whole; `/h2` in an empty code block changes its type.
 12. ~~**Icons and link preview:** every image named in `index.html` exists, at the size the page states.~~ ✅ `pageHead.e2e.ts`
 
-**Still checked by hand:** the firewall's rate limit and the real link preview card (both need a deployment), a touch drag, dropping rich text with the mouse, a drop in place, a drag with reduced motion, undo of lines in code, a real input method (IME) and a screen reader.
+**Still checked by hand:** the firewall's rate limit, the real link preview card and one real `/ai` request (all three on the live site; `vercel dev` can work when the live site doesn't, see C5), a touch drag, dropping rich text with the mouse, a drop in place, a drag with reduced motion, undo of lines in code, a real input method (IME) and a screen reader.
 
 **CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Playwright has its own job, `Browser tests`, because it's slower. The ruleset requires it by that name too.
 

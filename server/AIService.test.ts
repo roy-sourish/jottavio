@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { generateBlocks } from "./AIService";
-import { LLMError, type LLMErrorKind } from "./llm/LLMError";
-import type { LLMProvider } from "./llm/LLMProvider";
+import { generateBlocks } from "./AIService.js";
+import { LLMError, type LLMErrorKind } from "./llm/LLMError.js";
+import type { LLMProvider } from "./llm/LLMProvider.js";
 
 const GOOD = '[{"type":"paragraph","content":"hi"}]';
 

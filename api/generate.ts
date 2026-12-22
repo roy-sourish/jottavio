@@ -1,8 +1,8 @@
-import { generateBlocks } from "../server/AIService";
-import { LLMError } from "../server/llm/LLMError";
-import { getProvider } from "../server/llm/getProvider";
-import { isPromptTooLong, PROMPT_TOO_LONG_MESSAGE } from "../shared/prompt";
-import { isProviderName } from "../shared/providers";
+import { generateBlocks } from "../server/AIService.js";
+import { LLMError } from "../server/llm/LLMError.js";
+import { getProvider } from "../server/llm/getProvider.js";
+import { isPromptTooLong, PROMPT_TOO_LONG_MESSAGE } from "../shared/prompt.js";
+import { isProviderName } from "../shared/providers.js";
 
 /*-----------------------------------------------------
 @NOTE: Later when the Request schema becomes large we 

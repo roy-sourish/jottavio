@@ -1,5 +1,5 @@
-import { LLMError, type LLMErrorKind } from "./LLMError";
-import type { GenerateOptions, LLMProvider } from "./LLMProvider";
+import { LLMError, type LLMErrorKind } from "./LLMError.js";
+import type { GenerateOptions, LLMProvider } from "./LLMProvider.js";
 
 interface GeminiResponse {
   candidates?: {

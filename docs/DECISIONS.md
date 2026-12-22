@@ -279,3 +279,17 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** `index.html` had no description or Open Graph tags, and the only icon was an SVG. Many sites that build a card don't run JavaScript, so they would only see "Opening your notes…".
 - **Choice:** The tags are in `index.html`, with full addresses because another site reads them. A script draws the card and two PNG icons from the favicon and the app's colours. It's run by hand and the images are committed. A browser test checks that each one exists at the stated size. Cost: a new domain means editing the tags, and a changed card needs the script run again. The real card can only be checked after the deploy.
 - **Rejected:** Setting the tags from React, because those sites would never see them. A screenshot of the app, because its text is too small to read in a card. An image made per request, because every link shows the same card. Drawing the images on every build, because each system draws text a little differently, so the files would keep changing.
+
+## Deploy: A merge to `main` goes live
+
+- **Problem:** The app had to go public, and nothing said how a change reaches the live site. Git deploys were turned off on purpose, because the API had no rate limit.
+- **Cause:** With the firewall rule live, that reason was gone. What was left was choosing what may start a deploy.
+- **Choice:** Only a merge to `main` deploys. `main` takes only pull requests that passed CI, so the live site always matches checked code. In `vercel.json` the other branches are turned off with `**`, because `*` doesn't match a name with a slash, such as `feat/x`. Cost: a merge that only changes docs deploys too, and passing CI doesn't prove the live server works. The first deploy showed that: the site opened, but every `/ai` request failed (C5).
+- **Rejected:** Deploying by hand with `vercel --prod`, because it uploads the local folder, so unmerged work could go live. A preview for every pull request, because it needs its own key for `/ai` and the browser tests already check the built app.
+
+## C5: Check server code by the rules it runs under
+
+- **Problem:** On the first deploy the site opened, but every `/ai` request got a 500.
+- **Cause:** Vercel compiles each server file separately, and Node runs the result. Node doesn't guess file extensions, so `../server/AIService` wasn't found and the function crashed before our code ran. `vercel dev`, Vitest and our type check all accept imports without an extension.
+- **Choice:** Relative imports in server code end in `.js`, which TypeScript resolves to the `.ts` file. The server project is checked with `nodenext`, Node's own rules, so a missing one fails the build and CI. Vercel's own build, run on this machine, crashed on the old code and answered on the new code. Cost: `.js` looks odd next to `.ts` files, and only server code needs it.
+- **Rejected:** Bundling the server into one file, because that adds a build step to fix how imports are written. Adding `.js` alone, because the next import without it would only fail on the live site.

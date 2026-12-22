@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "../api/generate";
-import { MAX_PROMPT_LENGTH } from "../shared/prompt";
-import { generateBlocks } from "./AIService";
-import { LLMError } from "./llm/LLMError";
+import { POST } from "../api/generate.js";
+import { MAX_PROMPT_LENGTH } from "../shared/prompt.js";
+import { generateBlocks } from "./AIService.js";
+import { LLMError } from "./llm/LLMError.js";
 
 // Lives here, not next to the route: every file in api/ becomes a public URL.
-vi.mock("./AIService", () => ({ generateBlocks: vi.fn() }));
+vi.mock("./AIService.js", () => ({ generateBlocks: vi.fn() }));
 
 const post = (body: string) =>
   POST(new Request("http://test/api/generate", { method: "POST", body }));

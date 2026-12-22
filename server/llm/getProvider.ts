@@ -1,6 +1,6 @@
-import type { ProviderName } from "../../shared/providers";
-import { GeminiProvider } from "./GeminiProvider";
-import type { LLMProvider } from "./LLMProvider";
+import type { ProviderName } from "../../shared/providers.js";
+import { GeminiProvider } from "./GeminiProvider.js";
+import type { LLMProvider } from "./LLMProvider.js";
 
 export function getProvider(name: ProviderName): LLMProvider {
   switch (name) {

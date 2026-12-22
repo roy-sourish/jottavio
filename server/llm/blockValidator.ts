@@ -1,4 +1,4 @@
-import type { BlockIntent, BlockType } from "../../shared/types";
+import type { BlockIntent, BlockType } from "../../shared/types.js";
 
 const VALID_TYPES: BlockType[] = [
   "paragraph",

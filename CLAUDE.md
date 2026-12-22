@@ -102,6 +102,7 @@ Each one has a reason; see the matching rule file for detail.
 ## Conventions
 
 - TypeScript strict + `noUncheckedIndexedAccess` + `verbatimModuleSyntax` (type-only imports use `import type`). `arr[i]` is `T | undefined`: guard it, don't assert. Same flags in `src/` and `server/`.
+- Relative imports in `api/`, `server/` and `shared/` end in `.js` (`./AIService.js` finds `AIService.ts`). Node on Vercel needs it; the server project uses `nodenext`, so the build fails without it. `src/` doesn't need it, because Vite bundles it.
 - Await or catch every promise (`no-floating-promises`). Use `void` only where a failure is already handled, with a comment saying why.
 - IDs come from `nanoid`, never `crypto.randomUUID`.
 - Use `useAppDispatch`/`useAppSelector` from `src/store/hooks.ts`, never the raw hooks.
@@ -122,9 +123,9 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–10 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish, tests.
-- **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 is in progress: the prompt cap, the rate limit rule, the link preview and the icons are done.
+- **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 (prompt cap, rate limit, link preview, icons, deploy flow) is done, and the app is live at `https://jottavio.vercel.app/` since 22 Dec 2026.
 - **Phase 10 (tests):** the unit gaps, the Playwright setup, the persistence safety tests and the other browser tests are merged to `main`.
-- **Next:** group 6 (blocks the deploy; C1's rate limit still has to be checked on the first deploy) → deploy → V2 (own API key or OpenCode for `/ai`, Markdown import, app-level undo/redo).
+- **Next:** README GIF → V2 (own API key or OpenCode for `/ai`, Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
 
 ## Keeping these docs honest

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GeminiProvider } from "./GeminiProvider";
+import { GeminiProvider } from "./GeminiProvider.js";
 
 const fetchMock = vi.fn<typeof fetch>();
 
