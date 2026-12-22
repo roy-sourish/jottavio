@@ -24,9 +24,26 @@
         root.style.colorScheme = root.dataset.theme;
       })();
     </script>
+    <style>
+      .opening {
+        margin: 40vh 0 0;
+        text-align: center;
+        font: 500 17px system-ui, sans-serif;
+        animation: opening 0s 0.5s backwards;
+      }
+      @keyframes opening {
+        from {
+          visibility: hidden;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces this when the notes have been read. The delay keeps it from
+         flashing on a normal start. Styled here because index.css may load later. -->
+    <div id="root">
+      <p class="opening" role="status">Opening your notes…</p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

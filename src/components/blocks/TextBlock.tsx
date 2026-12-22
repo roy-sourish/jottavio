@@ -447,6 +447,8 @@ export default function TextBlock({
         onKeyDown={handleKeyDown}
         className={`min-h-6 min-w-0 flex-1 whitespace-pre-wrap caret-accent outline-none ${typeClassName}`}
         data-block-id={block.id}
+        // An empty page has nothing else on it, so its hint shows without focus too
+        data-show-placeholder={isOnlyBlock && canEdit ? "" : undefined}
         data-placeholder="Type something, or press '/' for commands..."
       />
       {block.type === "code" && <CodeLanguage block={block} />}
