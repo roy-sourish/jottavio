@@ -55,8 +55,17 @@ One PR each. The scenarios are listed in `.claude/rules/testing.md`.
 
 1. ~~Unit gaps~~ ✅ (merged to `main`)
 2. ~~Playwright setup: one test (type, reload, the text is still there) and its own CI job~~ ✅ (merged to `main`)
-3. ~~Persistence safety: C2, C3 and C4 can't come back unnoticed~~ ✅ (branch `test/persistence-safety`)
-4. The other browser scenarios: slash menu, paste, drag, Enter, `/ai` with a fake reply, export
+3. ~~Persistence safety: C2, C3 and C4 can't come back unnoticed~~ ✅ (merged to `main`)
+4. The other browser scenarios, in three PRs:
+   - ~~Typing: slash menu, spaces, clearing a block, Enter in to-dos and code~~ ✅ (branch `test/browser-typing`)
+   - Content in and out: `/ai` with a fake reply, paste, export
+   - Moving blocks: mouse and keyboard drag, Alt+Up/Down, plus to-do tick, code language and long title
+
+## Accessibility
+
+| ID | Sev | Item |
+|---|---|---|
+| — | 🟡 | Blocks have no accessible name, so a screen reader announces each one only as a "combobox". Found while writing the browser tests, which have to find blocks by `data-block-id` for the same reason |
 
 ## Later
 
