@@ -299,13 +299,13 @@ const steps = [
     render: renderStep6
   },
   {
-    label: 'Step 08 — <strong>Typing "/ai" → AI prompt box</strong>',
-    desc: 'Typing "/ai" inserts a special AI input block. The user types their prompt and presses Enter; only the prompt is sent, through a serverless proxy, to Gemini.',
+    label: 'Step 08 — <strong>Typing "/ai" → AI prompt</strong>',
+    desc: 'The user types "/ai" and a prompt in a normal block and presses Enter. There is no separate input box; only the prompt is sent, through a serverless proxy, to Gemini.',
     render: renderStep7
   },
   {
     label: 'Step 09 — <strong>AI generates blocks</strong>',
-    desc: 'Gemini returns a JSON array of blocks, which the server validates before sending back. A skeleton loader shows while waiting, then the blocks animate in — indistinguishable from manually typed blocks.',
+    desc: 'Gemini returns a JSON array of blocks, which the server validates before sending back. A loader shows below the block that asked, then the blocks appear there. They can be edited like any other block.',
     render: renderStep8
   },
   {
@@ -444,10 +444,7 @@ function renderStep7() {
   document.getElementById('blockContainer').innerHTML =
     block('block-p', 'The goal of this project is to build a block-based note editor') +
     block('block-h1', 'Features') +
-    `<div class="ai-prompt-box">
-      <span class="ai-badge">AI</span>
-      <span class="ai-prompt-input">list 3 core features of a block editor with descriptions<span class="cursor-blink"></span></span>
-    </div>`;
+    block('block-p', '/ai list 3 core features of a block editor with descriptions<span class="cursor-blink"></span>');
 }
 
 function renderStep8() {

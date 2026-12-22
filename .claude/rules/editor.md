@@ -90,6 +90,8 @@ EditorCanvas → PageTitle, PageActions, DragDropProvider → SortableBlock ×n 
 - The theme preference (`system`, `light`, `dark`) lives in `localStorage`, not Redux or IndexedDB: it belongs to the device, and it must be read before the first paint.
 - **The theme rule exists twice:** in `utils/theme.ts` and in the inline script in `index.html`, which runs before any module loads and stops dark mode flashing white. Change both together.
 - The J exists twice too: `Logo.tsx` and `public/favicon.svg`, which can't read our colours.
+- `preview.png`, `favicon.png` and `apple-touch-icon.png` in `public/` are drawn by `node scripts/make-images.mjs`, from `favicon.svg` and the colours in `index.css`. Run it by hand after changing either, and commit the images. It isn't part of the build, because each system draws text a little differently.
+- The link preview tags are in `index.html`, with full `https://jottavio.vercel.app` addresses. A new domain means changing them there and in `pageHead.e2e.ts`.
 
 ## Motion
 

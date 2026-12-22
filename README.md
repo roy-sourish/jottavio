@@ -32,8 +32,8 @@ Your notes live in IndexedDB on your own machine. There are no accounts and no s
 | Build | Vite |
 | Drag & drop | `@dnd-kit/react` |
 | AI | Gemini, called from a Vercel serverless function (raw `fetch`, JSON mode + response schema) |
-| Testing | Vitest |
-| CI | GitHub Actions — lint, tests and build on every pull request |
+| Testing | Vitest, Playwright |
+| CI | GitHub Actions — lint, unit tests, build and browser tests on every pull request |
 | Hosting | Vercel |
 | IDs | nanoid |
 
@@ -115,11 +115,11 @@ See [`CLAUDE.md`](CLAUDE.md) for the detailed architecture, conventions, and kno
 | 7 | Drag-and-drop reordering | ✅ Done |
 | 8 | Markdown export | ✅ Done |
 | — | Defect pass — persistence safety, editor, AI hardening, UI, housekeeping (see [`docs/BACKLOG.md`](docs/BACKLOG.md)) | ✅ Done |
-| — | CI — lint, tests and build on every pull request | ✅ Done |
+| — | CI — lint, unit tests, build and browser tests on every pull request | ✅ Done |
 | — | UI redesign — "pen & paper" look, dark mode, motion | ✅ Done |
 | 9 | Polish — to-do checkboxes, code languages, keyboard block moves, performance | ✅ Done |
-| 10 | More tests, including end-to-end | In progress |
-| — | Pre-deploy safety (prompt cap, rate limit), then deployment | In progress |
+| 10 | More tests, including end-to-end | ✅ Done |
+| — | Before the deploy (prompt cap, rate limit, link preview, icons), then deployment | In progress |
 | V2 | Markdown import, your own API key for `/ai` | Planned |
 
 ## Known Limitations

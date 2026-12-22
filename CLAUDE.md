@@ -45,6 +45,7 @@ npm run lint      # ESLint with type info (must be 0 problems)
 npm test          # Vitest watch
 npm run test:run  # Vitest once. Run before every commit
 npm run test:e2e  # Playwright: builds the app, serves it on :4173, tests it in Chromium
+node scripts/make-images.mjs  # Redraws the PNGs in public/. After changing the logo, colours or card
 ```
 
 `GEMINI_API_KEY` lives in Vercel's env store (`vercel env add`), never in a committed file, never in a `VITE_` variable, never under `src/`. Restart `vercel dev` after changing env vars. (Vercel doesn't allow *sensitive* vars in Development, so the key is a regular var there.) Never log the key (it has leaked twice): log presence only.
@@ -120,7 +121,7 @@ Each one has a reason; see the matching rule file for detail.
 ## Status (Dec 2026)
 
 - **Phases 1–10 done:** foundation, core editing, slash commands, pages, persistence, AI generation, drag-and-drop, Markdown export, polish, tests.
-- **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 waits until just before the deploy.
+- **Defect pass** (`docs/BACKLOG.md`): groups 1–5, the `npm audit` fixes, CI, the UI redesign ("pen & paper", dark mode, motion) and Enter in to-dos and code blocks are merged to `main`. Group 6 is in progress: the prompt cap, the rate limit rule, the link preview and the icons are done.
 - **Phase 10 (tests):** the unit gaps, the Playwright setup, the persistence safety tests and the other browser tests are merged to `main`.
 - **Next:** group 6 (blocks the deploy; C1's rate limit still has to be checked on the first deploy) → deploy → V2 (own API key or OpenCode for `/ai`, Markdown import, app-level undo/redo).
 - **Later (portfolio roadmap):** streaming + cancellation, an LLM eval harness, Next.js App Router + Vercel AI SDK, local RAG with Transformers.js, a cloud-sync story (notes are tied to one browser today).
