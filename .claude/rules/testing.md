@@ -27,7 +27,10 @@ paths:
 - **To prove nothing was saved, move the clock.** Call `page.clock.install()` before the page loads, then `fastForward(1000)` past the save delay and read the disk. Checking earlier passes even when the bug is back.
 - `breakStorage.ts` makes the browser's own IndexedDB calls throw, so the app needs no test-only switch. `savedNotes` uses `getAll` because `breakLoading` breaks `get`.
 - Retries are off on purpose: a test that passes on the second try is hiding a timing bug. A failed test leaves a trace in `test-results/` (on CI, in the `playwright-traces` artifact); open it with `npx playwright show-trace <trace.zip>`.
-- Find elements by role and name. A block is a `combobox` inside `main`, but so is the code language picker.
+- Find elements by role and name. Blocks are the exception: they have no accessible name (see the backlog), so use `blocksIn(page)`.
+- `note.ts` holds the helpers. `expectBlocks(page, [["todo [x]", "buy milk"]])` checks the type and exact text of every block, on disk **and** on the screen: the browser owns the text while typing, so a bug can change one and not the other.
+- `toHaveText()` ignores extra spaces. Compare `innerText` when spaces matter (`expectBlocks` does).
+- Tests run in parallel, also within one file, so a test must never rely on another one.
 - To prove one can fail, run the throwaway copy on another port (change it in `playwright.config.ts`).
 
 ## Still to write (Phase 10 plan)
@@ -36,13 +39,13 @@ Unit and integration tests are done. `isProviderName` has no test of its own: th
 
 **E2E (Playwright)**
 1. ~~Type → reload → content persists.~~ ✅ `persistence.e2e.ts`
-2. `/` → heading → block transforms.
+2. ~~`/` → heading → block transforms.~~ ✅ `slashMenu.e2e.ts`
 3. `/ai` → loading → blocks appear after the trigger.
 4. Drag → order survives reload; Escape mid-drag changes nothing.
 5. Keyboard drag: Tab → Space → Arrow → Space.
 6. Export file content.
 7. ~~**Persistence safety:** a second tab is read-only and never writes; a save failure shows the banner and recovers; a load failure never overwrites stored notes.~~ ✅ `persistence.e2e.ts`
-8. **Slash menu and whitespace** (checked by hand in Dec 2026; these need a real browser):
+8. ~~**Slash menu and whitespace**~~ ✅ `slashMenu.e2e.ts`, `typing.e2e.ts`:
    - `/h1` + Enter before, inside and after text, with and without a trailing space → the text is intact;
    - a mouse resting over the menu doesn't change the highlight while typing;
    - double and trailing spaces survive reload → edit → reload;
@@ -58,9 +61,9 @@ Unit and integration tests are done. `isProviderName` has no test of its own: th
    - Alt+Up/Down keeps the caret, stops at both ends, and follows the block on a long page;
    - the caret returns after a drop, an Escape and a drop in place, with and without reduced motion;
    - a touch drag reorders blocks; a long title wraps and refuses line breaks.
-11. **Enter in to-dos and code** (checked by hand in Dec 2026):
+11. ~~**Enter in to-dos and code**~~ ✅ `typing.e2e.ts`, `slashMenu.e2e.ts` (undo and redo of lines in code are still checked by hand):
    - Enter at the start, middle and end of a checked to-do; on an empty one it becomes a paragraph;
-   - in code: Enter on an empty block, undo/redo, `/ai cats` + Enter sends nothing, `cd /` + Enter keeps the `/`;
+   - in code: Enter adds a line, `/ai cats` + Enter sends nothing, `cd /` + Enter keeps the `/`;
    - Ctrl+Enter from the middle of code leaves it whole; `/h2` in an empty code block changes its type.
 
 **CI (done):** `.github/workflows/ci.yml` runs lint, `test:run` and `build` on every pull request and on `main`. `main` requires the check by its job name, `Lint, test, build`: rename the job and the ruleset must change too, or every PR waits forever. Playwright has its own job, `Browser tests`, because it's slower. It blocks a merge only once it is in the ruleset too.

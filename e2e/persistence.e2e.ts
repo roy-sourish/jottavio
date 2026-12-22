@@ -1,14 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { breakLoading, breakSaving } from "./breakStorage.ts";
+import { blocksIn, openEmptyNote } from "./note.ts";
 import { savedNotes } from "./savedNotes.ts";
-
-// A new note has one block. Blocks are comboboxes because of the slash menu.
-const blockIn = (page: Page) => page.getByRole("main").getByRole("combobox");
 
 /** Opens the app, types into the new note and waits until it is on disk. */
 async function writeNote(page: Page, text: string): Promise<void> {
-  await page.goto("/");
-  await blockIn(page).click();
+  await openEmptyNote(page);
   await page.keyboard.type(text);
   // Saving waits 500 ms after the last key. Going on earlier would race it.
   await expect.poll(() => savedNotes(page)).toContain(text);
@@ -19,7 +16,7 @@ test("text is still there after a reload", async ({ page }) => {
 
   await page.reload();
 
-  await expect(blockIn(page)).toHaveText("Buy oat milk");
+  await expect(blocksIn(page)).toHaveText("Buy oat milk");
 });
 
 // C2: a failed load looked like "no notes yet", so a blank page was saved over
@@ -36,9 +33,9 @@ test("a failed load never overwrites the saved notes", async ({
   await page.reload();
   await expect(page.getByText("Couldn't load your notes")).toBeVisible();
 
-  await blockIn(page).click();
+  await blocksIn(page).click();
   await page.keyboard.type("Scratch");
-  await expect(blockIn(page)).toHaveText("Scratch");
+  await expect(blocksIn(page)).toHaveText("Scratch");
   // Past the save delay: a save that was going to happen has happened.
   await page.clock.fastForward(1000);
   expect(await savedNotes(page)).toBe(before);
@@ -47,7 +44,7 @@ test("a failed load never overwrites the saved notes", async ({
   await page.close();
   const newTab = await context.newPage();
   await newTab.goto("/");
-  await expect(blockIn(newTab)).toHaveText("Buy oat milk");
+  await expect(blocksIn(newTab)).toHaveText("Buy oat milk");
 });
 
 // C3: two tabs save under one key, so each overwrote the other's edits.
@@ -63,12 +60,12 @@ test("a second tab is read-only until the first one closes", async ({
   await second.goto("/");
   await expect(second.getByText("open in another tab")).toBeVisible();
 
-  await blockIn(second).click();
+  await blocksIn(second).click();
   await second.keyboard.type("Overwrite");
   await second.getByLabel("Page title").click();
   await second.keyboard.type("Overwrite");
   await second.clock.fastForward(1000);
-  await expect(blockIn(second)).toHaveText("Buy oat milk");
+  await expect(blocksIn(second)).toHaveText("Buy oat milk");
   expect(await savedNotes(second)).toBe(before);
 
   await first.close();
@@ -81,7 +78,7 @@ test("a second tab is read-only until the first one closes", async ({
   await second.getByRole("button", { name: "Reload" }).click();
   await expect(second.getByText("open in another tab")).toBeHidden();
 
-  await blockIn(second).click();
+  await blocksIn(second).click();
   await second.keyboard.press("End");
   await second.keyboard.type(" and bread");
   await expect

@@ -244,3 +244,10 @@ Why each fix was made the way it was. About four lines per entry.
 - **Cause:** Each bug needs something that rarely happens: a failed load, a failed save or a second tab. Normal use, and the reload test, never reach them.
 - **Choice:** One browser test per bug. The test makes the browser's own IndexedDB calls throw. To show nothing was saved, it moves the page's clock past the 500 ms save delay and then reads the disk. Putting each old bug back makes its test fail. Cost: the error is faked, so a disk that is really full isn't tested.
 - **Rejected:** A "fail now" switch in the app, because test code would ship to users. Checking the disk straight away, because the save hasn't had time to happen, so the test would pass even with the bug.
+
+## Phase 10: Check the screen and the disk
+
+- **Problem:** The slash menu, spaces and Enter were only checked by hand, and each of them once lost or cut text.
+- **Cause:** While someone types, the browser owns the text and Redux keeps a copy. A bug can change one of them and not the other, and the unit tests only see the copy.
+- **Choice:** After real key presses, each test compares every block's type and exact text in IndexedDB, and the text on the screen as well. To prove the tests work, I broke the app in 16 ways, one copy each, and every break made a test fail. One needed two changes: Chromium keeps extra spaces in `plaintext-only` elements by itself, so removing our `pre-wrap` alone did nothing. Cost: the tests find blocks by `data-block-id`, because blocks have no accessible name yet.
+- **Rejected:** Playwright's `toHaveText`, because it ignores extra spaces, which is the very bug to catch. Repeating every rule here, because the unit tests already cover the rules, and faster.
