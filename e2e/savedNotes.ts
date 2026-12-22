@@ -21,12 +21,12 @@ export function savedNotes(page: Page): Promise<string> {
           const read = db
             .transaction("pages")
             .objectStore("pages")
-            .get("all-pages");
+            // Not get(): breakLoading() breaks that one
+            .getAll();
           read.onerror = () => reject(new Error("Can't read the saved pages"));
           read.onsuccess = () => {
             db.close();
-            // Nothing saved yet gives undefined, which has no JSON
-            resolve(JSON.stringify(read.result ?? []));
+            resolve(JSON.stringify(read.result));
           };
         };
       }),
